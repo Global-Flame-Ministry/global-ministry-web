@@ -112,7 +112,7 @@ const PlanYourVisit: React.FC = () => {
       <SEO
         title="Plan Your Visit – Global Flame Ministry"
         description="Plan your visit to Global Flame Ministry. Learn about our services, location, and how we can welcome you."
-        url="https://globalflameministry.org/plan-your-visit"
+        url="https://www.globalflameministry.org/plan-your-visit"
       />
 
       {/* ── HERO ──────────────────────────────────────────────────────────── */}

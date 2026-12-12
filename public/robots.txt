@@ -9,4 +9,4 @@ Disallow: /reset-password
 Disallow: /resend-confirmation
 Disallow: /confirm-email-change
 
-Sitemap: https://globalflameministry.org/sitemap.xml
+Sitemap: https://www.globalflameministry.org/sitemap.xml

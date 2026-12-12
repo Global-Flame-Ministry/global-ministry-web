@@ -35,7 +35,7 @@ const About: React.FC = () => {
       <SEO
         title="About Global Flame Ministry"
         description="Learn about Global Flame Ministry, our story, leadership, and core beliefs."
-        url="https://globalflameministry.org/about"
+        url="https://www.globalflameministry.org/about"
       />
       
       {/* 1. CINEMATIC CRUISE-STYLE HERO */}

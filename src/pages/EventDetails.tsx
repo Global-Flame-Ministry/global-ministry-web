@@ -123,7 +123,7 @@ export default function EventDetails() {
         title={event?.title ?? 'Event Details'}
         description={event?.description || event?.title || 'Event at Global Flame Ministry'}
         image={event?.imageUrl || undefined}
-        url={`https://globalflameministry.org/events/${event?.slug || slug}`}
+        url={`https://www.globalflameministry.org/events/${event?.slug || slug}`}
       />
       <main className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
         <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 px-8 py-4 border-2 border-slate-200 text-slate-700 font-bold uppercase tracking-widest text-xs hover:border-fuchsia-300 hover:text-fuchsia-600 transition-all duration-200 rounded-lg cursor-pointer mb-6">

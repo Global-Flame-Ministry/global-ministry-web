@@ -46,7 +46,7 @@ const OurMission: React.FC = () => {
       <SEO
         title="Our Mission"
         description="Learn about Global Flame Ministry's mission and vision to empower believers and transform communities."
-        url="https://globalflameministry.org/our-mission"
+        url="https://www.globalflameministry.org/our-mission"
       />
 
       {/* ================= HEADER ================= */}

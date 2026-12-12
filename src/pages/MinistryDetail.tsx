@@ -354,7 +354,7 @@ const MinistryDetail: React.FC = () => {
         title={ministry.name}
         description={ministry.shortDescription}
         image={ministry.coverImageUrl || undefined}
-        url={`https://globalflameministry.org/ministries/${ministry.slug}`}
+        url={`https://www.globalflameministry.org/ministries/${ministry.slug}`}
       />
 
       {/* ── HERO ── */}

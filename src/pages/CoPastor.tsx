@@ -44,7 +44,7 @@ const CoPastor: React.FC = () => {
       <SEO
         title="Co-Pastor"
         description="Meet Co-Pastor Faith Musa and learn about her leadership at Global Flame Ministry."
-        url="https://globalflameministry.org/co-pastor"
+        url="https://www.globalflameministry.org/co-pastor"
       />
       <div className="max-w-4xl mx-auto px-6">
 

@@ -169,7 +169,7 @@ const PrayerRequestPage: React.FC = () => {
       <SEO
         title="Prayer Requests"
         description="Submit your prayer request to Global Flame Ministry. We believe in the power of prayer."
-        url="https://globalflameministry.org/prayer-request"
+        url="https://www.globalflameministry.org/prayer-request"
       />
 
       {/* ── HERO ─────────────────────────────────────────────────── */}

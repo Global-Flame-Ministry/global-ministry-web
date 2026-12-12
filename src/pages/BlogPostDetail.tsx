@@ -97,7 +97,7 @@ const BlogPostDetail: React.FC = () => {
     year: 'numeric',
   });
   const readTime = getReadTime(post.blocks);
-  const absoluteUrl = typeof window !== 'undefined' ? `${window.location.origin}/blog/${post.slug}` : `https://globalflameministry.org/blog/${post.slug}`;
+  const absoluteUrl = typeof window !== 'undefined' ? `${window.location.origin}/blog/${post.slug}` : `https://www.globalflameministry.org/blog/${post.slug}`;
 
   return (
     <div className="min-h-screen bg-[#f9f9ff] pt-20">

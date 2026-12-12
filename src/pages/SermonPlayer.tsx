@@ -111,7 +111,7 @@ const SermonPlayer: React.FC = () => {
         title={`${sermon.title} — ${sermon.speaker}`}
         description={sermon.description || `Watch "${sermon.title}" delivered by ${sermon.speaker}`}
         image={sermon.imageUrl || undefined}
-        url={`https://globalflameministry.org/sermons/${sermon.slug || sermon.id}`}
+        url={`https://www.globalflameministry.org/sermons/${sermon.slug || sermon.id}`}
         type="article"
       />
 

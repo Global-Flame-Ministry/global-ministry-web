@@ -44,7 +44,7 @@ const SeniorPastor: React.FC = () => {
       <SEO
         title="Senior Pastor"
         description="Meet Apostle Danjuma Musa, the Senior Pastor of Global Flame Ministry."
-        url="https://globalflameministry.org/senior-pastor"
+        url="https://www.globalflameministry.org/senior-pastor"
       />
       <div className="max-w-4xl mx-auto px-6">
 

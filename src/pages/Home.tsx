@@ -316,7 +316,7 @@ const Home: React.FC = () => {
       <SEO
         title="Global Flame Ministry"
         description="Raising a people of power who will manifest the kingdom. Join us for worship, sermons, and community at Global Flame Ministry in Jos, Nigeria."
-        url="https://globalflameministry.org"
+        url="https://www.globalflameministry.org"
       />
 
       {/* ── HERO ────────────────────────────────────────────────────── */}

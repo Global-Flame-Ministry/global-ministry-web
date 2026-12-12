@@ -121,7 +121,7 @@ const AnnouncementsPage: React.FC = () => {
       <SEO
         title="Announcements"
         description="Latest announcements and updates from Global Flame Ministry."
-        url="https://globalflameministry.org/announcements"
+        url="https://www.globalflameministry.org/announcements"
       />
 
       {/* ── HERO ──────────────────────────────────────────────────────────── */}

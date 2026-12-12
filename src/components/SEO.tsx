@@ -11,8 +11,8 @@ interface SEOProps {
 const SEO: React.FC<SEOProps> = ({
   title = 'Global Flame Ministry',
   description = 'Raising a people of power who will manifest the kingdom and the realities of the fullness of Christ through the Spirit.',
-  image = 'https://globalflameministry.org/og-image.jpg',
-  url = 'https://globalflameministry.org',
+  image = 'https://www.globalflameministry.org/og-image.jpg',
+  url = 'https://www.globalflameministry.org',
   type = 'website',
 }) => {
   const fullTitle = title === 'Global Flame Ministry'
@@ -24,8 +24,8 @@ const SEO: React.FC<SEOProps> = ({
     '@type': 'Organization',
     name: 'Global Flame Ministry',
     alternateName: 'GFM',
-    url: 'https://globalflameministry.org',
-    logo: 'https://globalflameministry.org/og-image.jpg',
+    url: 'https://www.globalflameministry.org',
+    logo: 'https://www.globalflameministry.org/og-image.jpg',
     description: 'Raising a people of power who will manifest the kingdom and the realities of the fullness of Christ through the Spirit.',
     address: {
       '@type': 'PostalAddress',

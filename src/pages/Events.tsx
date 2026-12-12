@@ -222,7 +222,7 @@ const EventCard: React.FC<{
       <SEO
         title="Events & Gatherings"
         description="Upcoming events, conferences, and gatherings at Global Flame Ministry. Join us for worship and community."
-        url="https://globalflameministry.org/events"
+        url="https://www.globalflameministry.org/events"
       />
 
       {/* ── HERO ── */}

@@ -98,7 +98,7 @@ const Clips: React.FC = () => {
       <SEO
         title="Short Clips"
         description="Watch short video clips from Global Flame Ministry — moments of worship, teaching, and life together."
-        url="https://globalflameministry.org/clips"
+        url="https://www.globalflameministry.org/clips"
       />
 
       {/* ─── HERO ─── */}

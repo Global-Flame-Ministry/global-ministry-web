@@ -123,7 +123,7 @@ const getEmbedUrl = (url: string): string => {
         title={`${activeSermon.title} — ${activeSermon.speaker}`}
         description={activeSermon.description || `Watch "${activeSermon.title}" delivered by ${activeSermon.speaker}`}
         image={activeSermon.imageUrl || undefined}
-        url={`https://globalflameministry.org/sermons/${activeSermon.slug || activeSermon.id}`}
+        url={`https://www.globalflameministry.org/sermons/${activeSermon.slug || activeSermon.id}`}
         type="article"
       />
 

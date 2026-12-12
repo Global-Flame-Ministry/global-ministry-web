@@ -224,7 +224,7 @@ const GivePage = () => {
         <SEO
           title="Give & Donate"
           description="Support the work of Global Flame Ministry through your generous giving and donations."
-          url="https://globalflameministry.org/give"
+          url="https://www.globalflameministry.org/give"
         />
         <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-center">
@@ -243,7 +243,7 @@ const GivePage = () => {
       <SEO
         title="Give & Donate"
         description="Support the work of Global Flame Ministry through your generous giving and donations."
-        url="https://globalflameministry.org/give"
+        url="https://www.globalflameministry.org/give"
       />
       <div className="min-h-screen bg-[#f9f9ff] pt-20">
         <div className="max-w-2xl mx-auto w-full px-4 md:px-8 py-4">
@@ -375,7 +375,7 @@ const GivePage = () => {
       <SEO
         title="Give & Donate"
         description="Support the work of Global Flame through your generous giving and donations."
-        url="https://globalflameministry.org/give"
+        url="https://www.globalflameministry.org/give"
       />
       <div className="min-h-screen bg-[#f9f9ff] pt-20">
         <div className="max-w-6xl mx-auto w-full px-4 md:px-8">
@@ -582,7 +582,7 @@ const GivePage = () => {
       <SEO
         title="Give & Donate"
         description="Support the work of Global Flame through your generous giving and donations."
-        url="https://globalflameministry.org/give"
+        url="https://www.globalflameministry.org/give"
       />
       <div className="min-h-screen bg-[#f9f9ff] pt-20">
         <div className="max-w-2xl mx-auto w-full px-4 md:px-8 py-4">

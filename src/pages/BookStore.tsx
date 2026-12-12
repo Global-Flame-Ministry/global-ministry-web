@@ -213,7 +213,7 @@ const Bookstore: React.FC = () => {
       <SEO
         title="Books & Resources"
         description="Kingdom literature and recommended books from Global Flame Book Store."
-        url="https://globalflameministry.org/books"
+        url="https://www.globalflameministry.org/books"
       />
 
       <BooksIntro />

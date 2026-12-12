@@ -93,7 +93,7 @@ const Sermons: React.FC = () => {
       <SEO
         title="Message Archive | Global Flame Ministry"
         description="Browse our complete collection of sermon series, teachings, and messages from Global Flame Ministry."
-        url="https://globalflameministry.org/sermons"
+        url="https://www.globalflameministry.org/sermons"
       />
 
       {/* ─── HERO ─── */}

@@ -62,7 +62,7 @@ const SeriesDetail: React.FC = () => {
       <SEO
         title={`${decodedSeries || 'Series'} | Message Archive`}
         description={decodedSeries ? `Explore messages from the ${decodedSeries} series.` : 'Browse our full sermon archive.'}
-        url={`https://globalflameministry.org/sermons/series/${seriesSlug}`}
+        url={`https://www.globalflameministry.org/sermons/series/${seriesSlug}`}
       />
 
       {/* ─── HEADER ─── */}

@@ -64,7 +64,7 @@ const BlogPage: React.FC = () => {
       <SEO
         title="Blog — Stories & Insights"
         description="Inspiring stories, spiritual insights, and community updates from Global Flame Ministry."
-        url="https://globalflameministry.org/blog"
+        url="https://www.globalflameministry.org/blog"
       />
 
       <section className="max-w-[1280px] mx-auto px-5 md:px-16 pt-10 pb-6">

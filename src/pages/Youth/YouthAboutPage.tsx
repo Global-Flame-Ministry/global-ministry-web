@@ -88,7 +88,7 @@ const HistoryCard: FC<{
 const YouthAboutPage: FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
-      <SEO title="About Youth Community" description="Learn about the Global Flame Ministry Youth Community — our vision, mission, and values." url="https://globalflameministry.org/youth/about" />
+      <SEO title="About Youth Community" description="Learn about the Global Flame Ministry Youth Community — our vision, mission, and values." url="https://www.globalflameministry.org/youth/about" />
 
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-purple-800 to-fuchsia-700

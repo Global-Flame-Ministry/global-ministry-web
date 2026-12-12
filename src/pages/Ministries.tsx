@@ -195,7 +195,7 @@ const Ministries: React.FC = () => {
       <SEO
         title="Our Ministries"
         description="Explore the ministries of Global Flame — Daughters of Honour, House of Opera, and more."
-        url="https://globalflameministry.org/ministries"
+        url="https://www.globalflameministry.org/ministries"
       />
 
       {/* ── HERO ──────────────────────────────────────────────────────── */}

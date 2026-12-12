@@ -221,7 +221,7 @@ const YouthEventsPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
-      <SEO title="Youth Events" description="Upcoming events and activities for the Global Flame Ministry Youth Community." url="https://globalflameministry.org/youth/events" />
+      <SEO title="Youth Events" description="Upcoming events and activities for the Global Flame Ministry Youth Community." url="https://www.globalflameministry.org/youth/events" />
 
       {/* Hero */}
       <section className="bg-gradient-to-r from-purple-800 to-fuchsia-900

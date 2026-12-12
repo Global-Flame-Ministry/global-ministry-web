@@ -59,7 +59,7 @@ const ClipDetail: React.FC = () => {
 
   const absoluteUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/clips/${clip.slug}`
-    : `https://globalflameministry.org/clips/${clip.slug}`;
+    : `https://www.globalflameministry.org/clips/${clip.slug}`;
   const poster = clip.url ? getClipPoster(clip.url) : undefined;
   const moreClips = allClips.filter((c) => c.slug && c.slug !== clip.slug).slice(0, 3);
 

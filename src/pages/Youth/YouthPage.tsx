@@ -206,7 +206,7 @@ const YouthPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEO title="GFM Youth" description="Global Flame Ministry Youth — events, announcements, and community for young believers." url="https://globalflameministry.org/youth" />
+      <SEO title="GFM Youth" description="Global Flame Ministry Youth — events, announcements, and community for young believers." url="https://www.globalflameministry.org/youth" />
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <div className="relative h-[65vh] flex items-end overflow-hidden bg-slate-900">

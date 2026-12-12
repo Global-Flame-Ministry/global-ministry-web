@@ -1,5 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://global-flame-ministry-api-76b7d6e7f41a.herokuapp.com';
-const SITE_URL = 'https://globalflameministry.org';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://api.globalflameministry.org';
+const SITE_URL = 'https://www.globalflameministry.org';
 
 interface SlugItem {
   slug: string;
