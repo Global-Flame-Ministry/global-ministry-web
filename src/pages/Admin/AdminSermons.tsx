@@ -581,11 +581,15 @@ const AdminSermons = () => {
                 </p>
               </div>
 
-              <AudioUpload
-                value={form.audioUrl || ''}
-                onChange={url => setForm(p => ({ ...p, audioUrl: url ?? undefined }))}
-                label="Sermon Audio"
-              />
+              {/* Sermon audio is YouTube-only for now: new sermons have no audio field,
+                  existing audio can be kept or removed. */}
+              {editing?.audioUrl && (
+                <AudioUpload
+                  value={form.audioUrl || ''}
+                  onChange={url => setForm(p => ({ ...p, audioUrl: url || undefined }))}
+                  label="Sermon Audio (existing)"
+                />
+              )}
 
               {form.audioUrl && (
                 <div className={`p-4 rounded-xl border ${t.border} space-y-3`}>

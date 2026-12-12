@@ -9,7 +9,6 @@ import type { CreateHeroSlideDto, HeroSlide } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
-import YouTubeLinkInput from '../../components/YouTubeLinkInput';
 import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
 import { getPosterUrl, HERO_ROTATION_MS } from '../../components/HeroCarousel';
 
@@ -456,7 +455,8 @@ const AdminHeroSlides = () => {
               <div>
                 <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Media Type</label>
                 <div className="grid grid-cols-2 gap-2">
-                  {(['Image', 'Video'] as const).map(type => (
+                  {/* New slides are images only; the Video option appears only when editing an existing video slide. */}
+                  {(editing?.mediaType === 'Video' ? (['Image', 'Video'] as const) : (['Image'] as const)).map(type => (
                     <button
                       key={type}
                       type="button"
@@ -496,14 +496,12 @@ const AdminHeroSlides = () => {
                   />
                 ) : (
                   <>
-                    <YouTubeLinkInput
-                      label=""
-                      compact
-                      value={form.url || null}
-                      onChange={url => setForm(f => ({ ...f, url: url ?? '' }))}
-                    />
+                    {/* Existing video slides keep their clip; new video slides can't be added. */}
+                    {form.url ? (
+                      <video src={form.url} poster={getPosterUrl(form.url)} controls muted preload="metadata" className="w-full max-h-48 rounded-xl bg-black" />
+                    ) : null}
                     <p className={`text-xs mt-2 ${t.label}`}>
-                      Paste the clip's YouTube link (Shorts work too); the thumbnail comes from YouTube.
+                      This existing clip can't be replaced (new slides are images only).
                       Add the write-up below (you can also fine-tune it later from the clip row).
                     </p>
                   </>

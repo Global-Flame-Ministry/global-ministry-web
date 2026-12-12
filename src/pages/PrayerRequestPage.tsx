@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import {
   ArrowLeft, Check, Copy, Loader2, HandHeart,
@@ -403,7 +403,19 @@ const PrayerRequestPage: React.FC = () => {
                   Attachment (Optional)
                 </label>
 
-                {attachmentUrl ? (
+                {!isAuthenticated ? (
+                  /* Attachments are for signed-in members; guests can still send a text request. */
+                  <p className="p-4 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-2xl">
+                    <Link
+                      to="/login"
+                      state={{ from: '/prayer-request' }}
+                      className="font-bold text-fuchsia-600 hover:text-fuchsia-800"
+                    >
+                      Sign in
+                    </Link>{' '}
+                    to attach a file. You can still send your prayer request without one.
+                  </p>
+                ) : attachmentUrl ? (
                   /* Uploaded — show preview pill */
                   <div className="flex items-center gap-3 p-4 bg-fuchsia-50
                     border border-fuchsia-200 rounded-2xl">
@@ -474,13 +486,15 @@ const PrayerRequestPage: React.FC = () => {
                 )}
 
                 {/* Hidden file input */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
+                {isAuthenticated && (
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                )}
               </div>
 
               {/* ── Privacy note ───────────────────────────────── */}
