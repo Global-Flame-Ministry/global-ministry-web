@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { InternalAxiosRequestConfig } from 'axios';
 
-vi.mock('../../context/AuthContext', () => ({
+vi.mock('../authSession', () => ({
+  pendingRefresh: () => null,
+  refreshAccessToken: vi.fn(),
+  notifyAuthExpired: vi.fn(),
   getAccessToken: () => 'test-token',
   setAccessToken: vi.fn(),
 }));

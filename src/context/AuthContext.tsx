@@ -3,52 +3,53 @@ import {
   useEffect,
   type ReactNode
 } from 'react';
-import axios from 'axios';
 import type { NewUserDto } from '../types';
 import { storage } from '../utils/storage';
 import { authApi } from '../api/authApi';
 import { AuthContext } from './useAuthContext';
+import { refreshAccessToken, setAccessToken, AUTH_EXPIRED_EVENT } from '../api/authSession';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-let inMemoryAccessToken: string | null = null;
-
-export const getAccessToken = () => inMemoryAccessToken;
-export const setAccessToken = (token: string | null) => {
-  inMemoryAccessToken = token;
-};
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<NewUserDto | null>(() => {
-    return storage.getUser();
-  });
+  const [user, setUser] = useState<NewUserDto | null>(() => storage.getUser());
+  // False while a stored session is being restored; guards wait instead of redirecting.
+  const [authReady, setAuthReady] = useState(() => storage.getUser() === null);
 
-  // Silent refresh on page load — restores the in-memory access token
+  // Restore the in-memory access token on page load (shares the app-wide single refresh).
   useEffect(() => {
     const storedUser = storage.getUser();
     if (!storedUser) return;
-
-    axios.post<{ isSuccess: boolean; data: { accessToken: string } | null }>(
-      `${BASE_URL}/api/auth/refresh`,
-      {},
-      { withCredentials: true }
-    ).then(res => {
-      if (res.data.isSuccess && res.data.data?.accessToken) {
-        setAccessToken(res.data.data.accessToken);
+    let cancelled = false;
+    refreshAccessToken().then((token) => {
+      if (cancelled) return;
+      if (token) {
         setUser(storedUser);
       } else {
         storage.removeUser();
         setUser(null);
       }
-    }).catch(() => {
+      setAuthReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // The axios interceptor couldn't renew the session: sign out locally.
+  useEffect(() => {
+    const onExpired = () => {
       storage.removeUser();
       setUser(null);
-    });
+      setAuthReady(true);
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
   const login = (userData: NewUserDto) => {
     storage.setUser(userData);
     setUser(userData);
+    setAuthReady(true);
   };
 
   const logout = async () => {
@@ -70,6 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     <AuthContext.Provider value={{
       user,
       isAuthenticated: !!user,
+      authReady,
       isAdmin,
       isYouthMember,
       login,

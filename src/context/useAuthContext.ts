@@ -7,6 +7,8 @@ import type { NewUserDto } from '../types';
 export interface AuthContextType {
   user: NewUserDto | null;
   isAuthenticated: boolean;
+  /** False while a stored session is still being restored on page load. */
+  authReady: boolean;
   isAdmin: boolean;
   isYouthMember: boolean;
   login: (user: NewUserDto) => void;

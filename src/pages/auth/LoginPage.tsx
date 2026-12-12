@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { authApi } from '../../api/authApi';
 import { useAuth } from '../../context/useAuthContext';
-import { setAccessToken } from '../../context/AuthContext';
+import { setAccessToken } from '../../api/authSession';
 import logo from '../../assets/flames.jpg';
 
 // Updated Schema to include remember boolean

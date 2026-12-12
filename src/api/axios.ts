@@ -3,8 +3,7 @@ import axios, {
   type AxiosResponse,
   type AxiosError
 } from 'axios';
-import { storage } from '../utils/storage';
-import { getAccessToken, setAccessToken } from '../context/AuthContext';
+import { getAccessToken, pendingRefresh, refreshAccessToken, notifyAuthExpired } from './authSession';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -16,7 +15,10 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
+  // While the session is being restored (page load) or renewed, wait so the request carries a token.
+  const inFlight = pendingRefresh();
+  if (inFlight && !config.url?.includes('/auth/')) await inFlight;
   // File uploads: with the JSON default above, axios would turn FormData into a JSON
   // string and drop the file. Clearing the header lets the browser send
   // multipart/form-data with the correct boundary.
@@ -48,23 +50,14 @@ api.interceptors.response.use(
 
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
-      try {
-        const res = await axios.post<{ isSuccess: boolean; data: { accessToken: string } | null }>(
-          `${BASE_URL}/api/auth/refresh`,
-          {},
-          { withCredentials: true }
-        );
-
-        if (res.data.isSuccess && res.data.data?.accessToken) {
-          setAccessToken(res.data.data.accessToken);
-          original.headers.Authorization = `Bearer ${res.data.data.accessToken}`;
-          return api(original);
-        }
-      } catch {
-        setAccessToken(null);
-        storage.removeUser();
-        window.location.href = '/login';
+      const token = await refreshAccessToken();
+      if (token) {
+        original.headers.Authorization = `Bearer ${token}`;
+        return api(original);
       }
+      // Session can't be renewed: sign out locally. No forced redirect here, so guests on
+      // public pages stay put; protected routes send the user to /login themselves.
+      notifyAuthExpired();
     }
 
     return Promise.reject(error);
