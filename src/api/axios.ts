@@ -17,6 +17,12 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  // File uploads: with the JSON default above, axios would turn FormData into a JSON
+  // string and drop the file. Clearing the header lets the browser send
+  // multipart/form-data with the correct boundary.
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.headers.setContentType(false);
+  }
   const token = getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
