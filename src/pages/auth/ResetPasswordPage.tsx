@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { authApi } from '../../api/authApi';
 import logo from '../../assets/flames.jpg';
+import { getErrorMessage } from '../../utils/apiError';
 
 const schema = z.object({
   newPassword: z
@@ -79,14 +80,7 @@ const ResetPasswordPage = () => {
         toast.error(response.data.message || 'Password reset failed');
       }
     } catch (error: unknown) {
-      const err = error as {
-        response?: { data?: { message?: string; errors?: string } }
-      };
-      const message =
-        err.response?.data?.errors ||
-        err.response?.data?.message ||
-        'Password reset failed. The link may have expired.';
-      toast.error(String(message));
+      toast.error(getErrorMessage(error, 'Password reset failed. The link may have expired.'));
     } finally {
       setIsLoading(false);
     }

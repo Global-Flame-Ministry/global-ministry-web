@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/useAuthContext';
 import { accountApi } from '../api/accountApi';
 import { mediaApi } from '../api/mediaApi';
+import { getErrorMessage } from '../utils/apiError';
 
 type Tab = 'profile' | 'registrations' | 'givings' | 'prayers';
 
@@ -186,9 +187,7 @@ const UserDashboard: React.FC = () => {
         toast.success('Profile picture updated');
       }
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message;
-      toast.error(message || 'Failed to update picture');
+      toast.error(getErrorMessage(err, 'Failed to update picture'));
     } finally {
       setIsSavingPic(false);
       if (picInputRef.current) picInputRef.current.value = '';

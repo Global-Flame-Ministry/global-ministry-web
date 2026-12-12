@@ -15,6 +15,7 @@ import ImageUpload from '../../components/ImageUpload';
 import YouTubeLinkInput from '../../components/YouTubeLinkInput';
 import ContentBlockEditor from '../../components/ContentBlockEditor';
 import { buildBlockDtos, type EditorBlock } from '../../components/blog/contentBlocks';
+import { getErrorMessage } from '../../utils/apiError';
 
 const defaultPostForm = (): CreateBlogPostDto => ({
   title: '',
@@ -209,10 +210,7 @@ const AdminBlog: React.FC = () => {
         }
       }
     } catch (err: unknown) {
-      const message =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Failed to save blog post';
-      toast.error(message);
+      toast.error(getErrorMessage(err, 'Failed to save blog post'));
     } finally {
       setIsSaving(false);
     }

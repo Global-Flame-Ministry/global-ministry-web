@@ -8,6 +8,7 @@ import ContentBlockEditor from '../../components/ContentBlockEditor';
 import { buildBlockDtos, type EditorBlock } from '../../components/blog/contentBlocks';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import type { HeroSlide } from '../../types';
+import { getErrorMessage } from '../../utils/apiError';
 
 /** Maps the API clip blocks into the editor's internal block model. */
 const toEditorBlocks = (slide: HeroSlide): EditorBlock[] =>
@@ -91,10 +92,7 @@ const AdminClipWriteUp: React.FC = () => {
         toast.error(res.data.message || 'Save failed');
       }
     } catch (err: unknown) {
-      const message =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Failed to save write-up';
-      toast.error(message);
+      toast.error(getErrorMessage(err, 'Failed to save write-up'));
     } finally {
       setIsSaving(false);
     }

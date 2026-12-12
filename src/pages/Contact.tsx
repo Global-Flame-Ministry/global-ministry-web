@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { contactApi } from '../api/contactApi';
+import { getErrorMessage } from '../utils/apiError';
 
 const TOPIC_OPTIONS = [
   { label: 'General Inquiry', value: '1' },
@@ -60,13 +61,8 @@ const Contact: React.FC = () => {
         toast.error(response.data.message || 'Failed to send message');
       }
     } catch (error: unknown) {
-      const err = error as {
-        response?: { data?: { message?: string; errors?: unknown } }
-      };
-      if (import.meta.env.DEV) console.error('Contact error:', err.response?.data);
-      toast.error(
-        err.response?.data?.message || 'Something went wrong. Please try again.'
-      );
+      if (import.meta.env.DEV) console.error('Contact error:', error);
+      toast.error(getErrorMessage(error));
     } finally {
       setIsLoading(false);
     }

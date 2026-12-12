@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { mediaApi } from '../api/mediaApi';
 import { prayerApi } from '../api/prayerApi';
 import { useAuth } from '../context/useAuthContext';
+import { getErrorMessage } from '../utils/apiError';
 
 const TOPICS = [
   'Healing & Health',
@@ -81,9 +82,7 @@ const PrayerRequestPage: React.FC = () => {
       setAttachmentName(file.name);
       toast.success('Attachment uploaded');
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message;
-      toast.error(message || 'Failed to upload attachment. Please try again.');
+      toast.error(getErrorMessage(err, 'Failed to upload attachment. Please try again.'));
     } finally {
       setIsUploading(false);
       // Reset input so the same file can be re-selected if needed

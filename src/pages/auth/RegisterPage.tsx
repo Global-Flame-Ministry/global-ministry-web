@@ -9,6 +9,7 @@ import { FiMail, FiUser } from 'react-icons/fi';
 import { authApi } from '../../api/authApi';
 import logo from '../../assets/flames.jpg';
 import { FormInput, PasswordField } from './RegisterFormComponents';
+import { getErrorMessage } from '../../utils/apiError';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters').max(50),
@@ -66,8 +67,7 @@ const RegisterPage = () => {
         toast.error(response.data.message || 'Registration failed');
       }
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string; errors?: string } } };
-      toast.error(String(err.response?.data?.errors || err.response?.data?.message || 'Registration failed.'));
+      toast.error(getErrorMessage(error, 'Registration failed.'));
     } finally {
       setIsLoading(false);
     }

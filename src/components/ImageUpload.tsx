@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { ImageIcon, Upload, X, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { mediaApi, type AdminMediaPurpose } from '../api/mediaApi';
+import { getErrorMessage } from '../utils/apiError';
 
 interface ImageUploadProps {
   /** Where the image is used; the API stores it in that purpose's folder. */
@@ -67,9 +68,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       setState('success');
       setProgress(100);
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message;
-      setErrorMsg(message || 'Upload failed. Please try again.');
+      setErrorMsg(getErrorMessage(err, 'Upload failed. Please try again.'));
       setState('error');
     } finally {
       onUploadingChange?.(false);
