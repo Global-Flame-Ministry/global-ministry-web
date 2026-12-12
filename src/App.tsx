@@ -43,6 +43,7 @@ import RegisterPage       from './pages/auth/RegisterPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import ResetPasswordPage  from './pages/auth/ResetPasswordPage';
 import ResendConfirmPage  from './pages/auth/ResendConfirmPage';
+import ConfirmEmailPage  from './pages/auth/ConfirmEmailPage';
 
 // PROTECTED PAGES 
 import UserDashboard from './pages/UserDashboard';
@@ -235,10 +236,10 @@ const App: React.FC = () => {
               element={<AuthLayout><RegisterPage /></AuthLayout>} />
             <Route path="/forgot-password"
               element={<AuthLayout><ForgotPasswordPage /></AuthLayout>} />
-            <Route path="/reset-password/:token"
-              element={<AuthLayout><ResetPasswordPage /></AuthLayout>} />
             <Route path="/reset-password"
               element={<AuthLayout><ResetPasswordPage /></AuthLayout>} />
+            <Route path="/confirm-email"
+              element={<AuthLayout><ConfirmEmailPage /></AuthLayout>} />
             <Route path="/resend-confirmation"
               element={<AuthLayout><ResendConfirmPage /></AuthLayout>} />
 

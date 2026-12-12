@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,11 +31,10 @@ const ResetPasswordPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Token from path param (preferred) or query string (legacy)
-  const { token: pathToken } = useParams<{ token: string }>();
+  // One route: /reset-password?email=...&token=... (the link in the reset email)
   const [searchParams] = useSearchParams();
   const email = searchParams.get('email') ?? '';
-  const token = pathToken || searchParams.get('token') || '';
+  const token = searchParams.get('token') ?? '';
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),

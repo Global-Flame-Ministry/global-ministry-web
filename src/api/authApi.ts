@@ -25,6 +25,10 @@ export const authApi = {
   resendConfirmation: (dto: ResendConfirmationDto) =>
     api.post<ApiResponse<string>>('/api/auth/resend-confirmation', dto),
 
+  // AUTH-006: the /confirm-email page posts the token from the emailed link
+  confirmEmail: (dto: { email: string; token: string }) =>
+    api.post<ApiResponse<{ message: string }>>('/api/auth/confirm-email', dto),
+
   logout: () =>
     api.post('/api/auth/logout'),
 };
