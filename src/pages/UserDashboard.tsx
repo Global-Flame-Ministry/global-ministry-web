@@ -12,6 +12,7 @@ import { useAuth } from '../context/useAuthContext';
 import { accountApi } from '../api/accountApi';
 import { mediaApi } from '../api/mediaApi';
 import { getErrorMessage } from '../utils/apiError';
+import ChangePasswordForm from '../components/account/ChangePasswordForm';
 
 type Tab = 'profile' | 'registrations' | 'givings' | 'prayers';
 
@@ -763,6 +764,8 @@ const UserDashboard: React.FC = () => {
         )}
 
         {/* ── REGISTRATIONS TAB ────────────────────────────────── */}
+        {activeTab === 'profile' && profile && <ChangePasswordForm />}
+
         {activeTab === 'registrations' && !isLoadingTab && (
           <Section
             title="My Event Registrations"

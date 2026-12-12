@@ -34,6 +34,10 @@ export const accountApi = {
       '/api/account/me/donations'
     ),
 
+  // AUTH-004: other sessions end; the response carries a fresh access token for this one
+  changePassword: (dto: { currentPassword: string; newPassword: string; confirmPassword: string }) =>
+    api.post<ApiResponse<{ message: string; accessToken: string }>>('/api/account/me/change-password', dto),
+
   // Step 1 — request email change, sends confirmation to new email
   requestEmailChange: (newEmail: string) =>
     api.post<ApiResponse<{ message: string }>>(
