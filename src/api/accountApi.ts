@@ -39,10 +39,10 @@ export const accountApi = {
     api.post<ApiResponse<{ message: string; accessToken: string }>>('/api/account/me/change-password', dto),
 
   // Step 1 — request email change, sends confirmation to new email
-  requestEmailChange: (newEmail: string) =>
+  requestEmailChange: (newEmail: string, currentPassword: string) =>
     api.post<ApiResponse<{ message: string }>>(
       '/api/account/me/request-email-change',
-      { newEmail }
+      { newEmail, currentPassword }
     ),
 
   // Step 2 — confirm with token from email link

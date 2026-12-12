@@ -3,56 +3,40 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Check, X, Loader, Mail, ArrowLeft } from 'lucide-react';
 import { accountApi } from '../../api/accountApi';
 import { useAuth } from '../../context/useAuthContext';
+import { getErrorMessage } from '../../utils/apiError';
 
 const ConfirmEmailChange: React.FC = () => {
   const [searchParams]   = useSearchParams();
   const navigate         = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, authReady } = useAuth();
 
-  const [status, setStatus] = useState<
-    'loading' | 'success' | 'error' | 'not-logged-in'
-  >('loading');
-  const [message, setMessage] = useState('');
+  const token    = searchParams.get('token');
+  const newEmail = searchParams.get('newEmail');
+  const [result, setResult] = useState<{ status: 'success' | 'error'; message: string } | null>(null);
+
+  // Derived, not stored: a broken link, the session still loading (#10), signed out, or the API's answer.
+  const linkInvalid = !token || !newEmail;
+  const status: 'loading' | 'success' | 'error' | 'not-logged-in' =
+    linkInvalid ? 'error'
+    : !authReady ? 'loading'
+    : !isAuthenticated ? 'not-logged-in'
+    : result?.status ?? 'loading';
+  const message = linkInvalid
+    ? 'Invalid confirmation link. Please request a new email change.'
+    : result?.message ?? '';
 
   useEffect(() => {
-    const token    = searchParams.get('token');
-    const newEmail = searchParams.get('newEmail');
-
-    if (!token || !newEmail) {
-      setStatus('error');
-      setMessage('Invalid confirmation link. Please request a new email change.');
-      return;
-    }
-
-    if (!isAuthenticated) {
-      // Store the params so after login we can complete the confirmation
-      sessionStorage.setItem('emailChangeToken', token);
-      sessionStorage.setItem('emailChangeNewEmail', newEmail);
-      setStatus('not-logged-in');
-      return;
-    }
-
-    const confirm = async () => {
-      try {
-        const res = await accountApi.confirmEmailChange(newEmail, token);
-        if (res.data.isSuccess) {
-          setStatus('success');
-          setMessage(res.data.message || 'Email updated successfully.');
-        } else {
-          setStatus('error');
-          setMessage(
-            res.data.message ||
-            'Confirmation failed. The link may have expired.'
-          );
-        }
-      } catch {
-        setStatus('error');
-        setMessage('Something went wrong. Please try again.');
-      }
-    };
-
-    confirm();
-  }, [isAuthenticated, searchParams]);
+    if (linkInvalid || !authReady || !isAuthenticated) return;
+    let cancelled = false;
+    accountApi.confirmEmailChange(newEmail, token)
+      .then(res => {
+        if (!cancelled) setResult({ status: 'success', message: res.data?.data?.message || 'Your email address has been updated.' });
+      })
+      .catch(err => {
+        if (!cancelled) setResult({ status: 'error', message: getErrorMessage(err, 'Confirmation failed. The link may have expired.') });
+      });
+    return () => { cancelled = true; };
+  }, [linkInvalid, authReady, isAuthenticated, newEmail, token]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center
@@ -127,8 +111,8 @@ const ConfirmEmailChange: React.FC = () => {
               Login Required
             </h2>
             <p className="text-slate-500 text-sm leading-relaxed mb-8">
-              You need to be logged in to confirm your email change. Please
-              log in and then click the confirmation link again.
+              Sign in to the account that asked for this change, and we'll
+              finish confirming your new email address.
             </p>
             <button
               onClick={() => navigate('/login', {

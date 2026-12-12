@@ -124,6 +124,7 @@ const UserDashboard: React.FC = () => {
   // Email change state
   const [showEmailChange, setShowEmailChange]     = useState(false);
   const [newEmail, setNewEmail]                   = useState('');
+  const [emailPassword, setEmailPassword]         = useState('');
   const [isRequestingEmail, setIsRequestingEmail] = useState(false);
   const [emailChangeSent, setEmailChangeSent]     = useState(false);
 
@@ -207,15 +208,12 @@ const UserDashboard: React.FC = () => {
 
     setIsRequestingEmail(true);
     try {
-      const res = await accountApi.requestEmailChange(newEmail.trim());
-      if (res.data.isSuccess) {
-        setEmailChangeSent(true);
-        toast.success('Confirmation email sent!');
-      } else {
-        toast.error(res.data.message || 'Failed to send confirmation email');
-      }
-    } catch {
-      toast.error('Something went wrong. Please try again.');
+      await accountApi.requestEmailChange(newEmail.trim(), emailPassword);
+      setEmailPassword('');
+      setEmailChangeSent(true);
+      toast.success('Confirmation email sent!');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not send the confirmation email. Please try again.'));
     } finally {
       setIsRequestingEmail(false);
     }
@@ -669,15 +667,30 @@ const UserDashboard: React.FC = () => {
                             </p>
                             <form
                               onSubmit={handleRequestEmailChange}
-                              className="flex gap-3"
+                              className="flex flex-wrap gap-3"
                             >
                               <input
                                 type="email"
                                 required
+                                aria-label="New email address"
+                                autoComplete="email"
                                 value={newEmail}
                                 onChange={e => setNewEmail(e.target.value)}
                                 placeholder="new@email.com"
-                                className="flex-1 px-4 py-2.5 border
+                                className="flex-1 min-w-[12rem] px-4 py-2.5 border
+                                  border-slate-200 rounded-xl text-sm
+                                  outline-none focus:border-fuchsia-500
+                                  transition-colors bg-white"
+                              />
+                              <input
+                                type="password"
+                                required
+                                aria-label="Current password"
+                                autoComplete="current-password"
+                                value={emailPassword}
+                                onChange={e => setEmailPassword(e.target.value)}
+                                placeholder="Current password"
+                                className="flex-1 min-w-[12rem] px-4 py-2.5 border
                                   border-slate-200 rounded-xl text-sm
                                   outline-none focus:border-fuchsia-500
                                   transition-colors bg-white"
@@ -685,7 +698,7 @@ const UserDashboard: React.FC = () => {
                               <button
                                 type="submit"
                                 disabled={isRequestingEmail ||
-                                  !newEmail.trim() ||
+                                  !newEmail.trim() || !emailPassword ||
                                   newEmail === profile.email}
                                 className="px-5 py-2.5 bg-fuchsia-600
                                   hover:bg-fuchsia-500 text-white text-xs
