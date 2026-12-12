@@ -9,6 +9,7 @@ import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { authApi } from '../../api/authApi';
 import { useAuth } from '../../context/useAuthContext';
 import { setAccessToken } from '../../api/authSession';
+import { getErrorCode, getErrorMessage } from '../../utils/apiError';
 import logo from '../../assets/flames.jpg';
 
 // Updated Schema to include remember boolean
@@ -23,6 +24,21 @@ type LoginFormData = z.infer<typeof loginSchema>;
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  // Set when the password was right but the email isn't confirmed yet (403 email_not_confirmed).
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent'>('idle');
+
+  const resendConfirmation = async () => {
+    if (!unconfirmedEmail) return;
+    setResendState('sending');
+    try {
+      await authApi.resendConfirmation({ email: unconfirmedEmail });
+      setResendState('sent');
+    } catch (err) {
+      setResendState('idle');
+      toast.error(getErrorMessage(err, 'Could not send the email. Please try again.'));
+    }
+  };
   const { login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -49,6 +65,8 @@ const LoginPage = () => {
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
+    setUnconfirmedEmail(null);
+    setResendState('idle');
     try {
       // 'data' now includes the 'remember' boolean field
       const response = await authApi.login(data);
@@ -67,8 +85,12 @@ const LoginPage = () => {
       } else {
         navigate(from, { replace: true });
       }
-    } catch {
-      toast.error('Invalid email or password. Please try again.');
+    } catch (err) {
+      if (getErrorCode(err) === 'email_not_confirmed') {
+        setUnconfirmedEmail(data.email);
+      } else {
+        toast.error(getErrorMessage(err, 'Invalid email or password. Please try again.'));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -111,6 +133,27 @@ const LoginPage = () => {
           {from && from !== '/' && (
             <div className="mb-5 px-4 py-3 bg-fuchsia-50 border border-fuchsia-100 rounded-xl text-sm text-fuchsia-700">
               Please sign in to continue.
+            </div>
+          )}
+
+          {unconfirmedEmail && (
+            <div role="alert" className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p className="font-medium">Please confirm your email address first.</p>
+              <p className="mt-1">
+                We sent a confirmation link to <span className="font-medium">{unconfirmedEmail}</span>. Check your inbox and spam folder.
+              </p>
+              {resendState === 'sent' ? (
+                <p className="mt-2 font-medium">A new link is on its way.</p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={resendConfirmation}
+                  disabled={resendState === 'sending'}
+                  className="mt-2 font-semibold underline underline-offset-2 disabled:opacity-60"
+                >
+                  {resendState === 'sending' ? 'Sending…' : 'Send a new confirmation link'}
+                </button>
+              )}
             </div>
           )}
 
