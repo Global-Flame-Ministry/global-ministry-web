@@ -53,7 +53,7 @@ const VideoUpload: React.FC<VideoUploadProps> = ({
 
     // Upload through the backend which relays to Cloudinary
     try {
-      const res = await mediaApi.uploadFile(file, undefined, (p) => setProgress(p));
+      const res = await mediaApi.uploadFile(file, 'video', (p) => setProgress(p));
       const result = res.data?.data;
       if (!result?.url) {
         setErrorMsg('Upload failed. Please try again.');

@@ -178,8 +178,8 @@ const UserDashboard: React.FC = () => {
 
     setIsSavingPic(true);
     try {
-      // Upload through the backend which relays to Cloudinary
-      const res = await mediaApi.uploadFile(file, 'gfm');
+      // Signed direct upload to Cloudinary (folder chosen by the API)
+      const res = await mediaApi.uploadFile(file, 'profile');
       const cloudinaryUrl: string | undefined = res.data?.data?.url;
       if (!cloudinaryUrl) throw new Error('Upload failed');
 

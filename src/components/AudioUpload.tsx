@@ -26,7 +26,7 @@ const AudioUpload: React.FC<AudioUploadProps> = ({
 
     setIsUploading(true);
     try {
-      const res = await mediaApi.uploadFile(file, 'global-flame-ministry/audio');
+      const res = await mediaApi.uploadFile(file, 'audio');
 
       const url: string | undefined = res.data?.data?.url;
 

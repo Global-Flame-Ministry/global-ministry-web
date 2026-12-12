@@ -73,7 +73,7 @@ const PrayerRequestPage: React.FC = () => {
 
     setIsUploading(true);
     try {
-      const res = await mediaApi.uploadFile(file);
+      const res = await mediaApi.uploadFile(file, 'prayer-attachment');
       const url: string | undefined = res.data?.data?.url;
       if (!url) throw new Error('Upload failed');
 

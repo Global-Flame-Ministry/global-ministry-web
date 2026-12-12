@@ -14,9 +14,21 @@ export interface MediaUploadResult {
   pageCount?: number | null;
 }
 
-interface UploadConfig {
+/**
+ * Where an upload is going. The server picks the Cloudinary folder and allowed
+ * formats for each purpose and signs them, so the browser cannot change them.
+ * image / video / audio are for admins; profile / prayer-attachment for any signed-in user.
+ */
+export type UploadPurpose = 'image' | 'video' | 'audio' | 'profile' | 'prayer-attachment';
+
+export interface UploadSignature {
+  signature: string;
+  timestamp: string;
   cloudName: string;
-  uploadPreset: string;
+  apiKey: string;
+  folder: string;
+  allowedFormats: string;
+  maxBytes: number;
 }
 
 interface CloudinaryUploadResponse {
@@ -31,44 +43,40 @@ interface CloudinaryUploadResponse {
   pages?: number;
 }
 
-let configPromise: Promise<UploadConfig> | null = null;
-
-const getUploadConfig = (): Promise<UploadConfig> => {
-  if (!configPromise) {
-    configPromise = api
-      .get<ApiResponse<UploadConfig>>('/api/media/config')
-      .then((res) => {
-        const config = res.data?.data;
-        if (!config?.cloudName || !config?.uploadPreset) {
-          throw new Error('Cloudinary is not configured.');
-        }
-        return config;
-      })
-      .catch((error) => {
-        configPromise = null;
-        throw error;
-      });
+const getUploadSignature = async (purpose: UploadPurpose): Promise<UploadSignature> => {
+  const res = await api.post<ApiResponse<UploadSignature>>('/api/media/sign-upload', { purpose });
+  const sig = res.data?.data;
+  if (!sig?.signature || !sig.cloudName || !sig.apiKey) {
+    throw new Error('Cloudinary is not configured.');
   }
-  return configPromise;
+  return sig;
 };
 
-// Uploads go straight from the browser to Cloudinary. Relaying large files
-// through the API trips Heroku's 30s request timeout, which the browser reports
-// as a CORS error. The unsigned upload preset can only be applied by Cloudinary.
+// Uploads go straight from the browser to Cloudinary (relaying large files through
+// the API trips Heroku's 30s request timeout). Each upload carries a short-lived
+// signature from our API covering the folder, allowed formats and timestamp.
 export const mediaApi = {
   uploadFile: async (
     file: File,
-    _folder?: string,
+    purpose: UploadPurpose,
     onProgress?: (percent: number) => void
   ): Promise<{ data: ApiResponse<MediaUploadResult> }> => {
-    const config = await getUploadConfig();
+    const sig = await getUploadSignature(purpose);
+
+    if (sig.maxBytes && file.size > sig.maxBytes) {
+      throw new Error(`File is too large (max ${Math.round(sig.maxBytes / (1024 * 1024))} MB).`);
+    }
 
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('upload_preset', config.uploadPreset);
+    formData.append('api_key', sig.apiKey);
+    formData.append('timestamp', sig.timestamp);
+    formData.append('signature', sig.signature);
+    formData.append('folder', sig.folder);
+    formData.append('allowed_formats', sig.allowedFormats);
 
     const { data } = await axios.post<CloudinaryUploadResponse>(
-      `https://api.cloudinary.com/v1_1/${config.cloudName}/auto/upload`,
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(sig.cloudName)}/auto/upload`,
       formData,
       {
         onUploadProgress: (e) => {

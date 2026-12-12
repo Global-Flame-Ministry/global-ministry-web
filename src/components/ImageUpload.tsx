@@ -53,7 +53,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
     // Upload through the backend which relays to Cloudinary
     try {
-      const res = await mediaApi.uploadFile(file, undefined, (p) => setProgress(p));
+      const res = await mediaApi.uploadFile(file, 'image', (p) => setProgress(p));
       const url: string | undefined = res.data?.data?.url;
       if (!url) {
         setErrorMsg('Upload failed. Please try again.');
