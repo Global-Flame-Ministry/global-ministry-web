@@ -48,3 +48,48 @@ export function notifyAuthExpired() {
   setAccessToken(null);
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
 }
+
+/** The profile fields AuthContext keeps for the signed-in user. */
+export interface SessionUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  userName: string;
+  email: string;
+  module: string | null;
+  roles: string[];
+  profilePictureUrl: string | null;
+}
+
+/**
+ * Page-load restore (#12, AUTH-014): renew the token, then load the user from /api/account/me so
+ * roles and names are current (localStorage is only a hint that a session may exist).
+ * Returns null when there is no session. If /me fails for another reason (e.g. offline), the
+ * stored copy is kept so the user isn't signed out by a network blip.
+ */
+export async function restoreSession<T extends SessionUser>(
+  stored: T,
+  fetchProfile: () => Promise<SessionUser | null | undefined>,
+): Promise<SessionUser | null> {
+  const token = await refreshAccessToken();
+  if (!token) return null;
+  try {
+    const profile = await fetchProfile();
+    if (!profile) return stored;
+    return {
+      id: profile.id,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      fullName: profile.fullName,
+      userName: profile.userName,
+      email: profile.email,
+      module: profile.module ?? null,
+      roles: profile.roles ?? [],
+      profilePictureUrl: profile.profilePictureUrl ?? null,
+    };
+  } catch (err) {
+    const status = (err as { response?: { status?: number } })?.response?.status;
+    return status === 401 ? null : stored;
+  }
+}

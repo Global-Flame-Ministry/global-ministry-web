@@ -7,7 +7,8 @@ import type { NewUserDto } from '../types';
 import { storage } from '../utils/storage';
 import { authApi } from '../api/authApi';
 import { AuthContext } from './useAuthContext';
-import { refreshAccessToken, setAccessToken, AUTH_EXPIRED_EVENT } from '../api/authSession';
+import { restoreSession, setAccessToken, AUTH_EXPIRED_EVENT } from '../api/authSession';
+import { accountApi } from '../api/accountApi';
 
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -15,15 +16,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // False while a stored session is being restored; guards wait instead of redirecting.
   const [authReady, setAuthReady] = useState(() => storage.getUser() === null);
 
-  // Restore the in-memory access token on page load (shares the app-wide single refresh).
+  // Restore the session on page load: renew the token (single shared refresh), then load the user from /me.
   useEffect(() => {
     const storedUser = storage.getUser();
     if (!storedUser) return;
     let cancelled = false;
-    refreshAccessToken().then((token) => {
+    restoreSession(storedUser, async () => (await accountApi.getProfile()).data?.data).then((fresh) => {
       if (cancelled) return;
-      if (token) {
-        setUser(storedUser);
+      if (fresh) {
+        storage.setUser(fresh);
+        setUser(fresh);
       } else {
         storage.removeUser();
         setUser(null);

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import axios, { AxiosError, type InternalAxiosRequestConfig, type AxiosResponse } from 'axios';
 import api from '../axios';
-import { refreshAccessToken, setAccessToken, AUTH_EXPIRED_EVENT } from '../authSession';
+import { refreshAccessToken, restoreSession, setAccessToken, AUTH_EXPIRED_EVENT } from '../authSession';
 
 /** #10 (AUTH-001): one refresh for everybody; a failed refresh never forces a redirect. */
 
@@ -80,5 +80,32 @@ describe('API client on 401', () => {
 
     expect(expired).toHaveBeenCalledTimes(1);
     expect(win.location.href).toBe('https://site.test/sermons'); // guest stays on the public page
+  });
+});
+
+describe('restoreSession (#12)', () => {
+  const stored = {
+    id: '1', firstName: 'Old', lastName: 'Name', fullName: 'Old Name', userName: 'u', email: 'a@b.c',
+    module: null, roles: ['Member'], profilePictureUrl: null,
+  };
+
+  it('uses the profile from /me, not the stored copy', async () => {
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { accessToken: 'new' } } });
+    const fresh = await restoreSession(stored, async () => ({ ...stored, firstName: 'New', roles: ['Member', 'Admin'] }));
+    expect(fresh?.firstName).toBe('New');
+    expect(fresh?.roles).toContain('Admin');
+  });
+
+  it('returns null when the session cannot be renewed', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(new Error('401'));
+    const fetchProfile = vi.fn();
+    expect(await restoreSession(stored, fetchProfile)).toBeNull();
+    expect(fetchProfile).not.toHaveBeenCalled();
+  });
+
+  it('keeps the stored user if /me fails for a network reason, but not on 401', async () => {
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { accessToken: 'new' } } });
+    expect(await restoreSession(stored, async () => { throw new Error('Network Error'); })).toEqual(stored);
+    expect(await restoreSession(stored, async () => { throw { response: { status: 401 } }; })).toBeNull();
   });
 });
