@@ -9,6 +9,7 @@ import { authApi } from '../api/authApi';
 import { AuthContext } from './useAuthContext';
 import { restoreSession, setAccessToken, AUTH_EXPIRED_EVENT } from '../api/authSession';
 import { accountApi } from '../api/accountApi';
+import { queryClient } from '../queryClient';
 
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // The axios interceptor couldn't renew the session: sign out locally.
   useEffect(() => {
     const onExpired = () => {
+      queryClient.clear(); // nothing of this member's may show to whoever signs in next
       storage.removeUser();
       setUser(null);
       setAuthReady(true);
@@ -49,6 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = (userData: NewUserDto) => {
+    queryClient.clear(); // start from a clean cache for the member who just signed in
     storage.setUser(userData);
     setUser(userData);
     setAuthReady(true);

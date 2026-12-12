@@ -13,6 +13,7 @@ import { accountApi } from '../api/accountApi';
 import { mediaApi } from '../api/mediaApi';
 import { getErrorMessage } from '../utils/apiError';
 import ChangePasswordForm from '../components/account/ChangePasswordForm';
+import { useMyProfile, MY_PROFILE_KEY } from '../hooks/useMyProfile';
 
 type Tab = 'profile' | 'registrations' | 'givings' | 'prayers';
 
@@ -77,14 +78,7 @@ const UserDashboard: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<Tab>('profile');
 
-  const { data: profile, isLoading: isLoadingProfile } = useQuery({
-    queryKey: ['myProfile'],
-    queryFn: async () => {
-      const res = await accountApi.getProfile();
-      if (!res.data.isSuccess || !res.data.data) throw new Error('Could not load profile');
-      return res.data.data;
-    },
-  });
+  const { data: profile, isLoading: isLoadingProfile } = useMyProfile();
 
   const { data: registrationsData } = useQuery({
     queryKey: ['myRegistrations'],
@@ -156,7 +150,7 @@ const UserDashboard: React.FC = () => {
     try {
       const res = await accountApi.updateProfile(editForm);
       if (res.data.isSuccess && res.data.data) {
-        queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+        queryClient.invalidateQueries({ queryKey: MY_PROFILE_KEY });
         setIsEditing(false);
         toast.success('Profile updated');
       }
@@ -184,7 +178,7 @@ const UserDashboard: React.FC = () => {
       // The API validates, re-encodes and stores the image, then saves it on our account.
       const profileRes = await mediaApi.uploadProfilePicture(file);
       if (profileRes.data.isSuccess && profileRes.data.data?.profilePictureUrl) {
-        queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+        queryClient.invalidateQueries({ queryKey: MY_PROFILE_KEY });
         setShowPicInput(false);
         toast.success('Profile picture updated');
       }

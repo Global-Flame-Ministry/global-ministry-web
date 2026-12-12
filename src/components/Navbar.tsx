@@ -11,8 +11,8 @@ import {
 } from 'lucide-react';
 import logo from '../assets/Logoo.png';
 import { ministryApi } from '../api/ministryApi';
-import { accountApi } from '../api/accountApi';
 import { useAuth } from '../context/useAuthContext';
+import { useMyProfile } from '../hooks/useMyProfile';
 
 // ─── STATIC NAV DATA ──────────────────────────────────────────────────────────
 
@@ -157,14 +157,8 @@ const Navbar: React.FC = () => {
     }),
   });
 
-  const { data: profilePicUrl = null } = useQuery({
-    queryKey: ['myProfile'],
-    queryFn: () => accountApi.getProfile().then(res => {
-      if (res.data.isSuccess && res.data.data) return res.data.data.profilePictureUrl ?? null;
-      return null;
-    }),
-    enabled: isAuthenticated,
-  });
+  // Same cache entry as the dashboard (AUTH-011): read just the picture from the full profile.
+  const { data: profilePicUrl = null } = useMyProfile(p => p.profilePictureUrl ?? null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);

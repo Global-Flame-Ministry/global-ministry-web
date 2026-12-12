@@ -5,7 +5,7 @@ import { announcementApi } from '../api/announcementApi';
 import { bookApi } from '../api/bookApi';
 import { blogApi } from '../api/blogApi';
 import { ministryApi } from '../api/ministryApi';
-import { accountApi } from '../api/accountApi';
+import { myProfileQuery } from '../hooks/useMyProfile';
 
 export interface RouteQuery {
   queryKey: unknown[];
@@ -209,14 +209,7 @@ export const routeQueryMap: RouteQueryEntry[] = [
   {
     pattern: '/dashboard',
     getQueries: () => [
-      {
-        queryKey: ['myProfile'],
-        queryFn: async () => {
-          const res = await accountApi.getProfile();
-          if (!res.data.isSuccess || !res.data.data) throw new Error('Could not load profile');
-          return res.data.data;
-        },
-      },
+      { queryKey: [...myProfileQuery.queryKey], queryFn: myProfileQuery.queryFn },
     ],
   },
 ];
