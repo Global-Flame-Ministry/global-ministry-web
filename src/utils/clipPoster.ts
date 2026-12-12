@@ -5,7 +5,11 @@
  * `undefined` (the player falls back to the `#t=<posterTime>` first-frame
  * trick).
  */
+import { youTubeThumbnail } from './youtube';
+
 export const getClipPoster = (url: string, posterTime = 1.5): string | undefined => {
+  const yt = youTubeThumbnail(url);
+  if (yt) return yt;
   if (!/res\.cloudinary\.com\/.+\/video\/upload\//.test(url)) return undefined;
   return url.replace(
     /(res\.cloudinary\.com\/[^/]+\/video\/upload\/)/,

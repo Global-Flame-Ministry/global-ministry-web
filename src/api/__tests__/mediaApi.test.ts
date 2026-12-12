@@ -4,67 +4,51 @@ const apiPost = vi.fn();
 const axiosPost = vi.fn();
 
 vi.mock('../axios', () => ({ default: { post: (...args: unknown[]) => apiPost(...args) } }));
+// If anything still tried to call Cloudinary directly it would go through bare axios.
 vi.mock('axios', () => ({ default: { post: (...args: unknown[]) => axiosPost(...args) } }));
 
 const { mediaApi } = await import('../mediaApi');
 
-const signature = {
-  signature: 'abc123',
-  timestamp: '1700000000',
-  cloudName: 'demo-cloud',
-  apiKey: 'public-key',
-  folder: 'gfm/profiles',
-  allowedFormats: 'jpg,jpeg,png,webp',
-  maxBytes: 10 * 1024 * 1024,
-};
+const png = () => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'x.png', { type: 'image/png' });
 
-describe('mediaApi.uploadFile (SEC-003)', () => {
+describe('mediaApi (SEC-003: all uploads go through our API)', () => {
   beforeEach(() => {
     apiPost.mockReset();
     axiosPost.mockReset();
-    apiPost.mockResolvedValue({ data: { isSuccess: true, data: signature } });
-    axiosPost.mockResolvedValue({
-      data: { secure_url: 'https://res.cloudinary.com/demo-cloud/image/upload/x.jpg', public_id: 'gfm/profiles/x' },
-    });
+    apiPost.mockResolvedValue({ data: { isSuccess: true, data: { url: 'https://res.cloudinary.com/c/image/upload/v1/gfm/events/a.webp' } } });
   });
 
-  it('asks the API to sign for the given purpose only', async () => {
-    await mediaApi.uploadFile(new File(['x'], 'me.png', { type: 'image/png' }), 'profile');
-    expect(apiPost).toHaveBeenCalledWith('/api/media/sign-upload', { purpose: 'profile' });
-  });
+  it('admin uploads post the file and purpose to /api/admin/media only', async () => {
+    const file = png();
+    await mediaApi.uploadFile(file, 'events');
 
-  it('sends exactly the signed fields to Cloudinary and no upload preset', async () => {
-    await mediaApi.uploadFile(new File(['x'], 'me.png', { type: 'image/png' }), 'profile');
-
-    const [url, body] = axiosPost.mock.calls[0] as [string, FormData];
-    expect(url).toBe('https://api.cloudinary.com/v1_1/demo-cloud/auto/upload');
-    expect(body.get('api_key')).toBe('public-key');
-    expect(body.get('timestamp')).toBe('1700000000');
-    expect(body.get('signature')).toBe('abc123');
-    expect(body.get('folder')).toBe('gfm/profiles');
-    expect(body.get('allowed_formats')).toBe('jpg,jpeg,png,webp');
-    expect(body.has('upload_preset')).toBe(false);
-    expect(body.has('public_id')).toBe(false);
-  });
-
-  it('maps the Cloudinary response to the app result', async () => {
-    const res = await mediaApi.uploadFile(new File(['x'], 'me.png', { type: 'image/png' }), 'profile');
-    expect(res.data.data?.url).toBe('https://res.cloudinary.com/demo-cloud/image/upload/x.jpg');
-    expect(res.data.data?.publicId).toBe('gfm/profiles/x');
-  });
-
-  it('rejects files larger than the server limit before uploading', async () => {
-    apiPost.mockResolvedValue({ data: { isSuccess: true, data: { ...signature, maxBytes: 4 } } });
-    await expect(
-      mediaApi.uploadFile(new File(['too big'], 'me.png', { type: 'image/png' }), 'profile'),
-    ).rejects.toThrow(/too large/);
+    expect(apiPost).toHaveBeenCalledTimes(1);
+    const [url, body] = apiPost.mock.calls[0] as [string, FormData];
+    expect(url).toBe('/api/admin/media');
+    expect(body.get('file')).toBe(file);
+    expect(body.get('purpose')).toBe('events');
+    expect([...body.keys()].sort()).toEqual(['file', 'purpose']);
     expect(axiosPost).not.toHaveBeenCalled();
   });
 
-  it('fails clearly when the API returns no signature', async () => {
-    apiPost.mockResolvedValue({ data: { isSuccess: true, data: null } });
-    await expect(
-      mediaApi.uploadFile(new File(['x'], 'me.png', { type: 'image/png' }), 'profile'),
-    ).rejects.toThrow(/not configured/);
+  it('reports upload progress', async () => {
+    const onProgress = vi.fn();
+    await mediaApi.uploadFile(png(), 'sermons', onProgress);
+    const config = apiPost.mock.calls[0][2] as { onUploadProgress: (e: { loaded: number; total?: number }) => void };
+    config.onUploadProgress({ loaded: 50, total: 200 });
+    expect(onProgress).toHaveBeenCalledWith(25);
+  });
+
+  it('profile pictures go to the member endpoint with no URL or folder', async () => {
+    await mediaApi.uploadProfilePicture(png());
+    const [url, body] = apiPost.mock.calls[0] as [string, FormData];
+    expect(url).toBe('/api/account/me/profile-picture');
+    expect([...body.keys()]).toEqual(['file']);
+  });
+
+  it('prayer attachments go to the member endpoint', async () => {
+    await mediaApi.uploadPrayerAttachment(new File(['%PDF-1.4'], 'a.pdf', { type: 'application/pdf' }));
+    expect(apiPost.mock.calls[0][0]).toBe('/api/account/me/prayer-attachment');
+    expect(axiosPost).not.toHaveBeenCalled();
   });
 });

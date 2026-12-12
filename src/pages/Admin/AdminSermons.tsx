@@ -553,13 +553,13 @@ const AdminSermons = () => {
                 />
               </div>
 
-              <ImageUpload
+              <ImageUpload purpose="sermons"
                 value={form.imageUrl || ''}
                 onChange={url => setForm(p => ({ ...p, imageUrl: url ?? undefined }))}
                 label="Sermon Cover Image"
               />
 
-              <ImageUpload
+              <ImageUpload purpose="sermons"
                 value={form.speakerImageUrl || ''}
                 onChange={url => setForm(p => ({ ...p, speakerImageUrl: url ?? undefined }))}
                 label="Speaker Photo (shown on sermon detail page)"

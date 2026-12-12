@@ -1,6 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { Upload, X, Music, Loader2 } from 'lucide-react';
-import { mediaApi } from '../api/mediaApi';
+import React from 'react';
+import { Music, X } from 'lucide-react';
 
 interface AudioUploadProps {
   value: string;
@@ -8,161 +7,33 @@ interface AudioUploadProps {
   label?: string;
 }
 
-const AudioUpload: React.FC<AudioUploadProps> = ({
-  value,
-  onChange,
-  label = 'Audio'
-}) => {
-  const [isUploading, setIsUploading] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const uploadAudio = async (file: File) => {
-    // Validate file type
-    if (!file.type.startsWith('audio/')) {
-      alert('Please select an audio file (MP3, WAV, etc.)');
-      return;
-    }
-
-    setIsUploading(true);
-    try {
-      const res = await mediaApi.uploadFile(file, 'audio');
-
-      const url: string | undefined = res.data?.data?.url;
-
-      if (url) {
-        onChange(url);
-      } else {
-        alert('Upload failed. Please try again.');
-      }
-    } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message;
-      alert(message || 'Upload failed. Please check your connection.');
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) uploadAudio(file);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) uploadAudio(file);
-  };
-
-  return (
-    <div>
-      <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">
-        {label}
-      </label>
-
-      {/* Audio Player Preview */}
-      {value && !isUploading && (
-        <div className="mb-3 p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Music className="w-4 h-4 text-fuchsia-600" />
-              <span className="text-sm font-medium text-slate-700">
-                Audio uploaded
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => onChange('')}
-              className="text-red-500 hover:text-red-700 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <audio controls className="w-full">
-            <source src={value} />
-          </audio>
-        </div>
-      )}
-
-      {/* Upload Area */}
-      {!value && (
-        <div
-          onDrop={handleDrop}
-          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-          onDragLeave={() => setIsDragging(false)}
-          onClick={() => !isUploading && fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-200 ${
-            isDragging
-              ? 'border-fuchsia-500 bg-fuchsia-50'
-              : 'border-slate-200 hover:border-fuchsia-400 hover:bg-slate-50'
-          } ${isUploading ? 'cursor-not-allowed' : ''}`}
-        >
-          {isUploading ? (
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-8 h-8 text-fuchsia-500 animate-spin" />
-              <p className="text-sm font-medium text-slate-600">
-                Uploading audio...
-              </p>
-              <p className="text-xs text-slate-400">
-                Large files may take a moment
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center">
-                <Upload className="w-6 h-6 text-slate-400" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-slate-700">
-                  Click to upload audio
-                </p>
-                <p className="text-xs text-slate-400 mt-1">
-                  MP3, WAV, M4A up to 100MB
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Change audio button */}
-      {value && !isUploading && (
+/**
+ * SEC-003: audio files can no longer be uploaded from the browser (all uploads now go
+ * through the API, and sermon MP3s are too large for Heroku's 30 s request limit).
+ * Existing audio keeps playing and can be removed; how new audio is added is an open decision.
+ */
+const AudioUpload: React.FC<AudioUploadProps> = ({ value, onChange, label = 'Audio' }) => (
+  <div className="space-y-2">
+    <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
+    {value ? (
+      <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+        <Music className="w-4 h-4 text-fuchsia-500 shrink-0" aria-hidden="true" />
+        <span className="flex-1 truncate text-xs text-slate-600 dark:text-slate-300">{value}</span>
         <button
           type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="mt-2 flex items-center gap-2 text-xs font-bold text-fuchsia-600 hover:text-fuchsia-800 uppercase tracking-widest transition-colors"
+          onClick={() => onChange('')}
+          className="p-1.5 rounded-lg text-slate-500 hover:text-red-500"
+          aria-label="Remove audio"
         >
-          <Music className="w-3.5 h-3.5" />
-          Change Audio File
+          <X className="w-4 h-4" />
         </button>
-      )}
-
-      {/* Hidden file input — audio only */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="audio/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-
-      {/* Manual URL fallback */}
-      <div className="mt-3">
-        <p className="text-xs text-slate-400 mb-1">
-          Or paste an audio URL directly:
-        </p>
-        <input
-          type="url"
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          placeholder="https://example.com/sermon.mp3"
-          className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-fuchsia-500 transition-all text-slate-600 placeholder:text-slate-300"
-        />
       </div>
-    </div>
-  );
-};
+    ) : (
+      <p className="text-xs text-slate-500 dark:text-slate-400 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+        Audio upload is temporarily unavailable.
+      </p>
+    )}
+  </div>
+);
 
 export default AudioUpload;

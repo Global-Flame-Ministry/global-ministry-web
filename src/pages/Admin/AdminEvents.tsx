@@ -324,7 +324,7 @@ const AdminEvents = () => {
                 </div>
               ))}
 
-              <ImageUpload value={form.imageUrl || ''} onChange={url => setForm(p => ({ ...p, imageUrl: url ?? undefined }))} label="Event Image" />
+              <ImageUpload purpose="events" value={form.imageUrl || ''} onChange={url => setForm(p => ({ ...p, imageUrl: url ?? undefined }))} label="Event Image" />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { getClipPoster } from '../utils/clipPoster';
+import { isYouTubeShort, isYouTubeUrl, youTubeEmbedUrl } from '../utils/youtube';
 
 // Registry of every mounted video so only one plays at a time across the app.
 const playingVideos = new Set<HTMLVideoElement>();
@@ -97,7 +98,7 @@ const withPosterFragment = (url: string, time: number): string =>
  * - Fullscreen with pseudo-fullscreen fallback + optional landscape lock.
  * - Only one ClipPlayer anywhere on the page plays at a time.
  */
-const ClipPlayer: React.FC<ClipPlayerProps> = ({
+const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
   src,
   title,
   className = '',
@@ -656,5 +657,37 @@ const ClipPlayer: React.FC<ClipPlayerProps> = ({
     </div>
   );
 };
+
+/**
+ * YouTube clips (SEC-003: videos are YouTube links, not uploads) play in a
+ * privacy-enhanced embed; older Cloudinary clips keep the custom player.
+ */
+const YouTubeClip: React.FC<ClipPlayerProps> = ({ src, title, className = '', autoPlay = false, maxWidth = DEFAULT_MAX_WIDTH, onRatioChange }) => {
+  const portrait = isYouTubeShort(src);
+  const ratio = portrait ? 9 / 16 : 16 / 9;
+  useEffect(() => {
+    onRatioChange?.({ ratio, isPortrait: portrait });
+  }, [onRatioChange, ratio, portrait]);
+
+  return (
+    <div
+      className={`relative mx-auto w-full overflow-hidden rounded-2xl bg-black ${className}`}
+      style={{ aspectRatio: String(ratio), maxWidth: portrait ? Math.min(maxWidth, 420) : maxWidth }}
+    >
+      <iframe
+        src={youTubeEmbedUrl(src, autoPlay) ?? undefined}
+        title={title ?? 'Video clip'}
+        className="absolute inset-0 h-full w-full"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+        loading="lazy"
+      />
+    </div>
+  );
+};
+
+const ClipPlayer: React.FC<ClipPlayerProps> = (props) =>
+  isYouTubeUrl(props.src) ? <YouTubeClip {...props} /> : <ClipVideoPlayer {...props} />;
 
 export default ClipPlayer;

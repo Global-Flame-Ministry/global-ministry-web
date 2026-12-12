@@ -532,7 +532,7 @@ const AdminBulkEmail = () => {
                 <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
                   Email Image <span className={`normal-case font-normal ${t.mutedtext}`}>(optional)</span>
                 </label>
-                <ImageUpload
+                <ImageUpload purpose="email"
                   value={form.imageUrl || null}
                   onChange={(url) => setForm(p => ({ ...p, imageUrl: url ?? '' }))}
                   label=""

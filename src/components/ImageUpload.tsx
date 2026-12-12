@@ -1,8 +1,10 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { ImageIcon, Upload, X, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { mediaApi } from '../api/mediaApi';
+import { mediaApi, type AdminMediaPurpose } from '../api/mediaApi';
 
 interface ImageUploadProps {
+  /** Where the image is used; the API stores it in that purpose's folder. */
+  purpose: AdminMediaPurpose;
   value?: string | null;
   onChange: (url: string | null) => void;
   label?: string;
@@ -19,6 +21,7 @@ const ACCEPTED_EXT   = 'JPG, PNG, WEBP';
 type UploadState = 'idle' | 'uploading' | 'success' | 'error';
 
 const ImageUpload: React.FC<ImageUploadProps> = ({
+  purpose,
   value,
   onChange,
   label = 'Image',
@@ -53,7 +56,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
     // Upload through the backend which relays to Cloudinary
     try {
-      const res = await mediaApi.uploadFile(file, 'image', (p) => setProgress(p));
+      const res = await mediaApi.uploadFile(file, purpose, (p) => setProgress(p));
       const url: string | undefined = res.data?.data?.url;
       if (!url) {
         setErrorMsg('Upload failed. Please try again.');
@@ -71,7 +74,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     } finally {
       onUploadingChange?.(false);
     }
-  }, [onChange, onUploadingChange]);
+  }, [onChange, onUploadingChange, purpose]);
 
   // ── File input change ────────────────────────────────────────────────────
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

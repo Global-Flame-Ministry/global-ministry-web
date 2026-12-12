@@ -1,109 +1,48 @@
-import axios from 'axios';
 import api from './axios';
 import type { ApiResponse } from '../types';
+
+// SEC-003: every upload goes to our API, which checks the file's real type, re-encodes
+// images (metadata stripped, WebP) and stores them. The browser never talks to Cloudinary
+// and chooses nothing but the purpose of an admin upload.
 
 export interface MediaUploadResult {
   url: string;
   publicId: string;
-  resourceType?: string;
   format?: string;
-  duration?: number | null;
-  bytes?: number | null;
   width?: number | null;
   height?: number | null;
-  pageCount?: number | null;
+  bytes?: number | null;
 }
 
-/**
- * Where an upload is going. The server picks the Cloudinary folder and allowed
- * formats for each purpose and signs them, so the browser cannot change them.
- * image / video / audio are for admins; profile / prayer-attachment for any signed-in user.
- */
-export type UploadPurpose = 'image' | 'video' | 'audio' | 'profile' | 'prayer-attachment';
+/** Where an admin image is used; the server maps each to a fixed folder. */
+export type AdminMediaPurpose = 'sermons' | 'events' | 'hero' | 'books' | 'blog' | 'ministries' | 'email';
 
-export interface UploadSignature {
-  signature: string;
-  timestamp: string;
-  cloudName: string;
-  apiKey: string;
-  folder: string;
-  allowedFormats: string;
-  maxBytes: number;
-}
+const progressHandler = (onProgress?: (percent: number) => void) =>
+  onProgress
+    ? (e: { loaded: number; total?: number }) => {
+        if (e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    : undefined;
 
-interface CloudinaryUploadResponse {
-  secure_url?: string;
-  public_id?: string;
-  resource_type?: string;
-  format?: string;
-  duration?: number;
-  bytes?: number;
-  width?: number;
-  height?: number;
-  pages?: number;
-}
-
-const getUploadSignature = async (purpose: UploadPurpose): Promise<UploadSignature> => {
-  const res = await api.post<ApiResponse<UploadSignature>>('/api/media/sign-upload', { purpose });
-  const sig = res.data?.data;
-  if (!sig?.signature || !sig.cloudName || !sig.apiKey) {
-    throw new Error('Cloudinary is not configured.');
-  }
-  return sig;
+const fileForm = (file: File, extra?: Record<string, string>) => {
+  const form = new FormData();
+  form.append('file', file);
+  for (const [k, v] of Object.entries(extra ?? {})) form.append(k, v);
+  return form;
 };
 
-// Uploads go straight from the browser to Cloudinary (relaying large files through
-// the API trips Heroku's 30s request timeout). Each upload carries a short-lived
-// signature from our API covering the folder, allowed formats and timestamp.
 export const mediaApi = {
-  uploadFile: async (
-    file: File,
-    purpose: UploadPurpose,
-    onProgress?: (percent: number) => void
-  ): Promise<{ data: ApiResponse<MediaUploadResult> }> => {
-    const sig = await getUploadSignature(purpose);
+  /** Admin only: JPG/PNG/WEBP up to 10 MB. */
+  uploadFile: (file: File, purpose: AdminMediaPurpose, onProgress?: (percent: number) => void) =>
+    api.post<ApiResponse<MediaUploadResult>>('/api/admin/media', fileForm(file, { purpose }), {
+      onUploadProgress: progressHandler(onProgress),
+    }),
 
-    if (sig.maxBytes && file.size > sig.maxBytes) {
-      throw new Error(`File is too large (max ${Math.round(sig.maxBytes / (1024 * 1024))} MB).`);
-    }
+  /** Signed-in user: replaces their own avatar (JPG/PNG/WEBP up to 2 MB). */
+  uploadProfilePicture: (file: File) =>
+    api.post<ApiResponse<{ profilePictureUrl: string }>>('/api/account/me/profile-picture', fileForm(file)),
 
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('api_key', sig.apiKey);
-    formData.append('timestamp', sig.timestamp);
-    formData.append('signature', sig.signature);
-    formData.append('folder', sig.folder);
-    formData.append('allowed_formats', sig.allowedFormats);
-
-    const { data } = await axios.post<CloudinaryUploadResponse>(
-      `https://api.cloudinary.com/v1_1/${encodeURIComponent(sig.cloudName)}/auto/upload`,
-      formData,
-      {
-        onUploadProgress: (e) => {
-          if (onProgress && e.total) {
-            onProgress(Math.round((e.loaded / e.total) * 100));
-          }
-        },
-      }
-    );
-
-    return {
-      data: {
-        isSuccess: true,
-        message: 'Upload successful',
-        data: {
-          url: data.secure_url ?? '',
-          publicId: data.public_id ?? '',
-          resourceType: data.resource_type,
-          format: data.format,
-          duration: data.duration ?? null,
-          bytes: data.bytes ?? null,
-          width: data.width ?? null,
-          height: data.height ?? null,
-          pageCount: data.pages ?? null,
-        },
-        errors: null,
-      },
-    };
-  },
+  /** Signed-in user: JPG/PNG/WEBP/PDF up to 5 MB; send the returned url as the prayer request's attachment. */
+  uploadPrayerAttachment: (file: File) =>
+    api.post<ApiResponse<MediaUploadResult>>('/api/account/me/prayer-attachment', fileForm(file)),
 };

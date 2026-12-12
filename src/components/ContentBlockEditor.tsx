@@ -3,6 +3,7 @@ import { ChevronUp, ChevronDown, Quote, FileText, BookOpen, Image as ImageIcon, 
 import type { CreateBlogBlockDto } from '../types';
 import { useAdminTheme } from '../context/AdminThemeContext';
 import ImageUpload from './ImageUpload';
+import type { AdminMediaPurpose } from '../api/mediaApi';
 import { BLOCK_TYPES, newBlock, type BlockType, type EditorBlock } from './blog/contentBlocks';
 
 interface ContentBlockEditorProps {
@@ -10,6 +11,8 @@ interface ContentBlockEditorProps {
   onChange: (blocks: EditorBlock[]) => void;
   onUploadingChange?: (uploading: boolean) => void;
   emptyHint?: string;
+  /** Upload folder for block images (blog posts vs. clip write-ups). */
+  mediaPurpose?: AdminMediaPurpose;
 }
 
 /**
@@ -21,6 +24,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
   onChange,
   onUploadingChange,
   emptyHint = 'Add one or more blocks to build the layout.',
+  mediaPurpose = 'blog',
 }) => {
   const { isDark } = useAdminTheme();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -152,6 +156,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
             )}
             {block.blockType === 'Image' && (
               <ImageUpload
+                purpose={mediaPurpose}
                 label="Block Image"
                 value={block.imageUrl ?? null}
                 onChange={(url) => setBlockField(index, 'imageUrl', url ?? undefined)}

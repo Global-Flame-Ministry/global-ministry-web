@@ -315,7 +315,7 @@ const AdminBooks = () => {
                   className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`} />
               </div>
 
-              <ImageUpload value={form.coverImageUrl || ''} onChange={url => setForm(p => ({ ...p, coverImageUrl: url ?? undefined }))} label="Cover Image" />
+              <ImageUpload purpose="books" value={form.coverImageUrl || ''} onChange={url => setForm(p => ({ ...p, coverImageUrl: url ?? undefined }))} label="Cover Image" />
 
               <div>
                 <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Amazon URL</label>

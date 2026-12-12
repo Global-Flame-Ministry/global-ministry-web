@@ -18,11 +18,6 @@ export const accountApi = {
   }) =>
     api.put<ApiResponse<MyProfileDto>>('/api/account/me', dto),
 
-  updateProfilePicture: (profilePictureUrl: string) =>
-    api.post<ApiResponse<{ profilePictureUrl: string }>>(
-      '/api/account/me/profile-picture',
-      { profilePictureUrl }
-    ),
 
   getMyPrayerRequests: () =>
     api.get<ApiResponse<MyPrayerRequestDto[]>>(

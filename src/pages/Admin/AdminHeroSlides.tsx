@@ -9,7 +9,8 @@ import type { CreateHeroSlideDto, HeroSlide } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
-import VideoUpload from '../../components/VideoUpload';
+import YouTubeLinkInput from '../../components/YouTubeLinkInput';
+import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
 import { getPosterUrl, HERO_ROTATION_MS } from '../../components/HeroCarousel';
 
 const MAX_FEATURED_CLIPS = 3;
@@ -374,7 +375,9 @@ const AdminHeroSlides = () => {
                   {s.mediaType === 'Image' ? (
                     <img src={s.url} alt={s.title ?? 'Slide'} loading="lazy" className="w-full h-full object-cover" />
                   ) : (
-                    <video src={s.url} poster={getPosterUrl(s.url)} muted preload="metadata" className="w-full h-full object-cover" />
+                    isYouTubeUrl(s.url)
+                      ? <img src={youTubeThumbnail(s.url)} alt={s.title ?? 'Clip'} loading="lazy" className="w-full h-full object-cover" />
+                      : <video src={s.url} poster={getPosterUrl(s.url)} muted preload="metadata" className="w-full h-full object-cover" />
                   )}
                   <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[9px] font-bold uppercase flex items-center gap-1">
                     {s.mediaType === 'Image' ? <ImageIcon className="w-2.5 h-2.5" /> : <Film className="w-2.5 h-2.5" />}
@@ -484,7 +487,7 @@ const AdminHeroSlides = () => {
                     : 'Video Clip'}
                 </label>
                 {form.mediaType === 'Image' ? (
-                  <ImageUpload
+                  <ImageUpload purpose="hero"
                     label=""
                     compact
                     value={form.url || null}
@@ -493,15 +496,14 @@ const AdminHeroSlides = () => {
                   />
                 ) : (
                   <>
-                    <VideoUpload
+                    <YouTubeLinkInput
                       label=""
                       compact
                       value={form.url || null}
                       onChange={url => setForm(f => ({ ...f, url: url ?? '' }))}
-                      onUploadingChange={setIsUploading}
                     />
                     <p className={`text-xs mt-2 ${t.label}`}>
-                      A poster frame is taken from the video automatically — no cover image needed.
+                      Paste the clip's YouTube link (Shorts work too); the thumbnail comes from YouTube.
                       Add the write-up below (you can also fine-tune it later from the clip row).
                     </p>
                   </>

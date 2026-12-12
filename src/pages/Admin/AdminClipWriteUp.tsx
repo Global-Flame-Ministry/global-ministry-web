@@ -144,6 +144,7 @@ const AdminClipWriteUp: React.FC = () => {
 
           <div>
             <ContentBlockEditor
+              mediaPurpose="hero"
               blocks={blocks}
               onChange={setBlocks}
               onUploadingChange={handleUploadingChange}

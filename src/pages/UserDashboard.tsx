@@ -171,20 +171,16 @@ const UserDashboard: React.FC = () => {
       toast.error('Please select an image file.');
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error('Image must be under 10MB.');
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image must be under 2MB.');
       return;
     }
 
     setIsSavingPic(true);
     try {
-      // Signed direct upload to Cloudinary (folder chosen by the API)
-      const res = await mediaApi.uploadFile(file, 'profile');
-      const cloudinaryUrl: string | undefined = res.data?.data?.url;
-      if (!cloudinaryUrl) throw new Error('Upload failed');
-
-      const profileRes = await accountApi.updateProfilePicture(cloudinaryUrl);
-      if (profileRes.data.isSuccess && profileRes.data.data) {
+      // The API validates, re-encodes and stores the image, then saves it on our account.
+      const profileRes = await mediaApi.uploadProfilePicture(file);
+      if (profileRes.data.isSuccess && profileRes.data.data?.profilePictureUrl) {
         queryClient.invalidateQueries({ queryKey: ['myProfile'] });
         setShowPicInput(false);
         toast.success('Profile picture updated');

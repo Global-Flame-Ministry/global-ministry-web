@@ -398,7 +398,7 @@ const AdminMinistries = () => {
                 />
               </div>
 
-              <ImageUpload
+              <ImageUpload purpose="ministries"
                 value={form.coverImageUrl || ''}
                 onChange={url => setForm(p => ({ ...p, coverImageUrl: url ?? undefined }))}
                 label="Cover Image"
@@ -431,7 +431,7 @@ const AdminMinistries = () => {
                 </div>
               </div>
 
-              <ImageUpload
+              <ImageUpload purpose="ministries"
                 value={form.leaderImageUrl || ''}
                 onChange={url => setForm(p => ({ ...p, leaderImageUrl: url ?? undefined }))}
                 label="Leader Image"

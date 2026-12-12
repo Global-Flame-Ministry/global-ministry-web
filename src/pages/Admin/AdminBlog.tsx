@@ -12,7 +12,7 @@ import type {
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
-import VideoUpload from '../../components/VideoUpload';
+import YouTubeLinkInput from '../../components/YouTubeLinkInput';
 import ContentBlockEditor from '../../components/ContentBlockEditor';
 import { buildBlockDtos, type EditorBlock } from '../../components/blog/contentBlocks';
 
@@ -500,17 +500,16 @@ const AdminBlog: React.FC = () => {
                     placeholder="Enter a short excerpt" />
                 </label>
                 <div className="space-y-4">
-                  <ImageUpload
+                  <ImageUpload purpose="blog"
                     label="Cover Image"
                     value={form.coverImageUrl ?? null}
                     onChange={(url) => setForm(prev => ({ ...prev, coverImageUrl: url ?? undefined }))}
                     onUploadingChange={handleUploadingChange}
                   />
-                  <VideoUpload
-                    label="Header Video (optional)"
+                  <YouTubeLinkInput
+                    label="Header Video (optional, YouTube link)"
                     value={form.videoUrl ?? null}
                     onChange={(url) => setForm(prev => ({ ...prev, videoUrl: url ?? undefined }))}
-                    onUploadingChange={handleUploadingChange}
                   />
                 </div>
               </div>

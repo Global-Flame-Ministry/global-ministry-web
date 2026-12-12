@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Clock, Pause, Play } from 'lucide-react';
+import { youTubeThumbnail } from '../utils/youtube';
 import EventTimingBadge from './EventTimingBadge';
 
 export interface HeroSlideCta {
@@ -58,7 +59,10 @@ const CONTENT_IN_MS = 700;
 const LANDSCAPE_RATIO = 1.2;
 
 // Cloudinary videos can produce a lightweight poster with an `so_0` transform.
+// YouTube clips use YouTube's own thumbnail.
 export const getPosterUrl = (url: string): string | undefined => {
+  const yt = youTubeThumbnail(url);
+  if (yt) return yt;
   if (!/res\.cloudinary\.com\/.+\/video\/upload\//.test(url)) return undefined;
   return url.replace(
     /(res\.cloudinary\.com\/[^/]+\/video\/upload\/)/,
