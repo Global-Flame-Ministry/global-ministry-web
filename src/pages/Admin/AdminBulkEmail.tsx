@@ -13,12 +13,16 @@ import type {
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
+import { getErrorMessage } from '../../utils/apiError';
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const TARGET_GROUPS = ['All', 'Ministry', 'Youth', 'Custom'] as const;
 type TargetGroup = typeof TARGET_GROUPS[number];
 
-const STATUS_FILTERS = ['', 'Sent', 'Scheduled', 'Sending', 'Failed', 'Cancelled'];
+const STATUS_FILTERS = ['', 'Sent', 'PartiallySent', 'Scheduled', 'Sending', 'Failed', 'Cancelled'];
+
+// Shown to admins; the API's status names stay as they are.
+const STATUS_LABELS: Record<string, string> = { PartiallySent: 'Partly sent' };
 
 const emptyForm = (): SendBulkEmailDto => ({
   subject:      '',
@@ -108,6 +112,17 @@ const AdminBulkEmail = () => {
     }
   }, []);
 
+  // While a campaign is going out, refresh its numbers every 10 seconds (#18).
+  const anySending = history.some(e => e.status === 'Sending');
+  useEffect(() => {
+    if (!anySending) return;
+    const timer = window.setInterval(() => {
+      fetchHistory();
+      fetchStats();
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [anySending, fetchHistory, fetchStats]);
+
   useEffect(() => { fetchHistory(); }, [fetchHistory]);
   useEffect(() => { fetchStats();   }, [fetchStats]);
   useEffect(() => { setPageNumber(1); }, [search, filterStatus]);
@@ -167,8 +182,9 @@ const AdminBulkEmail = () => {
           toast.error(res.data.message || 'Failed to send email');
         }
       }
-    } catch {
-      toast.error('Failed to send email');
+    } catch (err) {
+      // e.g. the list of invalid custom addresses (#18)
+      toast.error(getErrorMessage(err, 'Failed to send email'), { duration: 8000 });
     } finally {
       setIsSending(false);
     }
@@ -204,6 +220,7 @@ const AdminBulkEmail = () => {
       case 'Sent':      return 'bg-emerald-500/20 text-emerald-600';
       case 'Scheduled': return 'bg-blue-500/20 text-blue-600';
       case 'Sending':   return 'bg-amber-500/20 text-amber-600';
+      case 'PartiallySent': return 'bg-orange-500/20 text-orange-600';
       case 'Failed':    return 'bg-red-500/20 text-red-500';
       case 'Cancelled': return 'bg-slate-500/20 text-slate-500';
       default:          return 'bg-slate-200 text-slate-500';
@@ -245,7 +262,7 @@ const AdminBulkEmail = () => {
       <div className="px-8 pt-6 grid grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
         {[
           { icon: <Send className="w-4 h-4 text-fuchsia-500" />,  bg: isDark ? 'bg-fuchsia-500/10' : 'bg-fuchsia-50', label: 'Emails Sent',         value: isLoadingStats ? null : stats?.totalEmailsSent ?? 0 },
-          { icon: <Users className="w-4 h-4 text-blue-500" />,    bg: isDark ? 'bg-blue-500/10'    : 'bg-blue-50',    label: 'Recipients Reached',   value: isLoadingStats ? null : stats?.totalRecipientsReached ?? 0 },
+          { icon: <Users className="w-4 h-4 text-blue-500" />,    bg: isDark ? 'bg-blue-500/10'    : 'bg-blue-50',    label: 'Recipients Sent To',   value: isLoadingStats ? null : stats?.totalRecipientsReached ?? 0 },
           { icon: <CheckCircle className="w-4 h-4 text-emerald-500" />, bg: isDark ? 'bg-emerald-500/10' : 'bg-emerald-50', label: 'Success Rate', value: isLoadingStats ? null : `${stats?.successRate ?? 0}%` },
           { icon: <Clock className="w-4 h-4 text-amber-500" />,   bg: isDark ? 'bg-amber-500/10'   : 'bg-amber-50',   label: 'Scheduled',            value: isLoadingStats ? null : stats?.totalScheduled ?? 0 },
         ].map((card, i) => (
@@ -282,7 +299,7 @@ const AdminBulkEmail = () => {
             className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}
           >
             {STATUS_FILTERS.map(s => (
-              <option key={s} value={s}>{s || 'All Statuses'}</option>
+              <option key={s} value={s}>{s ? STATUS_LABELS[s] ?? s : 'All Statuses'}</option>
             ))}
           </select>
         </div>
@@ -321,7 +338,7 @@ const AdminBulkEmail = () => {
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{email.subject}</p>
                     <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(email.status)}`}>
-                      {email.status}
+                      {STATUS_LABELS[email.status] ?? email.status}
                     </span>
                     <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                       isDark ? 'bg-white/10 text-zinc-400' : 'bg-slate-100 text-slate-500'
@@ -345,7 +362,7 @@ const AdminBulkEmail = () => {
                       <>
                         <span className={t.mutedtext}>·</span>
                         <span className="text-emerald-500 flex items-center gap-1">
-                          <CheckCircle className="w-3 h-3" /> {email.successCount} delivered
+                          <CheckCircle className="w-3 h-3" /> {email.successCount} sent
                         </span>
                       </>
                     )}
@@ -354,6 +371,15 @@ const AdminBulkEmail = () => {
                         <span className={t.mutedtext}>·</span>
                         <span className="text-red-500 flex items-center gap-1">
                           <XCircle className="w-3 h-3" /> {email.failedCount} failed
+                        </span>
+                      </>
+                    )}
+                    {email.status === 'Sending' && (
+                      <>
+                        <span className={t.mutedtext}>·</span>
+                        <span className="text-amber-500 flex items-center gap-1">
+                          <Clock className="w-3 h-3" />{' '}
+                          {Math.max(0, email.totalRecipients - email.successCount - email.failedCount)} waiting
                         </span>
                       </>
                     )}

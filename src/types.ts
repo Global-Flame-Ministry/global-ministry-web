@@ -564,6 +564,12 @@ export interface BulkEmailStatsDto {
   totalScheduled: number;
   totalFailed: number;
   successRate: number;
+  /** Campaigns still being sent (#18). */
+  totalSending?: number;
+  /** Recipient emails refused after every retry. */
+  recipientsFailed?: number;
+  /** Recipient emails waiting to be sent or retried. */
+  recipientsPending?: number;
 }
 
 // MINISTRY RESPONSE 
