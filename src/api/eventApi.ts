@@ -1,6 +1,23 @@
 import api from './axios';
 import type { ApiResponse, PagedResult, EventDto } from '../types';
 
+export interface EventRegistrationDto {
+  id: number;
+  eventId: number;
+  eventTitle: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string | null;
+  registeredAt: string;
+}
+
+export interface EventRegistrationsDto {
+  eventId: number;
+  eventTitle: string;
+  count: number;
+  registrations: EventRegistrationDto[];
+}
+
 export interface CreateEventDto {
   title: string;
   description?: string;
@@ -65,6 +82,10 @@ export const eventApi = {
 
   getById: (id: number) =>
     api.get<ApiResponse<EventDto>>(`/api/ministry/events/${id}`),
+
+  /** ADM-009: admin only. */
+  getRegistrations: (id: number) =>
+    api.get<ApiResponse<EventRegistrationsDto>>(`/api/admin/events/${id}/registrations`),
 
   getBySlug: (slug: string) =>
     api.get<ApiResponse<EventDto>>(`/api/ministry/events/${slug}`),

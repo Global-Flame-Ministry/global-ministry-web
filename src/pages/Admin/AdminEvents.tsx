@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Plus, Trash2, RefreshCw, Search, Pencil,
-  X, Calendar, MapPin, Filter, Ban, Building2, Star
+  X, Calendar, MapPin, Filter, Ban, Building2, Star, Users
 } from 'lucide-react';
+import EventRegistrationsDrawer from '../../components/admin/EventRegistrationsDrawer';
 import { eventApi, type CreateEventDto, type UpdateEventDto } from '../../api/eventApi';
 import { ministryApi } from '../../api/ministryApi';
 import type { EventDto, MinistryResponseDto } from '../../types';
@@ -51,6 +52,7 @@ const AdminEvents = () => {
   };
 
   const [events, setEvents]                   = useState<EventDto[]>([]);
+  const [registrationsFor, setRegistrationsFor] = useState<EventDto | null>(null);
   const [totalCount, setTotalCount]           = useState(0);
   const [isLoading, setIsLoading]             = useState(true);
   const [search, setSearch]                   = useState('');
@@ -279,6 +281,10 @@ const AdminEvents = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  <button onClick={() => setRegistrationsFor(e)} aria-label={`Registrations for ${e.title}`} title="Registrations"
+                    className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
+                    <Users className={`w-4 h-4 ${t.subtext}`} />
+                  </button>
                   <button onClick={() => openEdit(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
                     <Pencil className={`w-4 h-4 ${t.subtext}`} />
                   </button>
@@ -477,6 +483,10 @@ const AdminEvents = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {!!registrationsFor && (
+        <EventRegistrationsDrawer event={registrationsFor} onClose={() => setRegistrationsFor(null)} />
       )}
 
       {!!deleteTarget && (
