@@ -1,11 +1,11 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
+import { AppToaster } from './components/ui/Toast';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import AdminRoute from './components/guards/AdminRoute';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
 import TopProgressBar from './components/TopProgressBar';
 import Home              from './pages/Home';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -37,6 +37,10 @@ const CoPastor = lazy(() => import('./pages/CoPastor'));
 const CoreBeliefs = lazy(() => import('./pages/CoreBeliefs'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostDetail = lazy(() => import('./pages/BlogPostDetail'));
+
+// Dev-only style sample (tokens and components). import.meta.env.DEV is false in production builds,
+// so Vite drops this import and the page never ships, is never prerendered and is never linked.
+const DesignSystem = import.meta.env.DEV ? lazy(() => import('./pages/DesignSystem')) : null;
 
 // Sign-in and account pages
 const ConfirmEmailChange = lazy(() => import('./pages/auth/ConfirmEmailChange'));
@@ -97,7 +101,7 @@ const PublicLayout = ({ children, fullBleed }: { children: React.ReactNode; full
     return (
       <>
         <Navbar />
-        <main className="flex flex-col min-h-screen bg-[#f9f9ff]">
+        <main id="main" tabIndex={-1} className="flex min-h-screen flex-col bg-canvas outline-none">
           {children}
         </main>
         <Footer />
@@ -107,7 +111,7 @@ const PublicLayout = ({ children, fullBleed }: { children: React.ReactNode; full
   return (
     <>
       <Navbar />
-      <main className="grow bg-white text-[#111827]">
+      <main id="main" tabIndex={-1} className="grow bg-white text-[#111827] outline-none">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
           {children}
         </div>
@@ -153,13 +157,7 @@ const App: React.FC = () => {
         <ScrollToTop />
         <TopProgressBar />
 
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            success: { style: { background: '#a21caf', color: 'white' } },
-            error:   { style: { background: '#dc2626', color: 'white' } },
-          }}
-        />
+        <AppToaster />
 
         <div className="flex flex-col min-h-screen">
           {/* CQ-001: pages load on demand, so admin, dashboard and auth code no longer ship to every visitor. */}
@@ -220,9 +218,9 @@ const App: React.FC = () => {
             <Route path="/clips/:slug"
               element={<PublicLayout fullBleed><ClipDetail /></PublicLayout>} />
             <Route path="/events"
-              element={<PublicLayout><Events /></PublicLayout>} />
+              element={<PublicLayout fullBleed><Events /></PublicLayout>} />
             <Route path="/events/:slug"
-              element={<PublicLayout><EventDetails /></PublicLayout>} />
+              element={<PublicLayout fullBleed><EventDetails /></PublicLayout>} />
             <Route path="/ministries"
               element={<PublicLayout><Ministries /></PublicLayout>} />
             <Route path="/ministries/:slug"
@@ -300,6 +298,8 @@ const App: React.FC = () => {
               <Route path="clips/:id/write-up"
                 element={<AdminLayout><AdminClipWriteUp /></AdminLayout>} />
             </Route>
+
+            {!!DesignSystem && <Route path="/design-system" element={<DesignSystem />} />}
 
             {/* 404 */}
             <Route path="*" element={<NotFoundPage />} />

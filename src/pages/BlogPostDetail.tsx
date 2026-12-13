@@ -106,7 +106,6 @@ const BlogPostDetail: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#f9f9ff] pt-20">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap');
       `}</style>
       <SEO {...blogMeta(post)} />
 
