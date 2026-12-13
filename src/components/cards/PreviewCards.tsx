@@ -57,7 +57,7 @@ export function BlogCard({ post }: { post: BlogPostResponseDto }) {
   );
 }
 
-const clipPath = (c: Pick<HeroSlide, 'slug' | 'hasWriteUp'>) => (c.hasWriteUp && c.slug ? `/clips/${c.slug}` : '/clips');
+const clipPath = (c: Pick<HeroSlide, 'slug'>) => (c.slug ? `/clips/${c.slug}` : '/clips');
 
 export function ClipCard({ clip }: { clip: HeroSlide }) {
   const video = clip.mediaType === 'Video';

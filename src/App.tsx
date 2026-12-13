@@ -228,9 +228,9 @@ const App: React.FC = () => {
             <Route path="/give"
               element={<PublicLayout fullBleed><Give /></PublicLayout>} />
             <Route path="/blog"
-              element={<PublicLayout><BlogPage /></PublicLayout>} />
+              element={<PublicLayout fullBleed><BlogPage /></PublicLayout>} />
             <Route path="/blog/:slug"
-              element={<PublicLayout><BlogPostDetail /></PublicLayout>} />
+              element={<PublicLayout fullBleed><BlogPostDetail /></PublicLayout>} />
             <Route path="/contact"
               element={<PublicLayout fullBleed><Contact /></PublicLayout>} />
             <Route path="/announcements"

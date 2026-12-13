@@ -485,8 +485,8 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
       onMouseLeave={() => { if (isPlaying) setControlsVisible(false); }}
       onFocus={revealControls}
       style={stageStyle}
-      className={`relative flex items-center justify-center overflow-hidden bg-[#0b0b0f] shadow-xl
-        outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2
+      className={`relative flex items-center justify-center overflow-hidden bg-night
+        outline-none focus-visible:ring-2 focus-visible:ring-plum focus-visible:ring-offset-2
         ${stageClass} ${className}`}
     >
       <style>{`
@@ -514,7 +514,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
         />
 
       {!!showSkeleton && status !== 'error' && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#191922]">
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-night-2">
           <Loader className="h-8 w-8 animate-spin text-white/60" />
         </div>
       )}
@@ -536,7 +536,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
           {isBuffering && isPlaying ? (
             <Loader className="h-8 w-8 animate-spin text-white/85" />
           ) : (
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/25 text-white ring-1 ring-white/40 shadow-lg backdrop-blur-sm sm:h-20 sm:w-20">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-night/70 text-white ring-1 ring-white/40 sm:h-20 sm:w-20">
               {isEnded
                 ? <RotateCcw className="h-7 w-7 sm:h-9 sm:w-9" />
                 : <Play className="ml-1 h-7 w-7 fill-current sm:h-9 sm:w-9" />}
@@ -575,7 +575,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
           className="absolute right-3 top-3 z-40 inline-flex min-h-[40px] items-center gap-2 rounded-full
             bg-black/60 px-4 text-xs font-bold uppercase tracking-widest text-white
             transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2
-            focus-visible:outline-fuchsia-400 cursor-pointer"
+            focus-visible:outline-gold cursor-pointer"
         >
           <Minimize className="h-4 w-4" /> Exit
         </button>
@@ -584,7 +584,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
       {/* Controls — anchored to the bottom with a gradient scrim. */}
       {status === 'ready' && (
         <div
-          className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/75 to-transparent
+          className={`absolute inset-x-0 bottom-0 z-30 bg-night/75
             px-2 pb-1.5 pt-10 transition-opacity duration-300 motion-reduce:transition-none
             sm:px-3 sm:pb-2 ${controlsHidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
         >
@@ -592,7 +592,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
           <div className="relative flex h-6 items-center">
             <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/25">
               <div className="absolute left-0 h-1 rounded-full bg-white/40" style={{ width: `${bufferedPct}%` }} />
-              <div className="absolute left-0 h-1 rounded-full bg-fuchsia-400" style={{ width: `${playedPct}%` }} />
+              <div className="absolute left-0 h-1 rounded-full bg-white" style={{ width: `${playedPct}%` }} />
               <div
                 className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow"
                 style={{ left: `${playedPct}%` }}
@@ -617,7 +617,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
               aria-label={isPlaying ? 'Pause' : 'Play'}
               className="flex h-10 w-10 items-center justify-center rounded-full transition-colors
                 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2
-                focus-visible:outline-fuchsia-400 cursor-pointer sm:h-9 sm:w-9"
+                focus-visible:outline-gold cursor-pointer sm:h-9 sm:w-9"
             >
               {isBuffering && isPlaying
                 ? <Loader className="h-5 w-5 animate-spin" />
@@ -635,7 +635,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
                 aria-label={muted ? 'Unmute' : 'Mute'}
                 className="flex h-10 w-10 items-center justify-center rounded-full transition-colors
                   hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2
-                  focus-visible:outline-fuchsia-400 cursor-pointer sm:h-9 sm:w-9"
+                  focus-visible:outline-gold cursor-pointer sm:h-9 sm:w-9"
               >
                 {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
               </button>
@@ -645,7 +645,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
                 aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 className="flex h-10 w-10 items-center justify-center rounded-full transition-colors
                   hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2
-                  focus-visible:outline-fuchsia-400 cursor-pointer sm:h-9 sm:w-9"
+                  focus-visible:outline-gold cursor-pointer sm:h-9 sm:w-9"
               >
                 {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
               </button>

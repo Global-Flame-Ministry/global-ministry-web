@@ -105,29 +105,14 @@ const EventTimingBadge: React.FC<EventTimingBadgeProps> = ({ startsAt, endsAt, c
     : LABELS[timing];
 
   return (
-    <>
-      <style>{`
-        @keyframes etb-pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.55; }
-        }
-        .etb-pulse { animation: etb-pulse 1.6s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .etb-pulse { animation: none !important; }
-        }
-      `}</style>
-      <span
-        title={title}
-        aria-label={title}
-        className={`etb-pulse inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-fuchsia-100 backdrop-blur-sm ${className}`}
-      >
-        <span
-          aria-hidden
-          className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-green-400' : 'bg-fuchsia-300'}`}
-        />
-        {LABELS[timing]}
-      </span>
-    </>
+    <span
+      title={title}
+      className={`inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-ink ${className}`}
+    >
+      <span aria-hidden className={`size-2 rounded-full ${isLive ? 'bg-success' : 'bg-plum'}`} />
+      {LABELS[timing]}
+      <span className="sr-only">{startsAt ? ` (${formatLagos(startsAt)}, West Africa Time)` : ''}</span>
+    </span>
   );
 };
 

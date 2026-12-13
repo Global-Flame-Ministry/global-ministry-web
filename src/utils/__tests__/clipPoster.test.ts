@@ -18,3 +18,10 @@ describe('getClipPoster', () => {
     expect(getClipPoster('https://example.com/a.mp4')).toBeUndefined();
   });
 });
+
+describe('getPosterUrl (hero and clip lists)', async () => {
+  const { getPosterUrl } = await import('../media');
+  it('returns a JPEG first frame for Cloudinary videos', () => {
+    expect(getPosterUrl('https://res.cloudinary.com/demo/video/upload/v1/x.mp4')).toBe('https://res.cloudinary.com/demo/video/upload/so_0,w_1920,ar_16:9,c_fill,q_auto/v1/x.jpg');
+  });
+});
