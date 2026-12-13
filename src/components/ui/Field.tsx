@@ -182,3 +182,64 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     </div>
   );
 });
+
+type ChoiceOption = { value: string; label: ReactNode; hint?: ReactNode };
+type ChoiceGroupProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  legend: ReactNode;
+  options: ChoiceOption[];
+  error?: ReactNode;
+  required?: boolean;
+  /** Two columns from the small breakpoint up. */
+  columns?: boolean;
+};
+
+/**
+ * Radio buttons drawn as bordered choices, inside a fieldset with a legend. Spread
+ * react-hook-form's register(name) onto it: the same props go to every radio.
+ */
+export const ChoiceGroup = forwardRef<HTMLInputElement, ChoiceGroupProps>(function ChoiceGroup(
+  { legend, options, error, required, columns = true, className, name, ...rest },
+  ref,
+) {
+  const gid = useId();
+  return (
+    <fieldset className={cn('flex flex-col gap-2', className)} aria-describedby={error ? `${gid}-error` : undefined}>
+      <legend className="mb-1 text-[0.9375rem] font-semibold text-ink">
+        {legend}
+        {!!required && <span className="text-danger" aria-hidden="true"> *</span>}
+      </legend>
+      <div className={cn('grid gap-2', columns && 'sm:grid-cols-2')}>
+        {options.map((o) => {
+          const oid = `${gid}-${o.value}`;
+          return (
+            <label
+              key={o.value}
+              htmlFor={oid}
+              className="flex cursor-pointer items-start gap-3 rounded-md border border-control bg-surface p-3.5 transition-colors hover:border-ink has-[:checked]:border-plum has-[:checked]:bg-plum-tint"
+            >
+              <input
+                ref={ref}
+                id={oid}
+                type="radio"
+                name={name}
+                value={o.value}
+                aria-invalid={error ? true : undefined}
+                className="mt-0.5 size-5 shrink-0 accent-[var(--color-plum)]"
+                {...rest}
+              />
+              <span className="text-base text-ink">
+                {o.label}
+                {!!o.hint && <span className="block text-sm text-muted">{o.hint}</span>}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      {!!error && (
+        <p id={`${gid}-error`} role="alert" className="text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+});

@@ -201,7 +201,7 @@ const App: React.FC = () => {
             <Route path="/core-beliefs"
               element={<PublicLayout fullBleed><CoreBeliefs /></PublicLayout>} />
 
-              <Route path="/plan-your-visit" element={<PublicLayout><PlanYourVisit /></PublicLayout>} />
+              <Route path="/plan-your-visit" element={<PublicLayout fullBleed><PlanYourVisit /></PublicLayout>} />
 
             <Route path="/prayer-request"
               element={<PublicLayout><PrayerRequestPage /></PublicLayout>} />
@@ -226,7 +226,7 @@ const App: React.FC = () => {
             <Route path="/ministries/:slug"
               element={<PublicLayout><MinistryDetail /></PublicLayout>} />
             <Route path="/give"
-              element={<PublicLayout><Give /></PublicLayout>} />
+              element={<PublicLayout fullBleed><Give /></PublicLayout>} />
             <Route path="/blog"
               element={<PublicLayout><BlogPage /></PublicLayout>} />
             <Route path="/blog/:slug"
