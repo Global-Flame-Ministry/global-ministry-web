@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const MODULES = ['Ministry', 'Youth'];
 
@@ -83,7 +84,7 @@ const AdminEvents = () => {
         setEvents(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load events'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load events')); }
     finally { setIsLoading(false); }
   }, [search, filterModule, filterCancelled, pageNumber]);
 
@@ -176,7 +177,7 @@ const AdminEvents = () => {
         const res = await eventApi.create(sanitized);
         if (res.data.isSuccess) { toast.success('Event created'); setShowForm(false); fetchEvents(); }
       }
-    } catch { toast.error('Failed to save event'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to save event')); }
     finally { setIsSaving(false); }
   };
 
@@ -189,7 +190,7 @@ const AdminEvents = () => {
       setTotalCount(n => n - 1);
       setDeleteTarget(null);
       toast.success('Event deleted');
-    } catch { toast.error('Failed to delete event'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete event')); }
     finally { setIsDeleting(false); }
   };
 

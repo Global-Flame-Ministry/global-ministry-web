@@ -12,6 +12,7 @@ import ImageUpload from '../../components/ImageUpload';
 import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
 import { getPosterUrl, HERO_ROTATION_MS } from '../../components/HeroCarousel';
 import { formatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const MAX_FEATURED_CLIPS = 3;
 
@@ -101,7 +102,7 @@ const AdminHeroSlides = () => {
       if (res.data.isSuccess && res.data.data) {
         setSlides([...res.data.data].sort((a, b) => a.displayOrder - b.displayOrder));
       }
-    } catch { toast.error('Failed to load hero slides'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load hero slides')); }
     finally { setIsLoading(false); }
   }, []);
 
@@ -265,7 +266,7 @@ const AdminHeroSlides = () => {
         setSlides(prev => prev.map(x => x.id === s.id ? res.data.data! : x));
         toast.success(s.isActive ? 'Deactivated' : 'Activated');
       }
-    } catch { toast.error('Failed to update'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update')); }
   };
 
   // Reorder: swap display orders with the neighbouring slide
@@ -295,7 +296,7 @@ const AdminHeroSlides = () => {
       ]);
       toast.success('Order updated');
       fetchSlides();
-    } catch { toast.error('Failed to reorder'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to reorder')); }
   };
 
   const handleDelete = async () => {
@@ -306,7 +307,7 @@ const AdminHeroSlides = () => {
       setSlides(prev => prev.filter(s => s.id !== deleteTarget.id));
       setDeleteTarget(null);
       toast.success('Deleted');
-    } catch { toast.error('Failed to delete'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete')); }
     finally { setIsDeleting(false); }
   };
 

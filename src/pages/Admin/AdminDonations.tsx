@@ -8,6 +8,7 @@ import type { DonationResponseDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const STATUS_OPTIONS   = ['', 'Completed', 'Pending', 'Failed'];
 const METHOD_OPTIONS   = ['', 'Paystack', 'Flutterwave'];
@@ -75,7 +76,7 @@ const AdminDonations = () => {
         setDonations(payload.items ?? []);
         setTotalCount(payload.totalCount ?? 0);
       }
-    } catch { toast.error('Failed to load donations'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load donations')); }
     finally { setIsLoading(false); }
   }, [search, filterStatus, filterMethod, filterCurrency, filterType, pageNumber]);
 

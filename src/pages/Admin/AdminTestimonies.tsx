@@ -6,6 +6,7 @@ import type { TestimonyStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const STATUS_COLORS: Record<string, string> = {
   Pending:  'bg-amber-500/20 text-amber-600',
@@ -57,7 +58,7 @@ const AdminTestimonies = () => {
         setTestimonies(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load testimonies'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load testimonies')); }
     finally { setIsLoading(false); }
   }, [search, filterStatus, pageNumber]);
 
@@ -74,7 +75,7 @@ const AdminTestimonies = () => {
         if (selected?.id === id) setSelected(updated);
         toast.success('Status updated');
       }
-    } catch { toast.error('Failed to update'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update')); }
     finally { setIsUpdating(false); }
   };
 
@@ -88,7 +89,7 @@ const AdminTestimonies = () => {
       if (selected?.id === deleteTarget.id) setSelected(null);
       setDeleteTarget(null);
       toast.success('Deleted');
-    } catch { toast.error('Failed to delete'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete')); }
     finally { setIsDeleting(false); }
   };
 

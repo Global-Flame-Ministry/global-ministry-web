@@ -12,6 +12,7 @@ import type { AnnouncementDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const MODULES    = ['Ministry', 'Youth'];
 const CATEGORIES = ['General', 'Service', 'Event', 'Outreach', 'Finance', 'Prayer'];
@@ -69,7 +70,7 @@ const AdminAnnouncements = () => {
         setAnnouncements(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load announcements'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load announcements')); }
     finally { setIsLoading(false); }
   }, [search, filterModule, filterPublished, pageNumber]);
 
@@ -98,7 +99,7 @@ const AdminAnnouncements = () => {
         const res = await announcementApi.create(form);
         if (res.data.isSuccess) { toast.success('Created'); setShowForm(false); fetchAnnouncements(); }
       }
-    } catch { toast.error('Failed to save'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to save')); }
     finally { setIsSaving(false); }
   };
 
@@ -111,7 +112,7 @@ const AdminAnnouncements = () => {
         setAnnouncements(prev => prev.map(x => x.id === a.id ? res.data.data! : x));
         toast.success(a.isPublished ? 'Unpublished' : 'Published');
       }
-    } catch { toast.error('Failed to update'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update')); }
   };
 
   const handleDelete = async () => {
@@ -123,7 +124,7 @@ const AdminAnnouncements = () => {
       setTotalCount(n => n - 1);
       setDeleteTarget(null);
       toast.success('Deleted');
-    } catch { toast.error('Failed to delete'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete')); }
     finally { setIsDeleting(false); }
   };
 

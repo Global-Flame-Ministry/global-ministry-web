@@ -8,6 +8,7 @@ import type { MinistryResponseDto, CreateMinistryDto, UpdateMinistryDto } from '
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
+import { getErrorMessage } from '../../utils/apiError';
 
 const emptyForm = (): CreateMinistryDto => ({
   name: '', shortDescription: '', description: '', coverImageUrl: '',
@@ -62,7 +63,7 @@ const AdminMinistries = () => {
         setMinistries(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load ministries'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load ministries')); }
     finally { setIsLoading(false); }
   }, [search, filterPublished, pageNumber]);
 
@@ -105,7 +106,7 @@ const AdminMinistries = () => {
         const res = await ministryApi.create(dto);
         if (res.data.isSuccess) { toast.success('Ministry created'); setShowForm(false); fetchMinistries(); }
       }
-    } catch { toast.error('Failed to save ministry'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to save ministry')); }
     finally { setIsSaving(false); }
   };
 
@@ -118,7 +119,7 @@ const AdminMinistries = () => {
       setTotalCount(n => n - 1);
       setDeleteTarget(null);
       toast.success('Ministry deleted');
-    } catch { toast.error('Failed to delete ministry'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete ministry')); }
     finally { setIsDeleting(false); }
   };
 
@@ -141,7 +142,7 @@ const AdminMinistries = () => {
         ));
         toast.success(ministry.isPublished ? 'Ministry unpublished' : 'Ministry published');
       }
-    } catch { toast.error('Failed to update ministry'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update ministry')); }
   };
 
   const totalPages = Math.ceil(totalCount / pageSize);

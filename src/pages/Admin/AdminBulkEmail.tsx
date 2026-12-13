@@ -94,8 +94,8 @@ const AdminBulkEmail = () => {
         setHistory(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch {
-      toast.error('Failed to load email history');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to load email history'));
     } finally {
       setIsLoadingHistory(false);
     }
@@ -106,8 +106,8 @@ const AdminBulkEmail = () => {
     try {
       const res = await bulkEmailApi.getStats();
       if (res.data.isSuccess && res.data.data) setStats(res.data.data);
-    } catch {
-      toast.error('Failed to load stats');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to load stats'));
     } finally {
       setIsLoadingStats(false);
     }
@@ -203,8 +203,8 @@ const AdminBulkEmail = () => {
       setCancelTarget(null);
       toast.success('Scheduled email cancelled');
       fetchStats();
-    } catch {
-      toast.error('Failed to cancel email');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to cancel email'));
     } finally {
       setIsCancelling(false);
     }

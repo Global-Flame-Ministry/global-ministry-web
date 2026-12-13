@@ -12,6 +12,7 @@ import { useAdminTheme } from '../../context/AdminThemeContext';
 import AudioUpload from '../../components/AudioUpload';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toDateInputValue } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const emptyForm = (): CreateSermonDto => ({
   title: '', speaker: '', series: '', theme: '', description: '',
@@ -71,7 +72,7 @@ const AdminSermons = () => {
         setSermons(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load sermons'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load sermons')); }
     finally { setIsLoading(false); }
   }, [search, filterPublished, filterCategory, pageNumber]);
 
@@ -113,7 +114,7 @@ const AdminSermons = () => {
         const res = await sermonApi.create(form);
         if (res.data.isSuccess) { toast.success('Sermon created'); setShowForm(false); fetchSermons(); }
       }
-    } catch { toast.error('Failed to save sermon'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to save sermon')); }
     finally { setIsSaving(false); }
   };
 
@@ -163,7 +164,7 @@ const AdminSermons = () => {
         ));
         toast.success(sermon.isPublished ? 'Sermon unpublished' : 'Sermon published');
       }
-    } catch { toast.error('Failed to update sermon'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update sermon')); }
   };
 
   const toggleFeatured = async (sermon: SermonDto) => {
@@ -176,7 +177,7 @@ const AdminSermons = () => {
         ));
         toast.success(sermon.isFeatured ? 'Removed from home page' : 'Featured on home page');
       }
-    } catch { toast.error('Failed to update sermon'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update sermon')); }
   };
 
   const formatDate = (d: string) =>

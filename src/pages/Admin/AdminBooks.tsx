@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const emptyForm = (): CreateBookDto => ({
   title: '', author: '', description: '', coverImageUrl: '',
@@ -68,7 +69,7 @@ const AdminBooks = () => {
         setBooks(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load books'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load books')); }
     finally { setIsLoading(false); }
   }, [search, filterPublished, filterFeatured, pageNumber]);
 
@@ -99,7 +100,7 @@ const AdminBooks = () => {
         const res = await adminApi.createBook(form);
         if (res.data.isSuccess) { toast.success('Book created'); setShowForm(false); fetchBooks(); }
       }
-    } catch { toast.error('Failed to save book'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to save book')); }
     finally { setIsSaving(false); }
   };
 
@@ -112,7 +113,7 @@ const AdminBooks = () => {
       setTotalCount(n => n - 1);
       setDeleteTarget(null);
       toast.success('Book deleted');
-    } catch { toast.error('Failed to delete book'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete book')); }
     finally { setIsDeleting(false); }
   };
 
@@ -128,7 +129,7 @@ const AdminBooks = () => {
         setBooks(prev => prev.map(b => b.id === book.id ? { ...b, isPublished: !b.isPublished } : b));
         toast.success(book.isPublished ? 'Book unpublished' : 'Book published');
       }
-    } catch { toast.error('Failed to update book'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update book')); }
   };
 
   const formatDate = (d: string) =>

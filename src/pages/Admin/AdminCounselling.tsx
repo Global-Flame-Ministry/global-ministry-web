@@ -9,6 +9,7 @@ import type { CounsellingStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const STATUS_OPTIONS: { value: CounsellingStatus | ''; label: string }[] = [
   { value: '', label: 'All' },
@@ -77,8 +78,8 @@ const AdminCounselling = () => {
         setRequests(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch {
-      toast.error('Failed to load counselling requests');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to load counselling requests'));
     } finally {
       setIsLoading(false);
     }
@@ -104,8 +105,8 @@ const AdminCounselling = () => {
         setAssignForm({ assignedTo: '', assignedToEmail: '' });
         toast.success('Counsellor assigned and notified by email');
       }
-    } catch {
-      toast.error('Failed to assign counsellor');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to assign counsellor'));
     } finally {
       setIsAssigning(false);
     }
@@ -122,8 +123,8 @@ const AdminCounselling = () => {
         setSelected(updated);
         toast.success('Status updated');
       }
-    } catch {
-      toast.error('Failed to update status');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to update status'));
     } finally {
       setIsUpdatingStatus(false);
     }

@@ -10,6 +10,7 @@ import type { ContactMessageStatus, ContactMessageType } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const STATUS_OPTIONS = [
   { label: 'All Statuses', value: '' },
@@ -113,7 +114,7 @@ const AdminContacts: React.FC = () => {
         setContacts(items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch { toast.error('Failed to load messages'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load messages')); }
     finally { setIsLoading(false); }
   }, [search, filterStatus, filterType, pageNumber]);
 
@@ -147,7 +148,7 @@ const AdminContacts: React.FC = () => {
         setSelected(updated);
         toast.success(`Status updated to ${updated.status}`);
       }
-    } catch { toast.error('Failed to update status'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to update status')); }
     finally { setIsUpdating(false); }
   };
 
@@ -161,7 +162,7 @@ const AdminContacts: React.FC = () => {
       setSelected(null);
       setShowDeleteConfirm(false);
       toast.success('Message deleted');
-    } catch { toast.error('Failed to delete message'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete message')); }
     finally { setIsDeleting(false); }
   };
 

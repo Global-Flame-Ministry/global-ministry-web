@@ -53,8 +53,8 @@ const AdminClipWriteUp: React.FC = () => {
         } else {
           toast.error('Clip not found');
         }
-      } catch {
-        toast.error('Failed to load clip');
+      } catch (err) {
+        toast.error(getErrorMessage(err, 'Failed to load clip'));
       }
     })();
     return () => {

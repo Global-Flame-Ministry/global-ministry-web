@@ -5,6 +5,7 @@ import type { UserDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const ROLES = ['Admin', 'Member', 'YouthMember'];
 
@@ -47,7 +48,7 @@ const AdminUsers = () => {
     try {
       const res = await adminApi.getUsers({ fullName: search || undefined, pageSize: 100 });
       if (res.data.isSuccess && res.data.data) setUsers(res.data.data);
-    } catch { toast.error('Failed to load users'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to load users')); }
     finally { setIsLoading(false); }
   }, [search]);
 
@@ -64,7 +65,7 @@ const AdminUsers = () => {
         const updated = res.data.data.find(u => u.id === userId);
         if (updated) setSelected(updated);
       }
-    } catch { toast.error('Failed to assign role'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to assign role')); }
     finally { setAssigningRole(false); }
   };
 
@@ -77,7 +78,7 @@ const AdminUsers = () => {
       if (selected?.id === deleteTarget.id) setSelected(null);
       setDeleteTarget(null);
       toast.success('User deleted');
-    } catch { toast.error('Failed to delete user'); }
+    } catch (err) { toast.error(getErrorMessage(err, 'Failed to delete user')); }
     finally { setIsDeleting(false); }
   };
 

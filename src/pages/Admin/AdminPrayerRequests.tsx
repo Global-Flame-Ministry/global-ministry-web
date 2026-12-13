@@ -8,6 +8,7 @@ import type { PrayerRequestDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { formatDate } from '../../utils/dates';
+import { getErrorMessage } from '../../utils/apiError';
 
 const AdminPrayerRequests = () => {
   const { isDark } = useAdminTheme();
@@ -57,8 +58,8 @@ const AdminPrayerRequests = () => {
         setRequests(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch {
-      toast.error('Failed to load prayer requests');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to load prayer requests'));
     } finally {
       setIsLoading(false);
     }
@@ -77,8 +78,8 @@ const AdminPrayerRequests = () => {
         if (selected?.id === id) setSelected(updated);
         toast.success(attended ? 'Marked as attended' : 'Marked as pending');
       }
-    } catch {
-      toast.error('Failed to update');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to update'));
     } finally {
       setIsUpdating(false);
     }
@@ -94,8 +95,8 @@ const AdminPrayerRequests = () => {
       if (selected?.id === deleteTarget.id) setSelected(null);
       setDeleteTarget(null);
       toast.success('Prayer request permanently deleted');
-    } catch {
-      toast.error('Failed to delete');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to delete'));
     } finally {
       setIsDeleting(false);
     }

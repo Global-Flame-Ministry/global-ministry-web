@@ -79,8 +79,8 @@ const AdminBlog: React.FC = () => {
         setPosts(res.data.data.items);
         setTotalCount(res.data.data.totalCount);
       }
-    } catch {
-      toast.error('Failed to load blog posts');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to load blog posts'));
     } finally {
       setIsLoading(false);
     }
@@ -206,8 +206,8 @@ const AdminBlog: React.FC = () => {
       setDeleteTarget(null);
       fetchPosts();
       loadFeatured();
-    } catch {
-      toast.error('Failed to delete blog post');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to delete blog post'));
     } finally {
       setIsDeleting(false);
     }
@@ -221,8 +221,8 @@ const AdminBlog: React.FC = () => {
         toast.success(post.isPublished ? 'Post unpublished' : 'Post published');
         loadFeatured();
       }
-    } catch {
-      toast.error('Failed to toggle publish state');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to toggle publish state'));
     }
   };
 
