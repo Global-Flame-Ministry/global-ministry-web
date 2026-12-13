@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
+import { cldUrl } from '../utils/cloudinary';
 
 export type SmartImageVariant = 'article' | 'frame' | 'thumb';
 
@@ -24,6 +25,8 @@ interface NaturalSize {
 }
 
 const DEFAULT_FRAME_RATIO = 16 / 10;
+/** Requested width per variant (CSS width × ~2 for high-density screens). */
+const VARIANT_WIDTH: Record<SmartImageVariant, number> = { article: 1400, frame: 1200, thumb: 600 };
 const RATIO_TOLERANCE = 0.15;
 
 const usePrefersReducedMotion = (): boolean => {
@@ -198,6 +201,9 @@ const SmartImage: React.FC<SmartImageProps> = ({
   rounded,
 }) => {
   const resolvedPriority = priority || loading === 'eager';
+  // SEO-007: Cloudinary serves AVIF/WebP at a sensible quality and a width that covers 2x screens
+  // for this variant, instead of the full-size upload. Other URLs pass through unchanged.
+  src = cldUrl(src, { width: VARIANT_WIDTH[variant] }) ?? src;
 
   if (variant === 'article') {
     return (

@@ -7,8 +7,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { authApi } from '../../api/authApi';
-import logo from '../../assets/flames.jpg';
+
 import { getErrorMessage } from '../../utils/apiError';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 const schema = z.object({
   newPassword: z
@@ -93,10 +95,9 @@ const ResetPasswordPage = () => {
 
           {/* Logo + Title */}
           <div className="flex flex-col items-center mb-8">
-            <img
-              src={logo}
+            <ResponsiveImage
+              image={responsive('flames.jpg')}
               alt="Global Flame Ministries"
-              loading="lazy"
               className="h-16 w-16 rounded-full object-cover mb-3 ring-4 ring-fuchsia-100"
             />
             <h1 className="text-2xl font-bold text-gray-900">Reset Password</h1>

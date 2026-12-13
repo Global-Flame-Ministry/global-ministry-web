@@ -9,10 +9,12 @@ import {
   Users, MapPin, HandHeart, Globe,
   Flame, ArrowRight, Phone, MessageCircleHeart,
 } from 'lucide-react';
-import logo from '../assets/Logoo.png';
+
 import { ministryApi } from '../api/ministryApi';
 import { useAuth } from '../context/useAuthContext';
 import { useMyProfile } from '../hooks/useMyProfile';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 // ─── STATIC NAV DATA ──────────────────────────────────────────────────────────
 
@@ -189,8 +191,6 @@ const Navbar: React.FC = () => {
     }, 1200);
   };
 
-
-
   const handleMegaEnter = () => { clearTimeout(megaTimeoutRef.current); setMegaOpen(true); };
   const handleMegaLeave = () => {
     megaTimeoutRef.current = setTimeout(() => setMegaOpen(false), 150);
@@ -244,10 +244,9 @@ const Navbar: React.FC = () => {
                 {/* LOGO */}
                 <Link to="/" onClick={(e) => handlePrefetchNav(e, '/')} className="flex items-center gap-3 shrink-0 group">
                   <div className={`${scrolled ? 'w-9 h-9' : 'w-11 h-11'} rounded-full border-2 border-[#a21caf] bg-black flex items-center justify-center transition-all duration-300 overflow-hidden`}>
-                      <img
-                        src={logo}
+                      <ResponsiveImage
+                        image={responsive('Logoo.png')} priority
                         alt="GFM"
-                        loading="lazy"
                         className="w-full h-full object-contain object-center p-1"
                       />
                     </div>
@@ -626,8 +625,8 @@ const Navbar: React.FC = () => {
             border-b border-slate-100">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full border-2 border-[#a21caf] bg-black flex items-center justify-center overflow-hidden shrink-0">
-                <img
-                  src={logo}
+                <ResponsiveImage
+                  image={responsive('Logoo.png')} priority
                   alt="GFM"
                   className="w-full h-full object-contain object-center p-1"
                 />

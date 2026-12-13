@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import SEO from '../components/SEO';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import dad from '../assets/priest.jpeg';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 const useReveal = (delay = 0) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -61,10 +62,9 @@ const SeniorPastor: React.FC = () => {
             {/* Image Column */}
             <div className="lg:col-span-2">
               <div className="rounded-2xl overflow-hidden shadow-2xl shadow-slate-200 w-full" style={{ aspectRatio: '3 / 4', position: 'relative' }}>
-                <img
-                  src={dad}
+                <ResponsiveImage
+                  image={responsive('priest.jpeg')}
                   alt="Apostle Danjuma Musa"
-                  loading="lazy"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block' }}
                 />
               </div>

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowLeft, Loader, Users, Flame } from 'lucide-react';
 import { ministryApi } from '../api/ministryApi';
 import type { MinistryResponseDto } from '../types';
+import { cldUrl } from '../utils/cloudinary';
 
 const useReveal = (delay = 0) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -56,7 +57,7 @@ const MinistryRow: React.FC<{
           style={{ aspectRatio: '4/3' }}>
           {ministry.coverImageUrl ? (
             <img
-              src={ministry.coverImageUrl}
+              src={cldUrl(ministry.coverImageUrl, { width: 800 })}
               alt={ministry.name}
               loading="lazy"
               className="w-full h-full object-cover object-center transition-transform
@@ -91,7 +92,7 @@ const MinistryRow: React.FC<{
           <div className="flex items-center gap-3 mb-8">
             {!!ministry.leaderImageUrl && (
               <img
-                src={ministry.leaderImageUrl}
+                src={cldUrl(ministry.leaderImageUrl, { width: 256 })}
                 alt={ministry.leaderName}
                 loading="lazy"
                 className="w-10 h-10 rounded-full object-cover border-2

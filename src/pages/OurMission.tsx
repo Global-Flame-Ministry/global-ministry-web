@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import SEO from '../components/SEO';
 import { Link, useNavigate } from 'react-router-dom';
 import { Globe, Eye, ArrowLeft, ArrowRight } from 'lucide-react';
-import work3 from '../assets/auditorium.jpg';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 const useReveal = (delay = 0) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -67,10 +68,9 @@ const OurMission: React.FC = () => {
       {/* ================= IMAGE SECTION ================= */}
       <div ref={rImage} style={transitionStyle} className="max-w-6xl mx-auto px-6 mb-20">
         <div className="rounded-3xl overflow-hidden shadow-xl">
-          <img
-            src={work3}
+          <ResponsiveImage
+            image={responsive('auditorium.jpg')}
             alt="Our Mission"
-            loading="lazy"
             className="w-full h-[350px] md:h-[450px] object-cover"
           />
         </div>

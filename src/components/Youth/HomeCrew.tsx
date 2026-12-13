@@ -1,14 +1,15 @@
 import danjumaImg from "../../assets/images/dad.jpg";
-import faithImg from "../../assets/images/mum.jpg";
-import benedictImg from "../../assets/images/ben.jpg";
 import isaiahImg from "../../assets/images/isaiah.jpg";
-import michImg from "../../assets/images/michelle.jpg";
-import panImg from "../../assets/images/HOOI.jpg";
-import princessImg from "../../assets/images/prinx.jpg";
-import preciousImg from "../../assets/images/officials.jpg";
-import ellaImg from "../../assets/images/ella.jpg";
-import lilyImg from "../../assets/images/lily.jpg";
-import mimiImg from "../../assets/images/mich.jpg";
+import { responsive } from '../../utils/responsiveImage';
+const faithImg = responsive('images/mum.jpg').src;
+const benedictImg = responsive('images/ben.jpg').src;
+const michImg = responsive('images/michelle.jpg').src;
+const panImg = responsive('images/HOOI.jpg').src;
+const princessImg = responsive('images/prinx.jpg').src;
+const preciousImg = responsive('images/officials.jpg').src;
+const ellaImg = responsive('images/ella.jpg').src;
+const lilyImg = responsive('images/lily.jpg').src;
+const mimiImg = responsive('images/mich.jpg').src;
 
 const HomeCrew = () => {
   const members = [

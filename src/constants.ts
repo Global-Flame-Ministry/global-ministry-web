@@ -1,12 +1,14 @@
 import type { Sermon, Leader } from './types';
 
-import mum       from './assets/mum.jpg';
-import choir     from './assets/worship.jpg';
-import dad       from './assets/dad.jpg';
-import dadandmum from './assets/dadandmum.jpg';
-import encounter from './assets/encounter.jpg';
-//import mummy     from './assets/mummy.jpg';
-import preach    from './assets/preach.jpg';
+import { responsive } from './utils/responsiveImage';
+
+// SEO-006: optimized WebP (~800 px) instead of the multi-megabyte originals.
+const mum       = responsive('mum.jpg').src;
+const choir     = responsive('worship.jpg').src;
+const dad       = responsive('dad.jpg').src;
+const dadandmum = responsive('dadandmum.jpg').src;
+const encounter = responsive('encounter.jpg').src;
+const preach    = responsive('preach.jpg').src;
 
 export const CHURCH_NAME = "Global Flame Ministry";
 

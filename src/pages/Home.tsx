@@ -14,13 +14,16 @@ import FeaturedClips from '../components/home/FeaturedClips';
 import BlogCard from '../components/blog/BlogCard';
 import SmartImage from '../components/SmartImage';
 import { getReadTime } from '../utils/readTime';
-import dddPreaching from '../assets/ddd-preaching.jpeg';
-import daddandmumm from '../assets/dadandmum.jpg';
-import auditorium from '../assets/auditorium.jpg';
+
 import Reveal from '../components/Reveal';
 import { useAuth } from '../context/useAuthContext';
 import TestimonyModal from '../components/TestimonyModal';
 import { formatDate as lagosFormatDate, lagosParts } from '../utils/dates';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
+import { cldUrl } from '../utils/cloudinary';
+const dddPreaching = responsive('ddd-preaching.jpeg').src;
+const auditorium = responsive('auditorium.jpg').src;
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
@@ -523,7 +526,7 @@ const Home: React.FC = () => {
                     <Link to={`/sermons/${sermon.slug || sermon.id}`} className="group block bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all">
                       <div className="relative aspect-video overflow-hidden rounded-lg mb-3">
                         <SmartImage
-                          src={sermon.imageUrl}
+                          src={cldUrl(sermon.imageUrl, { width: 800 })}
                           alt={sermon.title}
                           variant="frame"
                           ratio={16 / 9}
@@ -588,7 +591,7 @@ const Home: React.FC = () => {
                       <div className="transition-all duration-500 hover:scale-[1.02] cursor-pointer">
                         {book.coverImageUrl ? (
                           <img
-                            src={book.coverImageUrl}
+                            src={cldUrl(book.coverImageUrl, { width: 600 })}
                             alt={book.title}
                             loading="lazy"
                             className="w-full aspect-[2/3] object-cover rounded shadow-2xl"
@@ -679,10 +682,9 @@ const Home: React.FC = () => {
       <Reveal className="py-24 md:py-40 bg-slate-50 overflow-hidden">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="rounded-2xl overflow-hidden shadow-2xl mb-12">
-            <img
-              src={daddandmumm}
+            <ResponsiveImage
+              image={responsive('dadandmum.jpg')}
               alt="Leadership"
-              loading="lazy"
               className="w-full aspect-[4/3] object-cover"
             />
           </div>
@@ -1082,6 +1084,5 @@ const Home: React.FC = () => {
     </div>
   );
 };
-
 
 export default Home;

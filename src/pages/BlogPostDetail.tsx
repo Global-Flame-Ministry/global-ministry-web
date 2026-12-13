@@ -14,6 +14,7 @@ import ContentBlock from '../components/blog/ContentBlock';
 import { formatDate } from '../utils/dates';
 import { blogMeta } from '../seo/meta';
 import { canonicalUrl } from '../seo/site';
+import { cldUrl } from '../utils/cloudinary';
 
 function AuthorAvatar({ name, size = 'md' }: { name: string; size?: 'md' | 'lg' }) {
   const initials = name
@@ -152,7 +153,7 @@ const BlogPostDetail: React.FC = () => {
 
             {!!post.coverImageUrl && (
               <SmartImage
-                src={post.coverImageUrl}
+                src={cldUrl(post.coverImageUrl, { width: 1600 })}
                 alt={post.title}
                 variant="article"
                 priority

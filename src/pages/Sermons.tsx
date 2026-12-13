@@ -6,6 +6,7 @@ import { Search, Library, ChevronRight, Home, Clapperboard, User, ArrowLeft, Loa
 import SmartImage from '../components/SmartImage';
 import { sermonApi } from '../api/sermonApi';
 import type { SermonDto } from '../types';
+import { cldUrl } from '../utils/cloudinary';
 
 const BADGE_COLORS = [
   { bg: 'bg-[#5b0064]', text: 'text-white' },
@@ -180,7 +181,7 @@ const Sermons: React.FC = () => {
                 >
                   <div className="relative aspect-video overflow-hidden">
                     <SmartImage
-                      src={group.imageUrl}
+                      src={cldUrl(group.imageUrl, { width: 800 })}
                       alt={group.name}
                       variant="frame"
                       ratio={16 / 9}

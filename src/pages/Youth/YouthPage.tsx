@@ -12,6 +12,7 @@ import api from '../../api/axios';
 import toast from 'react-hot-toast';
 import SEO from '../../components/SEO';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
+import { cldUrl } from '../../utils/cloudinary';
 
 // ─── EVENT STATUS HELPERS ─────────────────────────────────────────────────────
 const getEventStatus = (event: EventDto): 'upcoming' | 'ongoing' | 'past' => {
@@ -54,7 +55,7 @@ const YouthEventCard: React.FC<{
       {!!event.imageUrl && (
         <div className="relative h-48 overflow-hidden">
           <img
-            src={event.imageUrl}
+            src={cldUrl(event.imageUrl, { width: 800 })}
             alt={event.title}
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-105

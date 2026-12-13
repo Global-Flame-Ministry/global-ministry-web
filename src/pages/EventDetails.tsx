@@ -9,6 +9,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../utils/dates';
 import { eventMeta } from '../seo/meta';
+import { cldUrl } from '../utils/cloudinary';
 
 export default function EventDetails() {
   const { slug } = useParams<{ slug: string }>();
@@ -135,7 +136,7 @@ export default function EventDetails() {
           <article>
             {!!event.imageUrl && (
               <SmartImage
-                src={event.imageUrl}
+                src={cldUrl(event.imageUrl, { width: 1600 })}
                 alt={event.title}
                 variant="article"
                 className="mb-6"

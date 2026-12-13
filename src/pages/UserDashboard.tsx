@@ -15,6 +15,7 @@ import { getErrorMessage } from '../utils/apiError';
 import ChangePasswordForm from '../components/account/ChangePasswordForm';
 import { useMyProfile, MY_PROFILE_KEY } from '../hooks/useMyProfile';
 import { formatDate as lagosFormatDate } from '../utils/dates';
+import { cldUrl } from '../utils/cloudinary';
 
 type Tab = 'profile' | 'registrations' | 'givings' | 'prayers';
 
@@ -801,7 +802,7 @@ const UserDashboard: React.FC = () => {
                       <div className="md:w-48 h-32 md:h-auto overflow-hidden
                         bg-slate-100 shrink-0">
                         <img
-                          src={reg.eventImageUrl}
+                          src={cldUrl(reg.eventImageUrl, { width: 800 })}
                           alt={reg.eventTitle}
                           loading="lazy"
                           className="w-full h-full object-cover"

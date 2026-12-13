@@ -8,6 +8,7 @@ import { sermonApi } from '../api/sermonApi';
 import type { SermonDto } from '../types';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { seriesMeta } from '../seo/meta';
+import { cldUrl } from '../utils/cloudinary';
 
 const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
@@ -122,7 +123,7 @@ const SeriesDetail: React.FC = () => {
               >
                 <div className="relative aspect-video overflow-hidden">
                   <SmartImage
-                    src={sermon.imageUrl}
+                    src={cldUrl(sermon.imageUrl, { width: 800 })}
                     alt={sermon.title}
                     variant="frame"
                     ratio={16 / 9}
@@ -155,7 +156,7 @@ const SeriesDetail: React.FC = () => {
                   <div className="flex items-center gap-3 pt-4 border-t border-[#d5c0d1]/40">
                     <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0 flex items-center justify-center">
                       {sermon.speakerImageUrl ? (
-                        <img src={sermon.speakerImageUrl} alt={sermon.speaker} loading="lazy" className="w-full h-full object-cover" />
+                        <img src={cldUrl(sermon.speakerImageUrl, { width: 256 })} alt={sermon.speaker} loading="lazy" className="w-full h-full object-cover" />
                       ) : (
                         <span className="text-[10px] font-bold text-[#712ae2] uppercase">{sermon.speaker?.charAt(0)}</span>
                       )}

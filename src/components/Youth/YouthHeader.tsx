@@ -4,7 +4,8 @@ import {
   FiMail, FiPhone, FiFacebook, FiInstagram, FiLinkedin,
   FiMenu, FiX, FiChevronDown,
 } from 'react-icons/fi';
-import logo from '../../assets/images/flames.jpg';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 const ABOUT_DROPDOWN_LINKS = [
   { href: '/youth/about#mission', label: 'Our Mission' },
@@ -46,7 +47,7 @@ const YouthHeader = () => {
 
         {/* Logo */}
         <Link to="/youth" className="flex items-center space-x-1">
-          <img src={logo} alt="Logo" className="h-12 w-12 object-contain" />
+          <ResponsiveImage image={responsive('images/flames.jpg')} alt="Logo" className="h-12 w-12 object-contain" />
           <h1 className="text-lg font-bold">
             <span className="text-black">GLOBAL FLAME</span>{' '}
             <span className="text-fuchsia-700">YOUTH COMMUNITY</span>

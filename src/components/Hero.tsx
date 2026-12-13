@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PlayCircle, ArrowRight } from 'lucide-react';
-import auditorium from '../assets/auditorium.jpg';
 import { useAuth } from '../context/useAuthContext';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 const Hero: React.FC = () => {
   const navigate = useNavigate();
@@ -24,8 +25,8 @@ const Hero: React.FC = () => {
     <>
       <div className="relative min-h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-black">
         <div className="absolute inset-0 z-0">
-          <img
-            src={auditorium}
+          <ResponsiveImage
+            image={responsive('auditorium.jpg')} priority
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-30"

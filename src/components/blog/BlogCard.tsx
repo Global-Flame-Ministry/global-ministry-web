@@ -4,6 +4,7 @@ import { getReadTime } from '../../utils/readTime';
 import SmartImage from '../SmartImage';
 import type { BlogPostResponseDto } from '../../types';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
+import { cldUrl } from '../../utils/cloudinary';
 
 const formatDate = (value: string) =>
   lagosFormatDate(value, 'en-US', {
@@ -26,7 +27,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
         cinematic-shadow transition-all duration-300 hover:-translate-y-1"
     >
       <SmartImage
-        src={post.coverImageUrl}
+        src={cldUrl(post.coverImageUrl, { width: 800 })}
         alt={post.title}
         variant="frame"
         ratio={16 / 10}

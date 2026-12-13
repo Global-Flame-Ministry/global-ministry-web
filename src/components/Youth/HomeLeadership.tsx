@@ -1,4 +1,7 @@
-import leadershipBg from "../../assets/images/slider2.jpg"; // Replace with your actual image path
+import { responsive } from "../../utils/responsiveImage";
+
+// SEO-006: largest optimized WebP for the full-width background.
+const leadershipBg = responsive("images/slider2.jpg").large;
 
 const HomeLeadership = () => (
   <section

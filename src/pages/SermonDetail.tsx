@@ -10,6 +10,7 @@ import { sermonApi } from '../api/sermonApi';
 import SmartImage from '../components/SmartImage';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { sermonMeta } from '../seo/meta';
+import { cldUrl } from '../utils/cloudinary';
 
 const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
@@ -141,7 +142,7 @@ const getEmbedUrl = (url: string): string => {
               ) : (
                 <>
                   <SmartImage
-                    src={activeSermon.imageUrl}
+                    src={cldUrl(activeSermon.imageUrl, { width: 1600 })}
                     alt={activeSermon.title}
                     variant="frame"
                     ratio={16 / 9}
@@ -186,7 +187,7 @@ const getEmbedUrl = (url: string): string => {
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#5b0064]/20 shrink-0 bg-gray-100 flex items-center justify-center">
                     {activeSermon.speakerImageUrl ? (
-                      <img src={activeSermon.speakerImageUrl} alt={activeSermon.speaker} loading="lazy" className="w-full h-full object-cover" />
+                      <img src={cldUrl(activeSermon.speakerImageUrl, { width: 256 })} alt={activeSermon.speaker} loading="lazy" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-bold text-[#712ae2] uppercase">
                         {activeSermon.speaker?.charAt(0)}
@@ -271,7 +272,7 @@ const getEmbedUrl = (url: string): string => {
                 <div className="flex gap-4 p-3 rounded-xl bg-[#8b4bfc] text-[#fffbff] group border border-[#5b0064]/20">
                   <div className="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0">
                     <SmartImage
-                      src={activeSermon.imageUrl}
+                      src={cldUrl(activeSermon.imageUrl, { width: 1600 })}
                       alt={activeSermon.title}
                       variant="frame"
                       ratio={16 / 9}
@@ -301,7 +302,7 @@ const getEmbedUrl = (url: string): string => {
                   >
                     <div className="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0">
                       <SmartImage
-                        src={rel.imageUrl}
+                        src={cldUrl(rel.imageUrl, { width: 800 })}
                         alt={rel.title}
                         variant="frame"
                         ratio={16 / 9}

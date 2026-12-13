@@ -10,6 +10,7 @@ import {
 import { sermonApi } from '../api/sermonApi';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { sermonMeta } from '../seo/meta';
+import { cldUrl } from '../utils/cloudinary';
 
 const SermonPlayer: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -130,7 +131,7 @@ const SermonPlayer: React.FC = () => {
               ) : (
                 <>
                   <img
-                    src={sermon.imageUrl || ''}
+                    src={cldUrl(sermon.imageUrl || '', { width: 1600 })}
                     alt={sermon.title}
                     loading="lazy"
                     className="absolute top-0 left-0 w-full h-full object-cover opacity-80 hover:scale-105 transition-transform duration-700"
@@ -168,7 +169,7 @@ const SermonPlayer: React.FC = () => {
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#5b0064]/20 shrink-0 bg-gray-100 flex items-center justify-center">
                     {sermon.speakerImageUrl ? (
-                      <img src={sermon.speakerImageUrl} alt={sermon.speaker} loading="lazy" className="w-full h-full object-cover" />
+                      <img src={cldUrl(sermon.speakerImageUrl, { width: 256 })} alt={sermon.speaker} loading="lazy" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-bold text-[#712ae2] uppercase">
                         {sermon.speaker?.charAt(0)}
@@ -255,7 +256,7 @@ const SermonPlayer: React.FC = () => {
                 <div className="flex gap-4 p-3 rounded-xl bg-[#8b4bfc] text-white group border border-[#5b0064]/20">
                   <div className="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0">
                     <img
-                      src={sermon.imageUrl || ''}
+                      src={cldUrl(sermon.imageUrl || '', { width: 1600 })}
                       alt={sermon.title}
                       loading="lazy"
                       className="w-full h-full object-cover"
@@ -281,7 +282,7 @@ const SermonPlayer: React.FC = () => {
                   >
                     <div className="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0">
                       <img
-                        src={rel.imageUrl || ''}
+                        src={cldUrl(rel.imageUrl || '', { width: 800 })}
                         alt={rel.title}
                         className="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity"
                         loading="lazy"

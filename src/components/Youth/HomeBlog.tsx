@@ -11,14 +11,14 @@ import {
 } from 'lucide-react';
 
 // Import images for blog posts
-import imagePray     from '../../assets/images/pray.jpg';
 import imageDad      from '../../assets/images/dad.jpg';
-import imageYoung    from '../../assets/images/young.jpg';
-import imageFlan     from '../../assets/images/flan.jpg';
-import imagePresence from '../../assets/images/presence.jpg';
-import imageDance    from '../../assets/images/dance.jpg';
-import imageZoom     from '../../assets/images/zoom.jpg';
-
+import { responsive } from '../../utils/responsiveImage';
+const imagePray = responsive('images/pray.jpg').src;
+const imageYoung = responsive('images/young.jpg').src;
+const imageFlan = responsive('images/flan.jpg').src;
+const imagePresence = responsive('images/presence.jpg').src;
+const imageDance = responsive('images/dance.jpg').src;
+const imageZoom = responsive('images/zoom.jpg').src;
 
 // 2. **FIXED MAPPING:** Map the file name keys to the actual imported image variables.
 const assetImages = {
@@ -40,7 +40,6 @@ const Footer: FC = () => (
         </div>
     </footer>
 );
-
 
 // --- STATIC DATA FOR BLOG POSTS (UNCHANGED) ---
 
@@ -126,7 +125,6 @@ const CATEGORIES = [
     { name: "Testimonies", count: 1 }
 ];
 
-
 // --- POST GRID COMPONENT (MODIFIED to use assetImages) ---
 
 interface PostCardProps {
@@ -138,7 +136,6 @@ const PostCard: FC<PostCardProps> = ({ post, isFeatured }) => {
     
     // **MODIFICATION HERE: Get the correct imported image URL from the map**
     const imageSource = assetImages[post.imageUrl as keyof typeof assetImages];
-
 
     const cardClasses = isFeatured
         ? "lg:col-span-2 flex flex-col md:flex-row bg-white rounded-xl shadow-2xl overflow-hidden border-t-8 border-fuchsia-600"
@@ -185,7 +182,6 @@ const PostCard: FC<PostCardProps> = ({ post, isFeatured }) => {
         </article>
     );
 };
-
 
 // --- MAIN BLOG PAGE COMPONENT (Unchanged Logic) ---
 const BlogPage: FC = () => {
@@ -394,7 +390,6 @@ const BlogPage: FC = () => {
 
                 </div>
             </section>
-
 
             {/* Footer Placeholder */}
             <Footer />

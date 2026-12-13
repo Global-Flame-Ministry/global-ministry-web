@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Library, Loader, X, ExternalLink, ArrowLeft } from 'lucide-react';
 import { bookApi } from '../api/bookApi';
 import type { BookDto } from '../types';
+import { cldUrl } from '../utils/cloudinary';
 
 /* ── Scroll animation hook ─────────────────────────────────────────── */
 const useReveal = (delay = 0) => {
@@ -97,7 +98,7 @@ const BuyModal: React.FC<{ book: BookDto; onClose: () => void }> = ({ book, onCl
         </button>
         <div className="flex gap-4 mb-6">
           {book.coverImageUrl ? (
-            <img src={book.coverImageUrl} alt={book.title} loading="lazy" className="w-16 h-24 object-cover rounded-xl shadow-md shrink-0" />
+            <img src={cldUrl(book.coverImageUrl, { width: 256 })} alt={book.title} loading="lazy" className="w-16 h-24 object-cover rounded-xl shadow-md shrink-0" />
           ) : (
             <div className="w-16 h-24 bg-slate-100 rounded-xl flex items-center justify-center shrink-0">
               <Library size={24} className="text-slate-300" />
@@ -163,7 +164,7 @@ const BookCard: React.FC<{ book: BookDto; onSelect: (book: BookDto) => void }> =
           <div className="transition-all duration-500 hover:scale-[1.02] cursor-pointer">
             {book.coverImageUrl ? (
               <img
-                src={book.coverImageUrl}
+                src={cldUrl(book.coverImageUrl, { width: 600 })}
                 alt={book.title}
                 loading="lazy"
                 className="w-full aspect-[2/3] object-cover rounded shadow-2xl"

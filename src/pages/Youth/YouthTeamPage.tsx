@@ -7,19 +7,21 @@ import { ministryApi } from '../../api/ministryApi';
 import type { MinistryResponseDto } from '../../types';
 
 // Image imports — paths updated to youth subfolder
-import hyelzira from '../../assets/images/hyelzira.jpg';
-import bruce    from '../../assets/images/bruce.jpg';
 import emie     from '../../assets/images/emie.jpg';
-import joshua   from '../../assets/images/joshua.jpg';
-import bamaiyi  from '../../assets/images/bamaiyi.jpg';
 import aibe     from '../../assets/images/aibe.jpg';
-import rich     from '../../assets/images/rich.jpg';
-import nenla    from '../../assets/images/nenla.jpg';
-import victor   from '../../assets/images/Victor.jpg';
-import joan     from '../../assets/images/joan.jpg';
-import vic      from '../../assets/images/vic.jpg';
-import smile    from '../../assets/images/smile.jpg';
 import SEO from '../../components/SEO';
+import { responsive } from '../../utils/responsiveImage';
+import { initialsPlaceholder } from '../../utils/placeholder';
+const hyelzira = responsive('images/hyelzira.jpg').src;
+const bruce = responsive('images/bruce.jpg').src;
+const joshua = responsive('images/joshua.jpg').src;
+const bamaiyi = responsive('images/bamaiyi.jpg').src;
+const rich = responsive('images/rich.jpg').src;
+const nenla = responsive('images/nenla.jpg').src;
+const victor = responsive('images/Victor.jpg').src;
+const joan = responsive('images/joan.jpg').src;
+const vic = responsive('images/vic.jpg').src;
+const smile = responsive('images/smile.jpg').src;
 
 const assetImages = {
   'hyelzira.jpg': hyelzira, 'bruce.jpg': bruce,   'emie.jpg': emie,
@@ -55,8 +57,7 @@ const ImageWithFallback: FC<{
   <img src={src} alt={alt} loading="lazy" className={className}
     onError={(e: SyntheticEvent<HTMLImageElement>) => {
       (e.target as HTMLImageElement).onerror = null;
-      (e.target as HTMLImageElement).src =
-        `https://via.placeholder.com/400x300/F0F0F0/888888?text=${alt.split(' ')[0]}`;
+      (e.target as HTMLImageElement).src = initialsPlaceholder(alt); // local, no network
     }} />
 );
 

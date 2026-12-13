@@ -10,7 +10,8 @@ import { authApi } from '../../api/authApi';
 import { useAuth } from '../../context/useAuthContext';
 import { setAccessToken } from '../../api/authSession';
 import { getErrorCode, getErrorMessage } from '../../utils/apiError';
-import logo from '../../assets/flames.jpg';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 // Updated Schema to include remember boolean
 const loginSchema = z.object({
@@ -109,10 +110,9 @@ const LoginPage = () => {
         {/* Logo + Ministry Name */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-purple-700 shadow-lg mb-4">
-            <img
-              src={logo}
+            <ResponsiveImage
+              image={responsive('flames.jpg')}
               alt="Global Flame Ministries"
-              loading="lazy"
               className="w-11 h-11 rounded-xl object-cover"
             />
           </div>

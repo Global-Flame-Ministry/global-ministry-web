@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Clock, Pause, Play } from 'lucide-react';
 import { youTubeThumbnail } from '../utils/youtube';
 import EventTimingBadge from './EventTimingBadge';
+import { cldUrl } from '../utils/cloudinary';
 
 export interface HeroSlideCta {
   text: string;
@@ -395,7 +396,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides, intervalMs = HERO_R
             }}
           >
             <img
-              src={slide.imageUrl}
+              src={cldUrl(slide.imageUrl, { width: 1600 })}
               alt={slide.imageAlt ?? slide.title}
               loading={isActive ? 'eager' : 'lazy'}
               decoding="async"
@@ -421,7 +422,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides, intervalMs = HERO_R
           <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12">
             <div className="flex justify-center">
               <img
-                src={active.imageUrl}
+                src={cldUrl(active.imageUrl, { width: 1600 })}
                 alt={active.imageAlt ?? active.title}
                 loading="eager"
                 decoding="async"

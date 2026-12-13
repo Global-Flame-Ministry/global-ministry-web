@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Loader } from 'lucide-react';
 import { authApi } from '../../api/authApi';
 import { getErrorMessage } from '../../utils/apiError';
-import logo from '../../assets/flames.jpg';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 type State = { kind: 'working' } | { kind: 'done'; message: string } | { kind: 'failed'; message: string };
 
@@ -37,7 +38,7 @@ export default function ConfirmEmailPage() {
         <meta name="robots" content="noindex" />
       </Helmet>
       <div className="w-full max-w-md text-center">
-        <img src={logo} alt="Global Flame Ministry" className="w-14 h-14 rounded-full mx-auto mb-6 object-cover" />
+        <ResponsiveImage image={responsive('flames.jpg')} alt="Global Flame Ministry" className="w-14 h-14 rounded-full mx-auto mb-6 object-cover" />
         <div role="status" aria-live="polite">
           {state.kind === 'working' && (
             <>

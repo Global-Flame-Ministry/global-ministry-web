@@ -12,6 +12,7 @@ import type { EventDto } from '../types';
 import { useAuth } from '../context/useAuthContext';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { ministryMeta } from '../seo/meta';
+import { cldUrl } from '../utils/cloudinary';
 
 // The slug must match exactly what the admin entered in the dashboard.
 // If they ever rename the ministry, update this constant.
@@ -52,7 +53,7 @@ const EventCard: React.FC<{ event: EventDto }> = ({ event }) => {
       {!!event.imageUrl && (
         <div className="relative h-44 sm:h-48 overflow-hidden">
           <img
-            src={event.imageUrl}
+            src={cldUrl(event.imageUrl, { width: 800 })}
             alt={event.title}
             loading="lazy"
             className="w-full h-full object-cover object-top
@@ -360,7 +361,7 @@ const MinistryDetail: React.FC = () => {
 
         {ministry.coverImageUrl ? (
           <img
-            src={ministry.coverImageUrl}
+            src={cldUrl(ministry.coverImageUrl, { width: 1600 })}
             alt={ministry.name}
             className="absolute inset-0 w-full h-full object-cover object-center opacity-60"
           />
@@ -401,7 +402,7 @@ const MinistryDetail: React.FC = () => {
                 border border-white/20 rounded-2xl px-4 sm:px-5 py-3">
                 {!!ministry.leaderImageUrl && (
               <img
-                src={ministry.leaderImageUrl}
+                src={cldUrl(ministry.leaderImageUrl, { width: 256 })}
                 alt={ministry.leaderName}
                 loading="lazy"
                 className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover

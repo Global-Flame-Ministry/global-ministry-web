@@ -4,8 +4,10 @@ import { Facebook, Instagram, Youtube, ArrowUp } from 'lucide-react';
 import { ministryApi } from '../api/ministryApi';
 import { routeQueryMap } from '../utils/routeQueryMap';
 import { usePrefetchNavigate } from '../hooks/usePrefetchNavigate';
-import logo from '../assets/Logoo.png';
+
 import type { MinistryResponseDto } from '../types';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 const Footer: React.FC = () => {
   const year = new Date().getFullYear();
@@ -139,10 +141,9 @@ const Footer: React.FC = () => {
         {/* ─── BOTTOM: BRAND + COPYRIGHT ─── */}
         <div className="border-t border-white/5 pt-12 text-center">
           <div className="mb-8 flex items-center justify-center gap-3 md:gap-5">
-                <img
-                  src={logo}
+                <ResponsiveImage
+                  image={responsive('Logoo.png')}
                   alt="Global Flame Logo"
-                  loading="lazy"
                   className="w-10 h-10 md:w-20 md:h-20 rounded-full object-cover animate-shimmer-opacity shrink-0"
                 />
                 <span

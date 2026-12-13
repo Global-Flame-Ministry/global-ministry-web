@@ -4,6 +4,7 @@ import { Tag as TagIcon } from 'lucide-react';
 import { blogApi } from '../../api/blogApi';
 import SmartImage from '../SmartImage';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
+import { cldUrl } from '../../utils/cloudinary';
 
 const formatDate = (value: string) =>
   lagosFormatDate(value, 'en-US', {
@@ -42,7 +43,7 @@ const BlogSidebar: React.FC = () => {
             <Link key={post.id} to={`/blog/${post.slug}`} className="group flex gap-3">
               <div className="h-12 w-12 shrink-0">
                 <SmartImage
-                  src={post.coverImageUrl}
+                  src={cldUrl(post.coverImageUrl, { width: 800 })}
                   alt={post.title}
                   variant="thumb"
                 />

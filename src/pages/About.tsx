@@ -3,14 +3,10 @@ import SEO from '../components/SEO';
 import { useNavigate } from 'react-router-dom';
 import { CHURCH_NAME } from '../constants';
 import { Globe, Anchor, Compass, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { responsive } from '../utils/responsiveImage';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 // Assets
-import preach from '../assets/preach.jpg';
-import mummy from '../assets/mummy.jpg';
-import dad from '../assets/dad.jpg';
-import dadandmum from '../assets/dadandmum.jpg';
-import auditorium from '../assets/auditorium.jpg';
-import cong from '../assets/cong.jpg';
 
 const About: React.FC = () => {
   const navigate = useNavigate();
@@ -37,8 +33,8 @@ const About: React.FC = () => {
       {/* 1. CINEMATIC CRUISE-STYLE HERO */}
       <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <img 
-            src={auditorium} 
+          <ResponsiveImage 
+            image={responsive('auditorium.jpg')} priority 
             alt="Auditorium" 
             className="w-full h-full object-cover scale-105 animate-slow-zoom" 
           />
@@ -106,7 +102,7 @@ const About: React.FC = () => {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative group">
                     <div className="absolute -inset-4 border border-brand-200 translate-x-4 translate-y-4 -z-10 group-hover:translate-x-2 group-hover:translate-y-2 transition-all duration-700"></div>
-                    <img src={preach} alt="Apostle Preaching" loading="lazy" className="w-full shadow-2xl grayscale hover:grayscale-0 transition-all duration-1000 aspect-4/5 object-cover" />
+                    <ResponsiveImage image={responsive('preach.jpg')} alt="Apostle Preaching" className="w-full shadow-2xl grayscale hover:grayscale-0 transition-all duration-1000 aspect-4/5 object-cover" />
                 </div>
               </div>
 
@@ -126,8 +122,8 @@ const About: React.FC = () => {
                 </div>
                 
                 <div className="mt-16 grid grid-cols-2 gap-6 opacity-80">
-                    <img src={dad} className="h-64 w-full object-cover rounded-sm shadow-lg hover:opacity-100 transition-opacity" alt="Portrait" loading="lazy" />
-                    <img src={cong} className="h-64 w-full object-cover rounded-sm shadow-lg hover:opacity-100 transition-opacity" alt="Work" loading="lazy" />
+                    <ResponsiveImage image={responsive('dad.jpg')} className="h-64 w-full object-cover rounded-sm shadow-lg hover:opacity-100 transition-opacity" alt="Portrait" />
+                    <ResponsiveImage image={responsive('cong.jpg')} className="h-64 w-full object-cover rounded-sm shadow-lg hover:opacity-100 transition-opacity" alt="Work" />
                 </div>
               </div>
             </div>
@@ -146,7 +142,7 @@ const About: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center w-full">
                 <div className="relative px-12">
                      <div className="absolute top-0 right-0 w-full h-full border border-slate-100 -translate-y-8 translate-x-8 -z-10"></div>
-                     <img src={mummy} alt="Apostle Faith" loading="lazy" className="w-full shadow-2xl" />
+                     <ResponsiveImage image={responsive('mummy.jpg')} alt="Apostle Faith" className="w-full shadow-2xl" />
                 </div>
                 <div className="space-y-8 text-slate-600 font-light leading-relaxed text-xl">
                     <p className="first-letter:text-5xl first-letter:font-serif first-letter:mr-3 first-letter:float-left first-letter:text-brand-600">
@@ -185,9 +181,9 @@ const About: React.FC = () => {
                    </div>
                 </div>
                 <div className="relative">
-                    <img src={dadandmum} alt="Pastors" loading="lazy" className="w-full h-150 object-cover grayscale brightness-75 shadow-2xl" />
+                    <ResponsiveImage image={responsive('dadandmum.jpg')} alt="Pastors" className="w-full h-150 object-cover grayscale brightness-75 shadow-2xl" />
                     <div className="absolute -bottom-10 -left-10 w-2/3 h-64 bg-white p-4 shadow-2xl hidden md:block">
-                         <img src={auditorium} className="w-full h-full object-cover" alt="Church" loading="lazy" />
+                         <ResponsiveImage image={responsive('auditorium.jpg')} className="w-full h-full object-cover" alt="Church" />
                     </div>
                 </div>
              </div>

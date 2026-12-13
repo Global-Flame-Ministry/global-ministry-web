@@ -1,5 +1,6 @@
 import { FiCpu, FiMusic, FiHeart } from "react-icons/fi";
-import speaker from "../../assets/images/daddy-program.jpg"; 
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 const HomeFeatures = () => {
   const features = [
@@ -49,8 +50,8 @@ const HomeFeatures = () => {
 
         {/* Right side - image */}
         <div className="relative">
-          <img
-            src={speaker}
+          <ResponsiveImage
+            image={responsive('images/daddy-program.jpg')}
             alt="Speaker"
             className="rounded-lg shadow-lg object-cover w-full h-[400px]"
           />

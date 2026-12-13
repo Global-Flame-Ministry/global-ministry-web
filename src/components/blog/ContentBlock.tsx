@@ -1,5 +1,6 @@
 import SmartImage from '../SmartImage';
 import type { BlogBlockDto } from '../../types';
+import { cldUrl } from '../../utils/cloudinary';
 
 /**
  * Renders a single structured content block (Heading / Paragraph / Image / Quote).
@@ -22,7 +23,7 @@ const ContentBlock: React.FC<{ block: BlogBlockDto }> = ({ block }) => {
     case 'Image':
       return (
         <SmartImage
-          src={block.imageUrl ?? ''}
+          src={cldUrl(block.imageUrl ?? '', { width: 1600 })}
           alt={block.imageUrl?.split('/').pop() ?? 'Image'}
           variant="article"
         />

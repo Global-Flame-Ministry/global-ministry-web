@@ -9,6 +9,7 @@ import type { EventDto } from '../types';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
 import { formatDate as lagosFormatDate } from '../utils/dates';
+import { cldUrl } from '../utils/cloudinary';
 
 const useReveal = (delay = 0) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -84,7 +85,7 @@ const EventCard: React.FC<{
     }} className="flex flex-col md:flex-row gap-8 pb-16 border-b border-gray-100 last:border-b-0 cursor-pointer">
       <div className="w-full md:w-1/2">
         <SmartImage
-          src={event.imageUrl}
+          src={cldUrl(event.imageUrl, { width: 800 })}
           alt={event.title}
           variant="frame"
           ratio={16 / 9}
@@ -293,7 +294,7 @@ const EventCard: React.FC<{
                     border border-gray-100 group"
                 >
                   <SmartImage
-                    src={event.imageUrl}
+                    src={cldUrl(event.imageUrl, { width: 800 })}
                     alt={event.title}
                     variant="frame"
                     ratio={16 / 10}

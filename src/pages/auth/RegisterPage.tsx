@@ -7,9 +7,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { FiMail, FiUser } from 'react-icons/fi';
 import { authApi } from '../../api/authApi';
-import logo from '../../assets/flames.jpg';
+
 import { FormInput, PasswordField } from './RegisterFormComponents';
 import { getErrorMessage } from '../../utils/apiError';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters').max(50),
@@ -88,7 +90,7 @@ const RegisterPage = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600 to-purple-700 shadow-lg mb-3">
-            <img src={logo} alt="Logo" loading="lazy" className="w-10 h-10 rounded-xl object-cover" />
+            <ResponsiveImage image={responsive('flames.jpg')} alt="Logo" className="w-10 h-10 rounded-xl object-cover" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
             Global Flame

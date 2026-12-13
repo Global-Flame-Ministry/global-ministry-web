@@ -3,9 +3,10 @@ import { FiArrowLeftCircle, FiArrowRightCircle } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuthContext';
 import bamaiyi from '../../assets/images/dad.jpg';
-import ben from '../../assets/images/seated.jpg';
-import bruce from '../../assets/images/HOO.jpg';
-import dad from '../../assets/images/slider2.jpg';
+import { responsive } from '../../utils/responsiveImage';
+const ben = responsive('images/seated.jpg').src;
+const bruce = responsive('images/HOO.jpg').src;
+const dad = responsive('images/slider2.jpg').src;
 
 const images = [bamaiyi, ben, bruce, dad];
 

@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
 import { authApi } from '../../api/authApi';
-import logo from '../../assets/flames.jpg';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -57,8 +58,8 @@ const ForgotPasswordPage = () => {
           
           {/* Header */}
           <div className="flex flex-col items-center mb-8">
-            <img
-              src={logo}
+            <ResponsiveImage
+              image={responsive('flames.jpg')}
               alt="Logo"
               className="h-14 w-14 rounded-full object-cover mb-4"
             />

@@ -7,7 +7,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { FiMail } from 'react-icons/fi';
 import { ArrowLeft } from 'lucide-react';
 import { authApi } from '../../api/authApi';
-import logo from '../../assets/flames.jpg';
+import { responsive } from '../../utils/responsiveImage';
+import ResponsiveImage from '../../components/ResponsiveImage';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email'),
@@ -50,8 +51,8 @@ const ResendConfirmPage = () => {
 
           {/* Logo + Title */}
           <div className="flex flex-col items-center mb-8">
-            <img
-              src={logo}
+            <ResponsiveImage
+              image={responsive('flames.jpg')}
               alt="Global Flame Ministries"
               className="h-16 w-16 rounded-full object-cover mb-3 ring-4 ring-fuchsia-100"
             />
