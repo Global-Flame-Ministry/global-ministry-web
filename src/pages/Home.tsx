@@ -20,6 +20,7 @@ import auditorium from '../assets/auditorium.jpg';
 import Reveal from '../components/Reveal';
 import { useAuth } from '../context/useAuthContext';
 import TestimonyModal from '../components/TestimonyModal';
+import { formatDate as lagosFormatDate, lagosParts } from '../utils/dates';
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
@@ -40,33 +41,22 @@ const toPlainText = (value: string | null | undefined): string =>
   (value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 // "14 Oct 2026" (en-GB) for the blog hero meta line.
-const formatPublishedDate = (value: string): string => {
-  const d = new Date(value);
-  if (isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-};
+const formatPublishedDate = (value: string): string =>
+  lagosFormatDate(value, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 // "12 to 14 Nov 2026" (en-GB). Collapses gracefully for single-day or missing ranges.
+// ADM-005: compared and shown as Lagos calendar days.
 const formatEventDateRange = (start: string, end: string): string => {
-  const s = new Date(start);
-  if (isNaN(s.getTime())) return '';
-  const e = new Date(end);
+  const s = lagosParts(start);
+  if (!s) return '';
+  const e = lagosParts(end);
 
-  const full = (d: Date) =>
-    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const full = (v: string) => lagosFormatDate(v, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  if (isNaN(e.getTime())) return full(s);
-
-  const sameDay =
-    s.getFullYear() === e.getFullYear() &&
-    s.getMonth() === e.getMonth() &&
-    s.getDate() === e.getDate();
-  if (sameDay) return full(s);
-
-  const sameMonth = s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth();
-  if (sameMonth) return `${s.getDate()} to ${full(e)}`;
-
-  return `${full(s)} to ${full(e)}`;
+  if (!e) return full(start);
+  if (s.year === e.year && s.month === e.month && s.day === e.day) return full(start);
+  if (s.year === e.year && s.month === e.month) return `${s.day} to ${full(end)}`;
+  return `${full(start)} to ${full(end)}`;
 };
 
 // ─── CORE BELIEFS TEASER DATA ─────────────────────────────────────────────────
@@ -293,7 +283,7 @@ const Home: React.FC = () => {
   };
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', {
+    lagosFormatDate(d, 'en-US', {
       year: 'numeric', month: 'short', day: 'numeric'
     });
 
@@ -677,7 +667,7 @@ const Home: React.FC = () => {
                       {a.content}
                     </p>
                     <span className="text-xs text-slate-400">
-                      {new Date(a.createdOn).toLocaleDateString('en-US', {
+                      {lagosFormatDate(a.createdOn, 'en-US', {
                         year: 'numeric', month: 'long', day: 'numeric'
                       })}
                     </span>
@@ -852,7 +842,7 @@ const Home: React.FC = () => {
                       )}
                       {!!dateStr && (
                         <p className="mt-3 text-sm text-gray-500">
-                          {new Date(dateStr).toLocaleDateString('en-US', {
+                          {lagosFormatDate(dateStr, 'en-US', {
                             month: 'long', day: 'numeric', year: 'numeric',
                           })}
                         </p>
@@ -887,9 +877,8 @@ const Home: React.FC = () => {
           {upcomingEvents.length > 0 ? (
             <div className="space-y-6">
               {upcomingEvents.map((event) => {
-                const d = new Date(event.startDate);
-                const day = d.getDate();
-                const monthYear = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase();
+                const day = lagosParts(event.startDate)?.day ?? '';
+                const monthYear = lagosFormatDate(event.startDate, 'en-US', { month: 'short', year: 'numeric' }).toUpperCase();
                 return (
                   <div key={event.id}>
                     <div

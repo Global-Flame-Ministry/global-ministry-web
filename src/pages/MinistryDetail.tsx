@@ -10,6 +10,7 @@ import {
 import { ministryApi } from '../api/ministryApi';
 import type { EventDto } from '../types';
 import { useAuth } from '../context/useAuthContext';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 // The slug must match exactly what the admin entered in the dashboard.
 // If they ever rename the ministry, update this constant.
@@ -36,7 +37,7 @@ const statusBadge = (status: 'upcoming' | 'ongoing' | 'past') => {
 };
 
 const formatDate = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', {
+  lagosFormatDate(d, 'en-US', {
     year: 'numeric', month: 'long', day: 'numeric'
   });
 

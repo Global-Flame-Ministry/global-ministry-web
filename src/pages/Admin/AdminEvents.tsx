@@ -9,6 +9,7 @@ import type { EventDto, MinistryResponseDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
+import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 
 const MODULES = ['Ministry', 'Youth'];
 
@@ -109,8 +110,9 @@ const AdminEvents = () => {
       title:                e.title,
       description:          e.description ?? '',
       module:               e.module,
-      startDate:            e.startDate.slice(0, 16),
-      endDate:              e.endDate.slice(0, 16),
+      // ADM-005: the API gives UTC; the pickers show Lagos time.
+      startDate:            toLagosInputValue(e.startDate),
+      endDate:              toLagosInputValue(e.endDate),
       location:             e.location,
       imageUrl:             e.imageUrl ?? '',
       ministryId:           e.ministryId ?? null,
@@ -140,6 +142,9 @@ const AdminEvents = () => {
         description:   form.description?.trim()   || undefined,
         donationLabel: form.donationLabel?.trim() || undefined,
         ministryId:    form.ministryId || null,
+        // ADM-005: the pickers hold Lagos time; send exact UTC instants.
+        startDate:     fromLagosInputValue(form.startDate) ?? form.startDate,
+        endDate:       fromLagosInputValue(form.endDate) ?? form.endDate,
         conferenceTheme:          form.conferenceTheme?.trim()          || undefined,
         anchorScripture:          form.anchorScripture?.trim()          || undefined,
         anchorScriptureReference: form.anchorScriptureReference?.trim() || undefined,
@@ -188,7 +193,7 @@ const AdminEvents = () => {
 
   const totalPages = Math.ceil(totalCount / pageSize);
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    lagosFormatDate(d, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
     <div className={`min-h-screen font-sans ${t.bg}`}>

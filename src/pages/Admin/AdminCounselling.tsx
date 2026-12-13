@@ -8,6 +8,7 @@ import type { CounsellingResponseDto } from '../../types';
 import type { CounsellingStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate as lagosFormatDate } from '../../utils/dates';
 
 const STATUS_OPTIONS: { value: CounsellingStatus | ''; label: string }[] = [
   { value: '', label: 'All' },
@@ -131,7 +132,7 @@ const AdminCounselling = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', {
+    lagosFormatDate(d, 'en-US', {
       month: 'short', day: 'numeric', year: 'numeric'
     });
 

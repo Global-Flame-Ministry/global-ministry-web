@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { announcementApi } from '../api/announcementApi';
 import type { AnnouncementDto } from '../types';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 // ── SCROLL REVEAL ────────────────────────────────────────────────────────────
 const useReveal = (delay = 0) => {
@@ -109,7 +110,7 @@ const AnnouncementsPage: React.FC = () => {
   }, [announcements]);
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
+    lagosFormatDate(dateString, 'en-US', {
       year: 'numeric', month: 'long', day: 'numeric'
     });
 

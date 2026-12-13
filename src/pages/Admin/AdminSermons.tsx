@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import AudioUpload from '../../components/AudioUpload';
 import ImageUpload from '../../components/ImageUpload';
+import { formatDate as lagosFormatDate, toDateInputValue } from '../../utils/dates';
 
 const emptyForm = (): CreateSermonDto => ({
   title: '', speaker: '', series: '', theme: '', description: '',
@@ -91,7 +92,7 @@ const AdminSermons = () => {
       imageUrl:        s.imageUrl ?? '',
       videoUrl:        s.videoUrl ?? '',
       audioUrl:        s.audioUrl ?? '',
-      sermonDate:      s.sermonDate.slice(0, 10),
+      sermonDate:      toDateInputValue(s.sermonDate),
       isPublished:     s.isPublished,
       isFeatured:      s.isFeatured,
       category:        s.category,
@@ -150,7 +151,7 @@ const AdminSermons = () => {
         imageUrl:        sermon.imageUrl ?? '',
         videoUrl:        sermon.videoUrl ?? '',
         audioUrl:        sermon.audioUrl ?? '',
-        sermonDate:      sermon.sermonDate.slice(0, 10),
+        sermonDate:      toDateInputValue(sermon.sermonDate),
         isPublished:     !sermon.isPublished,
         isFeatured:      sermon.isFeatured,
         category:        sermon.category,
@@ -179,7 +180,7 @@ const AdminSermons = () => {
   };
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    lagosFormatDate(d, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   const totalPages = Math.ceil(totalCount / pageSize);
 

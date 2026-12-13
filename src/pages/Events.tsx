@@ -8,6 +8,7 @@ import SmartImage from '../components/SmartImage';
 import type { EventDto } from '../types';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 const useReveal = (delay = 0) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -62,7 +63,7 @@ const Events: React.FC = () => {
   const rPast = useReveal();
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
+    lagosFormatDate(dateString, 'en-US', {
       year: 'numeric', month: 'long', day: 'numeric'
     });
 

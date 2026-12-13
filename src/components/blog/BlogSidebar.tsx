@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Tag as TagIcon } from 'lucide-react';
 import { blogApi } from '../../api/blogApi';
 import SmartImage from '../SmartImage';
+import { formatDate as lagosFormatDate } from '../../utils/dates';
 
 const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString('en-US', {
+  lagosFormatDate(value, 'en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

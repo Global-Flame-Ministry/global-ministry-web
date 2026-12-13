@@ -7,6 +7,7 @@ import { adminApi } from '../../api/adminApi';
 import type { DonationResponseDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate as lagosFormatDate } from '../../utils/dates';
 
 const STATUS_OPTIONS   = ['', 'Completed', 'Pending', 'Failed'];
 const METHOD_OPTIONS   = ['', 'Paystack', 'Flutterwave'];
@@ -99,7 +100,7 @@ const AdminDonations = () => {
   useEffect(() => { setPageNumber(1); }, [search, filterStatus, filterMethod, filterCurrency, filterType]);
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', {
+    lagosFormatDate(d, 'en-US', {
       month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 

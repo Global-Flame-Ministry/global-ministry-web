@@ -8,6 +8,7 @@ import type { BookDto, CreateBookDto, UpdateBookDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
+import { formatDate as lagosFormatDate } from '../../utils/dates';
 
 const emptyForm = (): CreateBookDto => ({
   title: '', author: '', description: '', coverImageUrl: '',
@@ -131,7 +132,7 @@ const AdminBooks = () => {
   };
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    lagosFormatDate(d, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const formatPrice = (price: number | null, currency: string) =>
     price ? `${currency} ${price.toLocaleString()}` : 'Free';
 

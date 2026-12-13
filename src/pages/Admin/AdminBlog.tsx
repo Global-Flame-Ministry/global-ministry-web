@@ -16,6 +16,7 @@ import YouTubeLinkInput from '../../components/YouTubeLinkInput';
 import ContentBlockEditor from '../../components/ContentBlockEditor';
 import { buildBlockDtos, type EditorBlock } from '../../components/blog/contentBlocks';
 import { getErrorMessage } from '../../utils/apiError';
+import { formatDate, fromLagosInputValue, toLagosInputValue } from '../../utils/dates';
 
 const defaultPostForm = (): CreateBlogPostDto => ({
   title: '',
@@ -32,29 +33,9 @@ const defaultPostForm = (): CreateBlogPostDto => ({
   eventEndsAt: undefined,
 });
 
-// The admin enters event times in West Africa Time (Africa/Lagos). Nigeria is a
-// fixed UTC+1, so we can map to/from UTC with a constant offset — the API stores
-// and returns UTC, the pickers show Lagos wall-clock time.
-const LAGOS_OFFSET = '+01:00';
-
-const lagosLocalToUtcIso = (value?: string | null): string | undefined => {
-  if (!value) return undefined;
-  const d = new Date(`${value}:00${LAGOS_OFFSET}`);
-  return isNaN(d.getTime()) ? undefined : d.toISOString();
-};
-
-const utcIsoToLagosLocal = (value?: string | null): string | undefined => {
-  if (!value) return undefined;
-  const d = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
-  if (isNaN(d.getTime())) return undefined;
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Africa/Lagos',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).formatToParts(d);
-  const get = (type: string) => parts.find(p => p.type === type)?.value ?? '00';
-  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
-};
+// ADM-005: event times are entered in Lagos time and stored as UTC (shared helpers).
+const lagosLocalToUtcIso = (value?: string | null) => fromLagosInputValue(value);
+const utcIsoToLagosLocal = (value?: string | null) => toLagosInputValue(value) || undefined;
 
 const AdminBlog: React.FC = () => {
   const { isDark } = useAdminTheme();
@@ -331,7 +312,7 @@ const AdminBlog: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-4 py-4 text-slate-600">
-                        {new Date(post.createdOn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {formatDate(post.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </td>
                       <td className="px-4 py-4 text-right space-x-2">
                         <button type="button" onClick={() => loadEditor(post)}

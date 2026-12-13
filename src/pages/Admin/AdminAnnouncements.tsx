@@ -11,6 +11,7 @@ import {
 import type { AnnouncementDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate } from '../../utils/dates';
 
 const MODULES    = ['Ministry', 'Youth'];
 const CATEGORIES = ['General', 'Service', 'Event', 'Outreach', 'Finance', 'Prayer'];
@@ -201,7 +202,7 @@ const AdminAnnouncements = () => {
                   <div className="flex items-center gap-3">
                     <span className={`text-[10px] ${t.mutedtext}`}>{a.category}</span>
                     <span className={`text-[10px] ${t.mutedtext}`}>
-                      {new Date(a.createdOn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {formatDate(a.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                   </div>
                 </div>

@@ -6,11 +6,12 @@ import SmartImage from '../components/SmartImage';
 import { Play, Headphones, Film, ArrowLeft, Home, Clapperboard, User, Loader } from 'lucide-react';
 import { sermonApi } from '../api/sermonApi';
 import type { SermonDto } from '../types';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
 const formatDate = (dateString: string) =>
-  new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  lagosFormatDate(dateString, 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
 const SeriesDetail: React.FC = () => {
   const { seriesSlug } = useParams<{ seriesSlug: string }>();

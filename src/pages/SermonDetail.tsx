@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { sermonApi } from '../api/sermonApi';
 import SmartImage from '../components/SmartImage';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
@@ -64,7 +65,7 @@ const SermonDetail: React.FC = () => {
   };
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
+    lagosFormatDate(dateString, 'en-US', {
       year: 'numeric', month: 'long', day: 'numeric',
     });
 

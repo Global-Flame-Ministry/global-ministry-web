@@ -3,6 +3,7 @@ import { Calendar, MapPin, Clock, Sparkles, ArrowRight, Users, X } from 'lucide-
 import { eventApi } from '../../api/eventApi';
 import type { EventDto } from '../../types';
 import SEO from '../../components/SEO';
+import { formatDate } from '../../utils/dates';
 
 // ── MODAL ────────────────────────────────────────────────────────────────────
 const EventModal = ({
@@ -41,7 +42,7 @@ const EventModal = ({
             <div>
               <h4 className="font-semibold text-gray-900">Start</h4>
               <p className="text-gray-600">
-                {new Date(event.startDate).toLocaleDateString('en-GB', {
+                {formatDate(event.startDate, 'en-GB', {
                   day: 'numeric', month: 'long', year: 'numeric',
                 })}
               </p>
@@ -52,7 +53,7 @@ const EventModal = ({
             <div>
               <h4 className="font-semibold text-gray-900">End</h4>
               <p className="text-gray-600">
-                {new Date(event.endDate).toLocaleDateString('en-GB', {
+                {formatDate(event.endDate, 'en-GB', {
                   day: 'numeric', month: 'long', year: 'numeric',
                 })}
               </p>
@@ -123,7 +124,7 @@ const EventCard = ({
                         border-t border-fuchsia-100 pt-4">
           <p className="flex items-center">
             <Calendar className="w-4 h-4 mr-2 text-fuchsia-500" />
-            {new Date(event.startDate).toLocaleDateString('en-GB', {
+            {formatDate(event.startDate, 'en-GB', {
               day: 'numeric', month: 'short', year: 'numeric',
             })}
           </p>
@@ -163,7 +164,7 @@ const PastEventCard = ({ event }: { event: EventDto }) => (
       <div className="text-white">
         <h3 className="text-xl font-bold">{event.title}</h3>
         <p className="text-sm opacity-80">
-          {new Date(event.startDate).toLocaleDateString('en-GB', {
+          {formatDate(event.startDate, 'en-GB', {
             day: 'numeric', month: 'long', year: 'numeric',
           })}
         </p>

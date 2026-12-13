@@ -7,6 +7,7 @@ import api from '../api/axios';
 import SmartImage from '../components/SmartImage';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../utils/dates';
 
 export default function EventDetails() {
   const { slug } = useParams<{ slug: string }>();
@@ -29,7 +30,7 @@ export default function EventDetails() {
   const event = queryData ?? null;
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
+    lagosFormatDate(dateString, 'en-US', {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -37,7 +38,7 @@ export default function EventDetails() {
     });
 
   const formatTime = (dateString: string) =>
-    new Date(dateString).toLocaleTimeString('en-US', {
+    lagosFormatTime(dateString, 'en-US', {
       hour: 'numeric',
       minute: '2-digit',
     });

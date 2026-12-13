@@ -3,9 +3,10 @@ import { CalendarDays } from 'lucide-react';
 import { getReadTime } from '../../utils/readTime';
 import SmartImage from '../SmartImage';
 import type { BlogPostResponseDto } from '../../types';
+import { formatDate as lagosFormatDate } from '../../utils/dates';
 
 const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString('en-US', {
+  lagosFormatDate(value, 'en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

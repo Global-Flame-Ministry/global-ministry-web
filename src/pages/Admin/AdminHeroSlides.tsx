@@ -11,6 +11,7 @@ import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
 import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
 import { getPosterUrl, HERO_ROTATION_MS } from '../../components/HeroCarousel';
+import { formatDate } from '../../utils/dates';
 
 const MAX_FEATURED_CLIPS = 3;
 
@@ -409,7 +410,7 @@ const AdminHeroSlides = () => {
                   {!!s.subtitle && <p className={`text-xs truncate mb-1 ${t.subtext}`}>{s.subtitle}</p>}
                   <div className="flex items-center gap-3">
                     <span className={`text-[10px] ${t.mutedtext}`}>
-                      {new Date(s.createdOn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {formatDate(s.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                     {!!s.targetUrl && <span className={`text-[10px] ${t.mutedtext} truncate`}>→ {s.targetUrl}</span>}
                   </div>

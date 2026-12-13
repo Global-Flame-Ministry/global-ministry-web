@@ -11,6 +11,7 @@ import { useAuth } from '../../context/useAuthContext';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
 import SEO from '../../components/SEO';
+import { formatDate as lagosFormatDate } from '../../utils/dates';
 
 // ─── EVENT STATUS HELPERS ─────────────────────────────────────────────────────
 const getEventStatus = (event: EventDto): 'upcoming' | 'ongoing' | 'past' => {
@@ -31,12 +32,12 @@ const statusBadge = (status: 'upcoming' | 'ongoing' | 'past') => {
 };
 
 const formatDate = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', {
+  lagosFormatDate(d, 'en-US', {
     year: 'numeric', month: 'long', day: 'numeric'
   });
 
 const formatShort = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', {
+  lagosFormatDate(d, 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric'
   });
 

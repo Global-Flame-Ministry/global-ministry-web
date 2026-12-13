@@ -7,6 +7,7 @@ import { prayerApi } from '../../api/prayerApi';
 import type { PrayerRequestDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate } from '../../utils/dates';
 
 const AdminPrayerRequests = () => {
   const { isDark } = useAdminTheme();
@@ -192,7 +193,7 @@ const AdminPrayerRequests = () => {
                     <p className={`text-xs truncate mb-2 ${t.subtext}`}>{r.content}</p>
                     <span className={`text-[10px] flex items-center gap-1 ${t.mutedtext}`}>
                       <Clock className="w-3 h-3" />
-                      {new Date(r.createdAt).toLocaleDateString('en-US', {
+                      {formatDate(r.createdAt, 'en-US', {
                         month: 'short', day: 'numeric', year: 'numeric'
                       })}
                     </span>
@@ -235,7 +236,7 @@ const AdminPrayerRequests = () => {
               <div>
                 <h2 className="font-bold text-lg">{selected.name}</h2>
                 <p className={`text-xs ${t.subtext}`}>
-                  {new Date(selected.createdAt).toLocaleDateString('en-US', {
+                  {formatDate(selected.createdAt, 'en-US', {
                     weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
                   })}
                 </p>

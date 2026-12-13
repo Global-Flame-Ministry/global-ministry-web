@@ -11,6 +11,7 @@ import ClipPlayer from '../components/ClipPlayer';
 import EventTimingBadge from '../components/EventTimingBadge';
 import { getReadTime } from '../utils/readTime';
 import ContentBlock from '../components/blog/ContentBlock';
+import { formatDate } from '../utils/dates';
 
 function AuthorAvatar({ name, size = 'md' }: { name: string; size?: 'md' | 'lg' }) {
   const initials = name
@@ -91,7 +92,7 @@ const BlogPostDetail: React.FC = () => {
   }
 
   const post = postData;
-  const formattedDate = new Date(post.createdOn).toLocaleDateString('en-US', {
+  const formattedDate = formatDate(post.createdOn, 'en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

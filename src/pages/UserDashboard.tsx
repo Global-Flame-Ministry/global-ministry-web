@@ -14,16 +14,17 @@ import { mediaApi } from '../api/mediaApi';
 import { getErrorMessage } from '../utils/apiError';
 import ChangePasswordForm from '../components/account/ChangePasswordForm';
 import { useMyProfile, MY_PROFILE_KEY } from '../hooks/useMyProfile';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 type Tab = 'profile' | 'registrations' | 'givings' | 'prayers';
 
 const formatDate = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', {
+  lagosFormatDate(d, 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric'
   });
 
 const formatDateTime = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', {
+  lagosFormatDate(d, 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit'
   });

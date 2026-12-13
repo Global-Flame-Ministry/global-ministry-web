@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
+import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const TARGET_GROUPS = ['All', 'Ministry', 'Youth', 'Custom'] as const;
@@ -153,7 +154,8 @@ const AdminBulkEmail = () => {
     const payload: SendBulkEmailDto = {
       ...form,
       imageUrl: form.imageUrl || undefined,
-      scheduledAt: isScheduled ? form.scheduledAt : null,
+      // ADM-005: the picker holds Lagos time; send the exact UTC instant.
+      scheduledAt: isScheduled ? (fromLagosInputValue(form.scheduledAt) ?? null) : null,
     };
 
     setIsSending(true);
@@ -210,7 +212,7 @@ const AdminBulkEmail = () => {
 
   // ── HELPERS ────────────────────────────────────────────────────────────────
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', {
+    lagosFormatDate(d, 'en-US', {
       month: 'short', day: 'numeric', year: 'numeric',
       hour: '2-digit', minute: '2-digit'
     });
@@ -592,7 +594,7 @@ const AdminBulkEmail = () => {
                     <input
                       type="datetime-local"
                       value={form.scheduledAt ?? ''}
-                      min={new Date(Date.now() + 60000).toISOString().slice(0, 16)}
+                      min={lagosInputNow(60000)}
                       onChange={e => setForm(p => ({ ...p, scheduledAt: e.target.value }))}
                       className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
                     />

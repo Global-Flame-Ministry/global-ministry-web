@@ -3,6 +3,7 @@ import { Megaphone, Calendar, Tag, ChevronDown, ChevronUp } from 'lucide-react';
 import { announcementApi } from '../../api/announcementApi';
 import type { AnnouncementDto } from '../../types';
 import SEO from '../../components/SEO';
+import { formatDate } from '../../utils/dates';
 
 // ── ANNOUNCEMENT CARD ────────────────────────────────────────────────────────
 const AnnouncementCard = ({ item }: { item: AnnouncementDto }) => {
@@ -25,7 +26,7 @@ const AnnouncementCard = ({ item }: { item: AnnouncementDto }) => {
 
         <p className="flex items-center text-sm text-gray-500 mb-4">
           <Calendar className="w-4 h-4 mr-2 text-fuchsia-400" />
-          {new Date(item.createdOn).toLocaleDateString('en-GB', {
+          {formatDate(item.createdOn, 'en-GB', {
             day: 'numeric', month: 'long', year: 'numeric',
           })}
         </p>

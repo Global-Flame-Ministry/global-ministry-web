@@ -8,6 +8,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { sermonApi } from '../api/sermonApi';
+import { formatDate as lagosFormatDate } from '../utils/dates';
 
 const SermonPlayer: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -57,7 +58,7 @@ const SermonPlayer: React.FC = () => {
   };
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
+    lagosFormatDate(dateString, 'en-US', {
       year: 'numeric', month: 'long', day: 'numeric',
     });
 

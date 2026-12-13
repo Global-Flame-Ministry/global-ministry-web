@@ -5,6 +5,7 @@ import type { TestimonyDto } from '../../types';
 import type { TestimonyStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate } from '../../utils/dates';
 
 const STATUS_COLORS: Record<string, string> = {
   Pending:  'bg-amber-500/20 text-amber-600',
@@ -159,7 +160,7 @@ const AdminTestimonies = () => {
                     <p className={`text-xs truncate mb-2 ${t.subtext}`}>{tt.content}</p>
                     <span className={`text-[10px] flex items-center gap-1 ${t.mutedtext}`}>
                       <Clock className="w-3 h-3" />
-                      {new Date(tt.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {formatDate(tt.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                   </button>
                 ))}
@@ -195,7 +196,7 @@ const AdminTestimonies = () => {
                     {selected.status}
                   </span>
                   <span className={`text-xs ${t.subtext}`}>
-                    {new Date(selected.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                    {formatDate(selected.createdAt, 'en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                   </span>
                 </div>
               </div>

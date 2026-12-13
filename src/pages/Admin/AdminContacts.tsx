@@ -9,6 +9,7 @@ import type { ContactDto } from '../../types';
 import type { ContactMessageStatus, ContactMessageType } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../../utils/dates';
 
 const STATUS_OPTIONS = [
   { label: 'All Statuses', value: '' },
@@ -54,9 +55,9 @@ const typeBadge = (type: string) => {
 };
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  lagosFormatDate(iso, 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  lagosFormatTime(iso, 'en-US', { hour: '2-digit', minute: '2-digit' });
 
 const AdminContacts: React.FC = () => {
   const { isDark } = useAdminTheme();

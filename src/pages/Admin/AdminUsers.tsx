@@ -4,6 +4,7 @@ import { adminApi } from '../../api/adminApi';
 import type { UserDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
+import { formatDate } from '../../utils/dates';
 
 const ROLES = ['Admin', 'Member', 'YouthMember'];
 
@@ -187,7 +188,7 @@ const AdminUsers = () => {
                 { label: 'Username',        value: selected.userName,  icon: null },
                 { label: 'Module',          value: selected.module ?? '—', icon: null },
                 { label: 'Email Confirmed', value: selected.emailConfirmed ? '✓ Confirmed' : '✗ Not confirmed', icon: null },
-                { label: 'Member Since',    value: new Date(selected.createdOn).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), icon: null },
+                { label: 'Member Since',    value: formatDate(selected.createdOn, 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }), icon: null },
               ].map(item => (
                 <div key={item.label} className={`rounded-xl p-4 border ${t.card}`}>
                   <p className={`text-xs uppercase tracking-widest mb-1 ${t.subtext}`}>{item.label}</p>
