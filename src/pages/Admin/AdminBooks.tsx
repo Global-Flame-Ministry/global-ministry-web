@@ -265,8 +265,7 @@ const AdminBooks = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-night/70" onClick={() => setShowForm(false)} />
           <div className={`relative rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto border ${t.modal}`}>
-            <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10`}
-              style={{ background: 'white' }}>
+            <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10 bg-surface`}>
               <h3 className="font-bold text-lg">{editing ? 'Edit Book' : 'New Book'}</h3>
               <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
                 <X className="w-4 h-4" />
@@ -329,8 +328,7 @@ const AdminBooks = () => {
               <Switch checked={form.isPublished} onToggle={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}>{form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}</Switch>
             </div>
 
-            <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}
-              style={{ background: 'white' }}>
+            <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}>
               <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleSave} disabled={isSaving}
                 className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2">

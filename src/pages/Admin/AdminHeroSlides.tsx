@@ -375,7 +375,7 @@ const AdminHeroSlides = () => {
                       ? <img src={youTubeThumbnail(s.url)} alt={s.title ?? 'Clip'} loading="lazy" className="w-full h-full object-cover" />
                       : <video src={s.url} poster={getPosterUrl(s.url)} muted preload="metadata" className="w-full h-full object-cover" />
                   )}
-                  <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-night/60 text-white text-xs font-bold flex items-center gap-1">
+                  <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-night/80 text-on-night text-xs font-bold flex items-center gap-1">
                     {s.mediaType === 'Image' ? <ImageIcon className="w-2.5 h-2.5" /> : <Film className="w-2.5 h-2.5" />}
                     {s.mediaType}
                   </div>

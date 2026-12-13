@@ -305,8 +305,7 @@ const AdminContacts: React.FC = () => {
         {/* Detail Panel — overlays full screen on mobile, side panel on sm+ */}
         {!!selected && (
           <div
-            className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10"
-            style={{ background: '#f8fafc' }}
+            className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10 bg-canvas"
           >
             <div className={`px-4 sm:px-8 py-5 border-b ${t.border} flex items-start justify-between gap-4`}>
               <div className="flex-1 min-w-0">

@@ -59,6 +59,14 @@ describe('redesign guards', () => {
     expect(src).not.toMatch(/bg-gradient|linear-gradient|from-\w+-\d{3}|backdrop-blur|drop-shadow|shadow-\[/);
   });
 
+  it.each(Object.entries(redesigned).filter(([f]) => /Admin|components\/admin/.test(f)))(
+    '%s uses theme tokens, so the admin dark theme can recolour it',
+    (_file, src) => {
+      expect(src).not.toMatch(/style=\{\{[^}]*(background|color):\s*'(white|#)/);
+      expect(src).not.toMatch(/\b(bg|text|border)-(white|black)\b|\b(bg|text|border)-\[#/);
+    },
+  );
+
   it('drops the bright brand colours from the theme tokens', () => {
     const tokens = css.split('/* ── Legacy')[0];
     expect(tokens).not.toMatch(/#a21caf|#712ae2/i);

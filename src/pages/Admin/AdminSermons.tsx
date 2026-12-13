@@ -418,8 +418,7 @@ const AdminSermons = () => {
 
             <div
               className={`flex items-center justify-between px-5 sm:px-6 py-4 border-b
-                ${t.border} sticky top-0 z-10`}
-              style={{ background: 'white' }}
+                ${t.border} sticky top-0 z-10 bg-surface`}
             >
               <h3 className="font-bold text-lg">{editing ? 'Edit Sermon' : 'New Sermon'}</h3>
               <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
@@ -577,8 +576,7 @@ const AdminSermons = () => {
             </div>
 
             <div
-              className={`px-5 sm:px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}
-              style={{ background: 'white' }}
+              className={`px-5 sm:px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}
             >
               <button
                 onClick={() => setShowForm(false)}
