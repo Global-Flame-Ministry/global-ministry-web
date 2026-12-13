@@ -204,7 +204,7 @@ const App: React.FC = () => {
               <Route path="/plan-your-visit" element={<PublicLayout fullBleed><PlanYourVisit /></PublicLayout>} />
 
             <Route path="/prayer-request"
-              element={<PublicLayout><PrayerRequestPage /></PublicLayout>} />
+              element={<PublicLayout fullBleed><PrayerRequestPage /></PublicLayout>} />
             <Route path="/books"
               element={<PublicLayout><BookStore /></PublicLayout>} />
             <Route path="/sermons"
@@ -232,14 +232,14 @@ const App: React.FC = () => {
             <Route path="/blog/:slug"
               element={<PublicLayout><BlogPostDetail /></PublicLayout>} />
             <Route path="/contact"
-              element={<PublicLayout><Contact /></PublicLayout>} />
+              element={<PublicLayout fullBleed><Contact /></PublicLayout>} />
             <Route path="/announcements"
               element={<PublicLayout><Announcements /></PublicLayout>} />
               <Route path="/confirm-email-change"
               element={<PublicLayout><ConfirmEmailChange/></PublicLayout>}
             />
             <Route path="/counselling"
-              element={<PublicLayout><CounsellingPage /></PublicLayout>} />
+              element={<PublicLayout fullBleed><CounsellingPage /></PublicLayout>} />
 
             {/* AUTH ROUTES */}
             <Route path="/login"

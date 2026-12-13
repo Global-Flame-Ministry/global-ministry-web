@@ -1,50 +1,49 @@
-import React, { useState } from 'react';
-import SEO from '../components/SEO';
-import { useNavigate } from 'react-router-dom';
-import { Mail, Phone, MapPin, ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import toast from 'react-hot-toast';
+import SEO from '../components/SEO';
 import { contactApi } from '../api/contactApi';
 import { getErrorMessage } from '../utils/apiError';
 import { serviceTimes } from '../utils/serviceTimes';
+import { readChurchContact } from '../config/giving';
+import { CHURCH } from '../seo/site';
+import { Container, Section } from '../components/ui/Layout';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { SelectField, TextArea, TextField } from '../components/ui/Field';
+import { SuccessState } from '../components/ui/States';
+import { MapFacade } from '../components/ui/MapFacade';
+import { PageHeader } from '../components/ui/Page';
 
 const TOPIC_OPTIONS = [
-  { label: 'General Inquiry', value: 'General' },
-  { label: 'Join Request', value: 'JoinRequest' },
+  { label: 'General enquiry', value: 'General' },
+  { label: 'Join request', value: 'JoinRequest' },
   { label: 'Counselling', value: 'Counselling' },
   { label: 'Feedback', value: 'Feedback' },
-];
+] as const;
 
 const schema = z.object({
-  firstName: z.string().min(2, 'First name is required'),
-  lastName: z.string().min(2, 'Last name is required'),
-  email: z.string().email('Please enter a valid email'),
-  phoneNumber: z.string().optional(),
+  firstName: z.string().trim().min(2, 'Enter your first name'),
+  lastName: z.string().trim().min(2, 'Enter your last name'),
+  email: z.string().trim().min(1, 'Enter your email address').email('Enter a full email address, like name@example.com'),
+  phoneNumber: z.string().trim().optional(),
   type: z.enum(['General', 'JoinRequest', 'Counselling', 'Feedback']), // enum names (API-008)
-  message: z.string().min(10, 'Message must be at least 10 characters'),
+  message: z.string().trim().min(10, 'Write at least 10 characters so we can help'),
 });
-
 type FormData = z.infer<typeof schema>;
 
-const Contact: React.FC = () => {
-  const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+const linkCls = 'text-ink underline decoration-line-strong underline-offset-4 hover:decoration-plum';
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors }
-  } = useForm<FormData>({
+export default function Contact() {
+  const contact = readChurchContact(import.meta.env);
+  const [submitted, setSubmitted] = useState(false);
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { type: 'General' }
+    defaultValues: { type: 'General' },
   });
 
   const onSubmit = async (data: FormData) => {
-    setIsLoading(true);
     try {
       const response = await contactApi.create({
         fullName: `${data.firstName} ${data.lastName}`.trim(),
@@ -53,264 +52,84 @@ const Contact: React.FC = () => {
         message: data.message,
         type: data.type,
       });
-
       if (response.data.isSuccess) {
-        toast.success('Message sent! We will get back to you soon.');
         setSubmitted(true);
         reset();
       } else {
-        toast.error(response.data.message || 'Failed to send message');
+        setError('root', { message: response.data.message || 'We couldn’t send your message. Please try again.' });
       }
     } catch (error: unknown) {
-      if (import.meta.env.DEV) console.error('Contact error:', error);
-      toast.error(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
+      setError('root', { message: getErrorMessage(error) });
     }
   };
 
   return (
-    <div className="pt-20 min-h-screen bg-white">
+    <>
       <SEO page="/contact" />
-      <div className="px-8 pt-8">
-        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 px-8 py-4 border-2 border-slate-200 text-slate-700 font-bold uppercase tracking-widest text-xs hover:border-fuchsia-300 hover:text-fuchsia-600 transition-all duration-200 rounded-lg cursor-pointer">
-          <ArrowLeft className="w-4 h-4" /> Back
-        </button>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2">
-
-        {/* Contact Form */}
-        <div className="px-8 py-20 max-w-2xl mx-auto lg:ml-auto lg:mr-0 w-full">
-          <h1 className="text-4xl font-serif font-bold text-slate-900 mb-6">
-            Get in Touch
-          </h1>
-          <p className="text-slate-600 mb-10">
-            Have a question, prayer request, or just want to say hello?
-            We'd love to hear from you.
-          </p>
-
-          {submitted ? (
-            <div className="text-center py-16 border-2 border-dashed border-green-200 rounded-2xl">
-              <div className="text-5xl mb-4">✅</div>
-              <h2 className="text-2xl font-serif font-bold text-slate-900 mb-2">
-                Message Sent!
-              </h2>
-              <p className="text-slate-500 mb-6">
-                Thank you for reaching out. We will get back to you soon.
-              </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="px-8 py-3 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800 transition-colors"
-              >
-                Send Another Message
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-
-              {/* First + Last Name */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    First Name
-                  </label>
-                  <input
-                    {...register('firstName')}
-                    type="text"
-                    placeholder="John"
-                    className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-fuchsia-500 outline-none transition-all ${
-                      errors.firstName ? 'border-red-400' : 'border-slate-300'
-                    }`}
-                  />
-                  {!!errors.firstName && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.firstName.message}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Last Name
-                  </label>
-                  <input
-                    {...register('lastName')}
-                    type="text"
-                    placeholder="Doe"
-                    className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-fuchsia-500 outline-none transition-all ${
-                      errors.lastName ? 'border-red-400' : 'border-slate-300'
-                    }`}
-                  />
-                  {!!errors.lastName && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.lastName.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Email Address
-                </label>
-                <input
-                  {...register('email')}
-                  type="email"
-                  placeholder="john@example.com"
-                  className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-fuchsia-500 outline-none transition-all ${
-                    errors.email ? 'border-red-400' : 'border-slate-300'
-                  }`}
+      <PageHeader
+        crumbs={[{ to: '/', label: 'Home' }]}
+        crumbLabel="Contact"
+        title="Get in touch"
+        lead="Have a question, a prayer request, or just want to say hello? We’d love to hear from you."
+      />
+      <Section>
+        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <Card padding="lg">
+              {submitted ? (
+                <SuccessState
+                  title="Message sent"
+                  description="Thank you for reaching out. We’ll get back to you soon."
+                  action={<Button variant="secondary" onClick={() => setSubmitted(false)}>Send another message</Button>}
                 />
-                {!!errors.email && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Phone — only once */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Phone Number
-                  <span className="text-slate-400 font-normal ml-1">(Optional)</span>
-                </label>
-                <input
-                  {...register('phoneNumber')}
-                  type="tel"
-                  placeholder="+234 800 000 0000"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-fuchsia-500 outline-none transition-all"
-                />
-              </div>
-
-              {/* Topic */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Topic
-                </label>
-                <select
-                  {...register('type')}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-fuchsia-500 outline-none bg-white transition-all"
-                >
-                  {TOPIC_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Message */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Message
-                </label>
-                <textarea
-                  {...register('message')}
-                  rows={5}
-                  placeholder="How can we help you?"
-                  className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-fuchsia-500 outline-none transition-all resize-none ${
-                    errors.message ? 'border-red-400' : 'border-slate-300'
-                  }`}
-                />
-                {!!errors.message && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.message.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="px-8 py-3 bg-slate-900 text-white font-semibold rounded-lg hover:bg-fuchsia-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {isLoading ? (
-                  <>
-                    <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-                    Sending...
-                  </>
-                ) : (
-                  'Send Message'
-                )}
-              </button>
-            </form>
-          )}
-        </div>
-
-        {/* Info & Map */}
-        <div className="bg-slate-50 border-l border-slate-100 lg:h-auto flex flex-col">
-          <div className="p-12 lg:p-20">
-            <h2 className="text-2xl font-bold text-slate-900 mb-8">
-              Contact Information
-            </h2>
-            <div className="space-y-8">
-              <div className="flex items-start">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mr-4 shrink-0">
-                  <MapPin className="w-5 h-5 text-fuchsia-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Visit Us</h3>
-                  <p className="text-slate-600 mt-1">
-                    Zarmaganda, Diye<br />
-                    Off Rayfield Road, Jos, Plateau State, Nigeria.
-                  </p>
-                  <ul className="text-sm text-fuchsia-600 mt-2 space-y-0.5">
-                    {serviceTimes().map(t => <li key={t}>{t}</li>)}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mr-4 shrink-0">
-                  <Phone className="w-5 h-5 text-fuchsia-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Call Us</h3>
-                  <p className="text-slate-600 mt-1">(+234) 813 816 3685</p>
-                  <p className="text-xs text-slate-500 mt-1">Mon-Fri, 9am - 4pm CAT</p>
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mr-4 shrink-0">
-                  <Mail className="w-5 h-5 text-fuchsia-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Email Us</h3>
-                  <p className="text-slate-600 mt-1">info@globalflameministry.org</p>
-                </div>
-              </div>
-            </div>
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Contact form" className="space-y-5">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <TextField label="First name" required autoComplete="given-name" error={errors.firstName?.message} {...register('firstName')} />
+                    <TextField label="Last name" required autoComplete="family-name" error={errors.lastName?.message} {...register('lastName')} />
+                  </div>
+                  <TextField label="Email address" required type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+                  <TextField label="Phone number" hint="Optional" type="tel" autoComplete="tel" placeholder="+234 800 000 0000" {...register('phoneNumber')} />
+                  <SelectField label="Topic" {...register('type')}>
+                    {TOPIC_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </SelectField>
+                  <TextArea label="Message" required rows={5} placeholder="How can we help you?" error={errors.message?.message} {...register('message')} />
+                  {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
+                  <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Send message</Button>
+                </form>
+              )}
+            </Card>
           </div>
 
-          {/* Map */}
-          <div className="px-6 pb-6 lg:px-0 lg:pb-0">
-            <h3 className="text-[9px] font-black uppercase tracking-[0.4em] text-fuchsia-500 mb-4 px-6 lg:px-0">
-              Find Us
-            </h3>
-            <div className="rounded-2xl overflow-hidden shadow-xl mx-6 lg:mx-0">
-              <iframe
-                src="https://www.google.com/maps?q=Zarmaganda,+Diye,+Off+Rayfield+Road,+Jos,+Plateau+State,+Nigeria&output=embed"
-                width="100%"
-                height="100%"
-                className="h-[280px] md:h-[450px] w-full"
-                loading="lazy"
-                allowFullScreen
-                title="Global Flame Ministry Location"
-              />
-            </div>
-            <p className="text-slate-500 text-sm mt-4 px-6 lg:px-0">
-              Zarmaganda, Diye, Off Rayfield Road, Jos, Plateau State, Nigeria
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+          <aside className="space-y-8 lg:col-span-5">
+            <dl className="space-y-6">
+              <div>
+                <dt className="font-semibold text-ink">Visit us</dt>
+                <dd className="mt-1 text-body">{CHURCH.streetAddress.replace('Off', 'off')}, {CHURCH.locality}, {CHURCH.region}, Nigeria</dd>
+                <dd className="mt-2">
+                  <ul className="space-y-0.5 text-[0.9375rem] text-body">{serviceTimes().map((t) => <li key={t}>{t}</li>)}</ul>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-ink">Call us</dt>
+                <dd className="mt-1"><a href={contact.phoneHref} className={linkCls}>{contact.phoneDisplay}</a></dd>
+                <dd className="text-sm text-muted">Monday to Friday, 9 AM to 4 PM</dd>
+              </div>
+              {!!contact.whatsappHref && (
+                <div>
+                  <dt className="font-semibold text-ink">WhatsApp</dt>
+                  <dd className="mt-1"><a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className={linkCls}>Message us on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a></dd>
+                </div>
+              )}
+              <div>
+                <dt className="font-semibold text-ink">Email us</dt>
+                <dd className="mt-1"><a href={`mailto:${contact.email}`} className={`${linkCls} break-all`}>{contact.email}</a></dd>
+              </div>
+            </dl>
+            <MapFacade query="Zarmaganda, Diye, Off Rayfield Road, Jos, Plateau State, Nigeria" title="Map showing Global Flame Ministry, Jos" />
+          </aside>
+        </Container>
+      </Section>
+    </>
   );
-};
-
-export default Contact;
+}

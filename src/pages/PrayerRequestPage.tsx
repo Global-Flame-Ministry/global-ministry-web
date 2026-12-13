@@ -1,15 +1,19 @@
-import React, { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import SEO from '../components/SEO';
-import {
-  ArrowLeft, Check, Copy, Loader2, HandHeart,
-  Shield, Mail, Phone, ChevronDown, Paperclip, X, FileImage
-} from 'lucide-react';
-import toast from 'react-hot-toast';
 import { mediaApi } from '../api/mediaApi';
 import { prayerApi } from '../api/prayerApi';
 import { useAuth } from '../context/useAuthContext';
 import { getErrorMessage } from '../utils/apiError';
+import { Container, Section } from '../components/ui/Layout';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { ChoiceGroup, SelectField, TextArea, TextField } from '../components/ui/Field';
+import { notify } from '../components/ui/notify';
+import { PageHeader } from '../components/ui/Page';
 
 const TOPICS = [
   'Healing & Health',
@@ -24,587 +28,209 @@ const TOPICS = [
   'Other',
 ];
 
-type Step = 'form' | 'success';
+// Same limits the API enforces for prayer attachments.
+const MAX_BYTES = 5 * 1024 * 1024;
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
-const PrayerRequestPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+const schema = z.object({
+  name: z.string().trim().min(2, 'Enter your full name'),
+  email: z.string().trim().min(1, 'Enter your email address').email('Enter a full email address, like name@example.com'),
+  phone: z.string().trim().optional(),
+  preferredContact: z.enum(['Email', 'Phone']),
+  topic: z.string().optional(),
+  content: z.string().trim().min(5, 'Write at least a few words so we know how to pray'),
+});
+type PrayerForm = z.infer<typeof schema>;
 
-  const [step, setStep]       = useState<Step>('form');
-  const [content, setContent] = useState('');
-  const [topic, setTopic]     = useState('');
+const PROMISES = [
+  { title: 'Confidential', body: 'Only our pastoral prayer team sees what you share.' },
+  { title: 'Prayed over personally', body: 'A member of our team prays over each request.' },
+  { title: 'Followed up', body: 'We reach out to pray with you, usually within 48 hours.' },
+];
 
-  const [name, setName] = useState(
-    isAuthenticated && user
-      ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()
-      : ''
-  );
-  const [email, setEmail] = useState(
-    isAuthenticated && user ? (user.email ?? '') : ''
-  );
-  const [phone, setPhone]                       = useState('');
-  const [preferredContact, setPreferredContact] = useState<'Email' | 'Phone'>('Email');
+function Attachment({ signedIn, url, name, onChange }: { signedIn: boolean; url: string; name: string; onChange: (url: string, name: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
 
-  // Attachment state
-  const [attachmentUrl, setAttachmentUrl]   = useState<string>('');
-  const [attachmentName, setAttachmentName] = useState<string>('');
-  const [isUploading, setIsUploading]       = useState(false);
+  if (!signedIn) {
+    return (
+      <div>
+        <p className="text-[0.9375rem] font-semibold text-ink">Attachment</p>
+        <p className="mt-1 text-[0.9375rem] text-body">
+          <Link to="/login" state={{ from: '/prayer-request' }} className="font-medium text-plum underline underline-offset-4">Sign in</Link> to attach a file. You can still send your request without one.
+        </p>
+      </div>
+    );
+  }
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [token, setToken]         = useState('');
-  const [copied, setCopied]       = useState(false);
-
-  // ── Upload (backend relays to Cloudinary) ────────────────────────────
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const pick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (input.current) input.current.value = '';
     if (!file) return;
-
-    // 5 MB guard
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File is too large. Maximum size is 5 MB.');
-      return;
-    }
-
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-    if (!allowed.includes(file.type)) {
-      toast.error('Only JPG, PNG, WEBP, or PDF files are allowed.');
-      return;
-    }
-
-    setIsUploading(true);
+    setError('');
+    if (file.size > MAX_BYTES) return setError('That file is larger than 5 MB. Choose a smaller one.');
+    if (!ALLOWED.includes(file.type)) return setError('Choose a JPG, PNG, WEBP or PDF file.');
+    setUploading(true);
     try {
       const res = await mediaApi.uploadPrayerAttachment(file);
-      const url: string | undefined = res.data?.data?.url;
-      if (!url) throw new Error('Upload failed');
-
-      setAttachmentUrl(url);
-      setAttachmentName(file.name);
-      toast.success('Attachment uploaded');
+      const u = res.data?.data?.url;
+      if (!u) throw new Error('Upload failed');
+      onChange(u, file.name);
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to upload attachment. Please try again.'));
+      setError(getErrorMessage(err, 'We couldn’t upload that file. Please try again.'));
     } finally {
-      setIsUploading(false);
-      // Reset input so the same file can be re-selected if needed
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  const removeAttachment = () => {
-    setAttachmentUrl('');
-    setAttachmentName('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
-
-  // ── Submit ───────────────────────────────────────────────────────
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!name.trim()) {
-      toast.error('Please enter your full name.');
-      return;
-    }
-    if (!email.trim()) {
-      toast.error('Please enter your email address.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      toast.error('Please enter a valid email address.');
-      return;
-    }
-    if (!content.trim() || content.trim().length < 5) {
-      toast.error('Please enter a valid prayer request (at least 5 characters).');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const dto = {
-        name: name.trim(),
-        email: email.trim(),
-        phoneNumber: phone.trim() || undefined,
-        preferredContact,
-        topic: topic || undefined,
-        content: content.trim(),
-        attachment: attachmentUrl || undefined,
-      };
-
-      const res = await prayerApi.create(dto);
-
-      if (res.data.isSuccess && res.data.data) {
-        setToken(res.data.data.anonymousToken);
-        setStep('success');
-      } else {
-        toast.error(res.data.message || 'Unable to submit request.');
-      }
-    } catch {
-      toast.error('An unexpected error occurred. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const copyToken = () => {
-    navigator.clipboard.writeText(token);
-    setCopied(true);
-    toast.success('Reference ID copied');
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const resetForm = () => {
-    setStep('form');
-    setContent('');
-    setTopic('');
-    setAttachmentUrl('');
-    setAttachmentName('');
-    if (!isAuthenticated) {
-      setName('');
-      setEmail('');
-      setPhone('');
+      setUploading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <SEO page="/prayer-request" />
-
-      {/* ── HERO ─────────────────────────────────────────────────── */}
-      <div className="bg-[#0a0a0a] pt-32 pb-20 px-6">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14
-            bg-fuchsia-500/10 rounded-full mb-6">
-            <HandHeart className="w-7 h-7 text-fuchsia-400" />
-          </div>
-          <h2 className="text-fuchsia-400 text-[20px] font-black uppercase
-            tracking-[0.4em] mb-4">
-            Prayer Request
-          </h2>
-          <h1 className="text-5xl md:text-6xl font-serif text-white font-bold
-            mb-6 leading-tight">
-            We believe{' '}
-            <span className="italic text-fuchsia-400">with you.</span>
-          </h1>
-          <p className="text-slate-400 text-lg leading-relaxed max-w-xl mx-auto">
-            Your request is received with care and taken before God by our
-            prayer team. Everything shared here is fully confidential.
-          </p>
-          <div className="mt-8">
-            <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 px-8 py-4 border-2 border-white/20 text-white/80 font-bold uppercase tracking-widest text-xs hover:border-fuchsia-400 hover:text-fuchsia-400 transition-all duration-200 rounded-lg cursor-pointer bg-black/20 backdrop-blur-sm">
-              <ArrowLeft className="w-4 h-4" /> Back
-            </button>
-          </div>
+    <div>
+      <label htmlFor="prayer-file" className="text-[0.9375rem] font-semibold text-ink">Attachment</label>
+      <p id="prayer-file-hint" className="text-sm text-muted">Optional. JPG, PNG, WEBP or PDF, up to 5 MB.</p>
+      {url ? (
+        <div className="mt-2 flex items-center justify-between gap-3 rounded-md border border-line bg-subtle px-4 py-3">
+          <span className="min-w-0 truncate text-[0.9375rem] text-ink">{name}</span>
+          <Button variant="ghost" size="sm" onClick={() => onChange('', '')}>Remove<span className="sr-only"> {name}</span></Button>
         </div>
-      </div>
-
-      {/* ── CONTENT ──────────────────────────────────────────────── */}
-      <div className="max-w-3xl mx-auto px-6 py-20">
-
-        {step === 'form' ? (
-          <>
-            {/* Trust signals */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-              {[
-                {
-                  icon: <Shield className="w-5 h-5 text-fuchsia-500" />,
-                  title: 'Confidential',
-                  desc: 'Everything shared is kept strictly confidential.'
-                },
-                {
-                  icon: <HandHeart className="w-5 h-5 text-fuchsia-500" />,
-                  title: 'Personally Prayed Over',
-                  desc: 'Each request is prayed over by a member of our team.'
-                },
-                {
-                  icon: <Mail className="w-5 h-5 text-fuchsia-500" />,
-                  title: 'Follow-Up',
-                  desc: 'We will reach out to pray with you directly.'
-                },
-              ].map(item => (
-                <div key={item.title}
-                  className="text-center p-6 border border-slate-100 rounded-2xl">
-                  <div className="w-10 h-10 bg-fuchsia-50 rounded-full flex
-                    items-center justify-center mx-auto mb-3">
-                    {item.icon}
-                  </div>
-                  <h3 className="font-bold text-slate-900 mb-1 text-sm">
-                    {item.title}
-                  </h3>
-                  <p className="text-slate-500 text-xs leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-8">
-
-              {/* ── Contact fields ─────────────────────────────── */}
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                  {/* Full Name */}
-                  <div>
-                    <label className="block text-xs font-black uppercase
-                      tracking-widest text-slate-500 mb-2">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={e => setName(e.target.value)}
-                      placeholder="Your full name"
-                      disabled={isAuthenticated}
-                      className="w-full border-b-2 border-slate-200 py-3
-                        text-base font-light text-slate-900 outline-none
-                        focus:border-fuchsia-600 transition-colors bg-transparent
-                        placeholder:text-slate-300
-                        disabled:text-slate-400 disabled:cursor-not-allowed"
-                    />
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label className="block text-xs font-black uppercase
-                      tracking-widest text-slate-500 mb-2">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      placeholder="your@email.com"
-                      disabled={isAuthenticated}
-                      className="w-full border-b-2 border-slate-200 py-3
-                        text-base font-light text-slate-900 outline-none
-                        focus:border-fuchsia-600 transition-colors bg-transparent
-                        placeholder:text-slate-300
-                        disabled:text-slate-400 disabled:cursor-not-allowed"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                  {/* Phone */}
-                  <div>
-                    <label className="block text-xs font-black uppercase
-                      tracking-widest text-slate-500 mb-2">
-                      Phone Number (Optional)
-                    </label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={e => setPhone(e.target.value)}
-                      placeholder="+234..."
-                      className="w-full border-b-2 border-slate-200 py-3
-                        text-base font-light text-slate-900 outline-none
-                        focus:border-fuchsia-600 transition-colors bg-transparent
-                        placeholder:text-slate-300"
-                    />
-                  </div>
-
-                  {/* Preferred Contact */}
-                  <div>
-                    <label className="block text-xs font-black uppercase
-                      tracking-widest text-slate-500 mb-2">
-                      Preferred Follow-Up Method
-                    </label>
-                    <div className="flex gap-3 mt-1">
-                      {(['Email', 'Phone'] as const).map(method => (
-                        <button
-                          key={method}
-                          type="button"
-                          onClick={() => setPreferredContact(method)}
-                          className={`flex items-center gap-2 px-5 py-2.5
-                            rounded-full border-2 text-xs font-black uppercase
-                            tracking-widest transition-all ${
-                              preferredContact === method
-                                ? 'border-fuchsia-600 bg-fuchsia-600 text-white'
-                                : 'border-slate-200 text-slate-500 hover:border-fuchsia-300'
-                            }`}
-                        >
-                          {method === 'Email'
-                            ? <Mail className="w-3.5 h-3.5" />
-                            : <Phone className="w-3.5 h-3.5" />
-                          }
-                          {method}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Topic ──────────────────────────────────────── */}
-              <div>
-                <label className="block text-xs font-black uppercase
-                  tracking-widest text-slate-500 mb-2">
-                  Prayer Topic (Optional)
-                </label>
-                <div className="relative">
-                  <select
-                    value={topic}
-                    onChange={e => setTopic(e.target.value)}
-                    className="w-full border-b-2 border-slate-200 py-3
-                      text-base font-light text-slate-900 outline-none
-                      focus:border-fuchsia-600 transition-colors bg-transparent
-                      appearance-none cursor-pointer pr-8"
-                  >
-                    <option value="">Select a topic (optional)...</option>
-                    {TOPICS.map(t => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-2 top-1/2
-                    -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                </div>
-              </div>
-
-              {/* ── Prayer Request ─────────────────────────────── */}
-              <div>
-                <label className="block text-xs font-black uppercase
-                  tracking-widest text-slate-500 mb-2">
-                  Your Prayer Request *
-                </label>
-                <textarea
-                  required
-                  rows={6}
-                  value={content}
-                  onChange={e => setContent(e.target.value)}
-                  placeholder="What can we pray for today? Share as much or as little as you're comfortable with..."
-                  className="w-full border-2 border-slate-200 rounded-2xl
-                    px-5 py-4 text-base font-light text-slate-900 outline-none
-                    focus:border-fuchsia-600 transition-colors resize-none
-                    placeholder:text-slate-300"
-                />
-                <div className="flex justify-between text-[10px] uppercase
-                  tracking-wider text-slate-400 font-bold pt-1.5 px-1">
-                  <span>
-                    {content.length < 5
-                      ? 'Minimum 5 characters'
-                      : '✓ Ready to submit'
-                    }
-                  </span>
-                  <span>{content.length} / 5000</span>
-                </div>
-              </div>
-
-              {/* ── Attachment ─────────────────────────────────── */}
-              <div>
-                <label className="block text-xs font-black uppercase
-                  tracking-widest text-slate-500 mb-2">
-                  Attachment (Optional)
-                </label>
-
-                {!isAuthenticated ? (
-                  /* Attachments are for signed-in members; guests can still send a text request. */
-                  <p className="p-4 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-2xl">
-                    <Link
-                      to="/login"
-                      state={{ from: '/prayer-request' }}
-                      className="font-bold text-fuchsia-600 hover:text-fuchsia-800"
-                    >
-                      Sign in
-                    </Link>{' '}
-                    to attach a file. You can still send your prayer request without one.
-                  </p>
-                ) : attachmentUrl ? (
-                  /* Uploaded — show preview pill */
-                  <div className="flex items-center gap-3 p-4 bg-fuchsia-50
-                    border border-fuchsia-200 rounded-2xl">
-                    <div className="w-9 h-9 bg-fuchsia-100 rounded-xl flex
-                      items-center justify-center shrink-0">
-                      <FileImage className="w-4 h-4 text-fuchsia-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-slate-800 truncate">
-                        {attachmentName}
-                      </p>
-                      <p className="text-[10px] text-fuchsia-500 uppercase
-                        tracking-widest font-black mt-0.5">
-                        Uploaded successfully
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={removeAttachment}
-                      className="p-1.5 hover:bg-fuchsia-100 rounded-lg
-                        transition-colors text-slate-400 hover:text-slate-600
-                        shrink-0"
-                      title="Remove attachment"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : (
-                  /* Not uploaded — show upload trigger */
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploading}
-                    className="w-full border-2 border-dashed border-slate-200
-                      rounded-2xl py-8 flex flex-col items-center gap-3
-                      hover:border-fuchsia-300 hover:bg-fuchsia-50/50
-                      transition-all disabled:opacity-50
-                      disabled:cursor-not-allowed group"
-                  >
-                    {isUploading ? (
-                      <>
-                        <Loader2 className="w-6 h-6 text-fuchsia-500 animate-spin" />
-                        <span className="text-xs font-black uppercase
-                          tracking-widest text-slate-400">
-                          Uploading...
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-10 h-10 bg-slate-100 rounded-full
-                          flex items-center justify-center
-                          group-hover:bg-fuchsia-100 transition-colors">
-                          <Paperclip className="w-5 h-5 text-slate-400
-                            group-hover:text-fuchsia-600 transition-colors" />
-                        </div>
-                        <div className="text-center">
-                          <p className="text-xs font-black uppercase
-                            tracking-widest text-slate-500">
-                            Click to attach a file
-                          </p>
-                          <p className="text-[10px] text-slate-400 mt-1">
-                            JPG, PNG, WEBP or PDF &middot; Max 5 MB
-                          </p>
-                        </div>
-                      </>
-                    )}
-                  </button>
-                )}
-
-                {/* Hidden file input */}
-                {!!isAuthenticated && (
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,application/pdf"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                )}
-              </div>
-
-              {/* ── Privacy note ───────────────────────────────── */}
-              <div className="p-5 bg-slate-50 border border-slate-200 rounded-2xl">
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  <strong className="text-slate-700">Confidentiality:</strong>{' '}
-                  All prayer requests are treated with the utmost care and
-                  confidentiality. Your information will only be seen by our
-                  pastoral prayer team. We will follow up with you within
-                  48 hours.
-                </p>
-              </div>
-
-              {/* ── Submit ─────────────────────────────────────── */}
-              <button
-                type="submit"
-                disabled={isLoading || isUploading || content.trim().length < 5}
-                className="w-full py-5 bg-slate-900 text-white font-black
-                  uppercase tracking-widest text-sm hover:bg-fuchsia-600
-                  transition-all disabled:opacity-30 flex items-center
-                  justify-center gap-3"
-              >
-                {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    Submit Prayer Request
-                    <ArrowLeft className="w-4 h-4 rotate-180" />
-                  </>
-                )}
-              </button>
-
-              <p className="text-center text-[10px] text-slate-400 flex
-                items-center justify-center gap-2">
-                <Shield className="w-3 h-3" />
-                Fully confidential and prayed over personally.
-              </p>
-            </form>
-          </>
-        ) : (
-          /* ── SUCCESS STATE ─────────────────────────────────── */
-          <div className="text-center py-12 space-y-8 max-w-md mx-auto">
-            <div className="w-20 h-20 bg-fuchsia-50 rounded-full flex
-              items-center justify-center mx-auto">
-              <Check className="w-10 h-10 text-fuchsia-600" />
-            </div>
-
-            <div>
-              <h3 className="font-serif text-3xl text-slate-900 mb-3 font-bold">
-                Request Received.
-              </h3>
-              <p className="text-slate-500 leading-relaxed">
-                We are standing in faith with you. Our prayer team has received
-                your request and will bring it before God.
-              </p>
-              <p className="text-slate-400 text-sm mt-2">
-                We will follow up with you at{' '}
-                <strong className="text-slate-600">{email}</strong> within
-                48 hours.
-              </p>
-            </div>
-
-            {/* Reference ID */}
-            <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
-              <span className="text-[9px] font-black uppercase tracking-widest
-                text-slate-400 block mb-3">
-                Reference ID
-              </span>
-              <p className="text-[11px] text-slate-500 mb-4 leading-relaxed">
-                Save this ID to track the status of your prayer request.
-              </p>
-              <div className="flex items-center gap-2 justify-center">
-                <code className="text-xs font-mono text-slate-700 bg-white
-                  px-4 py-2.5 rounded-xl border border-slate-200 flex-1
-                  text-center break-all">
-                  {token}
-                </code>
-                <button
-                  onClick={copyToken}
-                  className="p-2.5 hover:text-fuchsia-600 transition-colors
-                    text-slate-400 border border-slate-200 rounded-xl
-                    hover:border-fuchsia-300 hover:bg-fuchsia-50"
-                  title="Copy reference ID"
-                >
-                  {copied
-                    ? <Check size={16} className="text-emerald-500" />
-                    : <Copy size={16} />
-                  }
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3 pt-4">
-              <button
-                onClick={resetForm}
-                className="text-[10px] font-black uppercase tracking-widest
-                  py-4 border-2 border-slate-200 rounded-2xl
-                  hover:bg-slate-50 transition-all text-slate-700"
-              >
-                Submit Another Request
-              </button>
-              <button
-                onClick={() => navigate('/')}
-                className="text-[10px] font-black uppercase tracking-widest
-                  py-4 bg-slate-900 text-white rounded-2xl
-                  hover:bg-fuchsia-600 transition-all"
-              >
-                Return Home
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="mt-2">
+          <input ref={input} id="prayer-file" type="file" accept={ALLOWED.join(',')} onChange={pick} aria-describedby={`prayer-file-hint${error ? ' prayer-file-error' : ''}`} className="sr-only" />
+          <Button variant="secondary" loading={uploading} onClick={() => input.current?.click()}>Choose a file</Button>
+        </div>
+      )}
+      {!!error && <p id="prayer-file-error" role="alert" className="mt-1.5 text-sm font-medium text-danger">{error}</p>}
     </div>
   );
-};
+}
 
-export default PrayerRequestPage;
+export default function PrayerRequestPage() {
+  const { isAuthenticated, user } = useAuth();
+  const signedIn = !!(isAuthenticated && user);
+  const [attachment, setAttachment] = useState({ url: '', name: '' });
+  const [done, setDone] = useState<{ token: string; email: string } | null>(null);
+
+  const defaults = (): PrayerForm => ({
+    name: signedIn ? `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() : '',
+    email: signedIn ? user?.email ?? '' : '',
+    phone: '',
+    preferredContact: 'Email',
+    topic: '',
+    content: '',
+  });
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<PrayerForm>({
+    resolver: zodResolver(schema),
+    defaultValues: defaults(),
+  });
+
+  const onSubmit = async (v: PrayerForm) => {
+    try {
+      const res = await prayerApi.create({
+        name: v.name.trim(),
+        email: v.email.trim(),
+        phoneNumber: v.phone?.trim() || undefined,
+        preferredContact: v.preferredContact,
+        topic: v.topic || undefined,
+        content: v.content.trim(),
+        attachment: attachment.url || undefined,
+      });
+      if (res.data.isSuccess && res.data.data) {
+        setDone({ token: res.data.data.anonymousToken, email: v.email.trim() });
+        window.scrollTo({ top: 0 });
+      } else {
+        setError('root', { message: res.data.message || 'We couldn’t send your request. Please try again.' });
+      }
+    } catch (err) {
+      setError('root', { message: getErrorMessage(err, 'We couldn’t send your request. Please try again.') });
+    }
+  };
+
+  const copy = async () => {
+    if (!done) return;
+    try {
+      await navigator.clipboard.writeText(done.token);
+      notify.success('Reference copied');
+    } catch {
+      notify.error('Could not copy. Please copy it by hand.');
+    }
+  };
+
+  return (
+    <>
+      <SEO page="/prayer-request" />
+      <PageHeader
+        crumbs={[{ to: '/', label: 'Home' }]}
+        crumbLabel="Prayer request"
+        eyebrow="Prayer request"
+        title="We believe with you"
+        lead="Your request is received with care and taken before God by our prayer team. Everything you share here is confidential."
+      />
+      <Section>
+        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <Card padding="lg">
+              {done ? (
+                <div role="status">
+                  <h2 className="text-2xl">Request received</h2>
+                  <p className="mt-3 text-body">
+                    We are standing in faith with you. Our prayer team has your request and will bring it before God. We’ll follow up with
+                    you at <strong className="font-semibold text-ink">{done.email}</strong>, usually within 48 hours.
+                  </p>
+                  <div className="mt-6 rounded-md border border-line bg-subtle p-4">
+                    <p className="text-sm font-semibold text-ink">Your reference</p>
+                    <p className="text-sm text-muted">Quote it if you contact us about this request.</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <code className="break-all rounded bg-surface px-2 py-1 text-sm text-ink">{done.token}</code>
+                      <Button size="sm" variant="secondary" onClick={copy} aria-label="Copy reference">Copy</Button>
+                    </div>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    className="mt-6"
+                    onClick={() => { setDone(null); setAttachment({ url: '', name: '' }); reset(defaults()); }}
+                  >
+                    Send another request
+                  </Button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Prayer request" className="space-y-6">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <TextField label="Full name" required autoComplete="name" readOnly={signedIn} error={errors.name?.message} {...register('name')} />
+                    <TextField label="Email address" required type="email" autoComplete="email" readOnly={signedIn} error={errors.email?.message} {...register('email')} />
+                  </div>
+                  <TextField label="Phone number" hint="Optional" type="tel" autoComplete="tel" placeholder="+234 800 000 0000" {...register('phone')} />
+                  <ChoiceGroup
+                    legend="How should we follow up?"
+                    options={[{ value: 'Email', label: 'By email' }, { value: 'Phone', label: 'By phone' }]}
+                    {...register('preferredContact')}
+                  />
+                  <SelectField label="Topic" hint="Optional" {...register('topic')}>
+                    <option value="">Choose a topic</option>
+                    {TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </SelectField>
+                  <TextArea label="Your prayer request" required rows={6} placeholder="Share what’s on your heart" error={errors.content?.message} {...register('content')} />
+                  <Attachment signedIn={signedIn} url={attachment.url} name={attachment.name} onChange={(url, name) => setAttachment({ url, name })} />
+                  {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
+                  <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Send prayer request</Button>
+                </form>
+              )}
+            </Card>
+          </div>
+          <aside className="lg:col-span-5">
+            <ul className="divide-y divide-line border-y border-line">
+              {PROMISES.map((p) => (
+                <li key={p.title} className="py-5">
+                  <h2 className="text-lg font-semibold">{p.title}</h2>
+                  <p className="mt-1 text-body">{p.body}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-[0.9375rem] text-body">
+              Prefer to talk to someone? <Link to="/counselling" className="font-medium text-plum underline underline-offset-4">Book a counselling session</Link>.
+            </p>
+          </aside>
+        </Container>
+      </Section>
+    </>
+  );
+}
