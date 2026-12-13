@@ -1,5 +1,6 @@
 import api from './axios';
 import type { ApiResponse, CreateTestimonyDto, TestimonyDto } from '../types';
+import type { TestimonyStatus } from '../enums';
 
 export const testimonyApi = {
   // Public — submit a testimony (works anonymous or logged in)
@@ -20,7 +21,7 @@ export const testimonyApi = {
   // Admin only
   getAll: (params?: {
     fullName?: string;
-    status?: number;
+    status?: TestimonyStatus;
     fromDate?: string;
     toDate?: string;
     pageNumber?: number;
@@ -33,7 +34,7 @@ export const testimonyApi = {
   getById: (id: number) =>
     api.get<ApiResponse<TestimonyDto>>(`/api/admin/testimonies/${id}`),
 
-  updateStatus: (id: number, status: number) =>
+  updateStatus: (id: number, status: TestimonyStatus) =>
     api.patch<ApiResponse<TestimonyDto>>(`/api/admin/testimonies/${id}/status`, { status }),
 
   delete: (id: number) =>

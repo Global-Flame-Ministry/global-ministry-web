@@ -6,30 +6,31 @@ import {
 } from 'lucide-react';
 import { contactApi } from '../../api/contactApi';
 import type { ContactDto } from '../../types';
+import type { ContactMessageStatus, ContactMessageType } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 
 const STATUS_OPTIONS = [
   { label: 'All Statuses', value: '' },
-  { label: 'New',          value: '1' },
-  { label: 'Read',         value: '2' },
-  { label: 'Responded',    value: '3' },
-  { label: 'Closed',       value: '4' },
+  { label: 'New',          value: 'New' },
+  { label: 'Read',         value: 'Read' },
+  { label: 'Responded',    value: 'Responded' },
+  { label: 'Closed',       value: 'Closed' },
 ];
 
 const TYPE_OPTIONS = [
   { label: 'All Types',    value: '' },
-  { label: 'General',      value: '1' },
-  { label: 'Join Request', value: '2' },
-  { label: 'Counselling',  value: '3' },
-  { label: 'Feedback',     value: '4' },
+  { label: 'General',      value: 'General' },
+  { label: 'Join Request', value: 'JoinRequest' },
+  { label: 'Counselling',  value: 'Counselling' },
+  { label: 'Feedback',     value: 'Feedback' },
 ];
 
-const NEXT_STATUS: Record<string, { label: string; value: number }> = {
-  New:       { label: 'Mark as Read',      value: 2 },
-  Read:      { label: 'Mark as Responded', value: 3 },
-  Responded: { label: 'Mark as Closed',    value: 4 },
-  Closed:    { label: 'Re-open',           value: 1 },
+const NEXT_STATUS: Record<string, { label: string; value: ContactMessageStatus }> = {
+  New:       { label: 'Mark as Read',      value: 'Read' },
+  Read:      { label: 'Mark as Responded', value: 'Responded' },
+  Responded: { label: 'Mark as Closed',    value: 'Closed' },
+  Closed:    { label: 'Re-open',           value: 'New' },
 };
 
 const statusBadge = (status: string) => {
@@ -95,8 +96,8 @@ const AdminContacts: React.FC = () => {
     try {
       const res = await contactApi.getAll({
         fullName: search || undefined,
-        status: filterStatus ? Number(filterStatus) : undefined,
-        type: filterType ? Number(filterType) : undefined,
+        status: filterStatus ? filterStatus as ContactMessageStatus : undefined,
+        type: filterType ? filterType as ContactMessageType : undefined,
         pageNumber,
         pageSize,
         sortBy: 'createdat',
@@ -122,7 +123,7 @@ const AdminContacts: React.FC = () => {
     setSelected(contact);
     if (contact.status === 'New') {
       try {
-        const res = await contactApi.updateStatus(contact.id, { status: 2 });
+        const res = await contactApi.updateStatus(contact.id, { status: 'Read' });
         if (res.data.isSuccess && res.data.data) {
           const updated = res.data.data;
           setContacts(prev => prev.map(c => c.id === updated.id ? updated : c));

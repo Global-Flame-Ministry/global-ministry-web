@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { enumLabel, SERMON_CATEGORY_LABELS } from '../../enums';
 import {
   Plus, Trash2, RefreshCw, Search, Pencil,
   X, BookOpen, Filter, Eye, EyeOff,
@@ -325,7 +326,7 @@ const AdminSermons = () => {
                           )}
                           <span className="text-[10px] font-bold uppercase px-2 py-0.5 
                             rounded-full bg-indigo-500/20 text-indigo-600">
-                            {sermon.category === 'PowerService' ? 'Power Service' : sermon.category === 'MorningGlory' ? 'Morning Glory' : sermon.category}
+                            {enumLabel(sermon.category, SERMON_CATEGORY_LABELS)}
                           </span>
                         </div>
                       </div>

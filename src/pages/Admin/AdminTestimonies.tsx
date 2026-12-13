@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, Search, Star, X, Check, Trash2, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { testimonyApi } from '../../api/testimonyApi';
 import type { TestimonyDto } from '../../types';
+import type { TestimonyStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 
@@ -42,14 +43,13 @@ const AdminTestimonies = () => {
   const [isDeleting, setIsDeleting]       = useState(false);
   const pageSize = 10;
 
-  const STATUS_MAP: Record<string, number> = { Pending: 0, Approved: 1, Rejected: 2 };
 
   const fetchTestimonies = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await testimonyApi.getAll({
         fullName: search || undefined,
-        status: filterStatus !== 'all' ? STATUS_MAP[filterStatus] : undefined,
+        status: filterStatus !== 'all' ? filterStatus as TestimonyStatus : undefined,
         pageNumber, pageSize,
       });
       if (res.data.isSuccess && res.data.data) {
@@ -63,7 +63,7 @@ const AdminTestimonies = () => {
   useEffect(() => { fetchTestimonies(); }, [fetchTestimonies]);
   useEffect(() => { setPageNumber(1); }, [search, filterStatus]);
 
-  const updateStatus = async (id: number, status: number) => {
+  const updateStatus = async (id: number, status: TestimonyStatus) => {
     setIsUpdating(true);
     try {
       const res = await testimonyApi.updateStatus(id, status);
@@ -213,20 +213,20 @@ const AdminTestimonies = () => {
 
             <div className={`px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
               {selected.status !== 'Approved' && (
-                <button onClick={() => updateStatus(selected.id, 1)} disabled={isUpdating}
+                <button onClick={() => updateStatus(selected.id, 'Approved')} disabled={isUpdating}
                   className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 text-white">
                   {isUpdating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                   Approve
                 </button>
               )}
               {selected.status !== 'Rejected' && (
-                <button onClick={() => updateStatus(selected.id, 2)} disabled={isUpdating}
+                <button onClick={() => updateStatus(selected.id, 'Rejected')} disabled={isUpdating}
                   className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 hover:bg-red-500/20 hover:text-red-500 ${t.btnGhost} ${t.subtext}`}>
                   Reject
                 </button>
               )}
               {selected.status !== 'Pending' && (
-                <button onClick={() => updateStatus(selected.id, 0)} disabled={isUpdating}
+                <button onClick={() => updateStatus(selected.id, 'Pending')} disabled={isUpdating}
                   className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 ${t.btnGhost} ${t.subtext}`}>
                   Set Pending
                 </button>

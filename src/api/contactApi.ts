@@ -1,5 +1,6 @@
 import api from './axios';
 import type { ApiResponse, PagedResult, CreateContactDto, ContactDto, UpdateContactStatusDto } from '../types';
+import type { ContactMessageStatus, ContactMessageType } from '../enums';
 
 export const contactApi = {
   // Public
@@ -10,8 +11,8 @@ export const contactApi = {
   getAll: (params?: {
     fullName?: string;
     email?: string;
-    type?: number;
-    status?: number;
+    type?: ContactMessageType;
+    status?: ContactMessageStatus;
     fromDate?: string;
     toDate?: string;
     sortBy?: string;

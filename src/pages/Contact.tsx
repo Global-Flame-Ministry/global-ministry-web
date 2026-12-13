@@ -10,10 +10,10 @@ import { contactApi } from '../api/contactApi';
 import { getErrorMessage } from '../utils/apiError';
 
 const TOPIC_OPTIONS = [
-  { label: 'General Inquiry', value: '1' },
-  { label: 'Join Request', value: '2' },
-  { label: 'Counselling', value: '3' },
-  { label: 'Feedback', value: '4' },
+  { label: 'General Inquiry', value: 'General' },
+  { label: 'Join Request', value: 'JoinRequest' },
+  { label: 'Counselling', value: 'Counselling' },
+  { label: 'Feedback', value: 'Feedback' },
 ];
 
 const schema = z.object({
@@ -21,7 +21,7 @@ const schema = z.object({
   lastName: z.string().min(2, 'Last name is required'),
   email: z.string().email('Please enter a valid email'),
   phoneNumber: z.string().optional(),
-  type: z.string(), // ✅ keep as string — convert to number in onSubmit
+  type: z.enum(['General', 'JoinRequest', 'Counselling', 'Feedback']), // enum names (API-008)
   message: z.string().min(10, 'Message must be at least 10 characters'),
 });
 
@@ -39,7 +39,7 @@ const Contact: React.FC = () => {
     formState: { errors }
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { type: '1' }
+    defaultValues: { type: 'General' }
   });
 
   const onSubmit = async (data: FormData) => {
@@ -50,7 +50,7 @@ const Contact: React.FC = () => {
         email: data.email,
         phoneNumber: data.phoneNumber || undefined,
         message: data.message,
-        type: Number(data.type),
+        type: data.type,
       });
 
       if (response.data.isSuccess) {

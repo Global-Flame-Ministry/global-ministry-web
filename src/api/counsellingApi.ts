@@ -1,5 +1,6 @@
 import api from './axios';
 import type { ApiResponse, PagedResult, CounsellingResponseDto } from '../types';
+import type { CounsellingStatus } from '../enums';
 
 export interface CreateCounsellingDto {
   fullName: string;
@@ -21,7 +22,7 @@ export const counsellingApi = {
     pageSize?: number;
     fullName?: string;
     email?: string;
-    status?: number;
+    status?: CounsellingStatus;
   }) =>
     api.get<ApiResponse<PagedResult<CounsellingResponseDto>>>(
       '/api/admin/counselling', { params }
@@ -37,7 +38,7 @@ export const counsellingApi = {
       `/api/admin/counselling/${id}/assign`, dto
     ),
 
-  updateStatus: (id: number, status: number) =>
+  updateStatus: (id: number, status: CounsellingStatus) =>
     api.put<ApiResponse<CounsellingResponseDto>>(
       `/api/admin/counselling/${id}/status`, { status }
     ),

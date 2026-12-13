@@ -5,16 +5,17 @@ import {
 } from 'lucide-react';
 import { counsellingApi } from '../../api/counsellingApi';
 import type { CounsellingResponseDto } from '../../types';
+import type { CounsellingStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 
-const STATUS_OPTIONS = [
+const STATUS_OPTIONS: { value: CounsellingStatus | ''; label: string }[] = [
   { value: '', label: 'All' },
-  { value: '1', label: 'New' },
-  { value: '2', label: 'Assigned' },
-  { value: '3', label: 'In Progress' },
-  { value: '4', label: 'Completed' },
-  { value: '5', label: 'Closed' },
+  { value: 'New', label: 'New' },
+  { value: 'Assigned', label: 'Assigned' },
+  { value: 'InProgress', label: 'In Progress' },
+  { value: 'Completed', label: 'Completed' },
+  { value: 'Closed', label: 'Closed' },
 ];
 
 const statusBadgeClass = (status: string) => {
@@ -67,7 +68,7 @@ const AdminCounselling = () => {
     try {
       const res = await counsellingApi.adminGetAll({
         fullName:   search || undefined,
-        status:     filterStatus ? Number(filterStatus) : undefined,
+        status:     filterStatus ? filterStatus as CounsellingStatus : undefined,
         pageNumber,
         pageSize,
       });
@@ -109,7 +110,7 @@ const AdminCounselling = () => {
     }
   };
 
-  const handleStatusUpdate = async (status: number) => {
+  const handleStatusUpdate = async (status: CounsellingStatus) => {
     if (!selected) return;
     setIsUpdatingStatus(true);
     try {
@@ -232,11 +233,11 @@ const AdminCounselling = () => {
               Update Status
             </p>
             <div className="flex flex-wrap gap-2">
-              {[
-                { value: 3, label: 'In Progress' },
-                { value: 4, label: 'Completed'  },
-                { value: 5, label: 'Closed'     },
-              ].map(opt => (
+              {([
+                { value: 'InProgress', label: 'In Progress' },
+                { value: 'Completed',  label: 'Completed'  },
+                { value: 'Closed',     label: 'Closed'     },
+              ] as const).map(opt => (
                 <button
                   key={opt.value}
                   onClick={() => handleStatusUpdate(opt.value)}

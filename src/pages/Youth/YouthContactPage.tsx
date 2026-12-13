@@ -41,7 +41,7 @@ const YouthContactPage: FC = () => {
       fullName: form.name,
       email: form.email,
       message: form.message,
-      type: 0,
+      type: 'General',
     });
     toast.success("Message sent! We'll get back to you soon.");
     setForm({ name: '', email: '', message: '' });

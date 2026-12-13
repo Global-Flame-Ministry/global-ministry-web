@@ -1,3 +1,4 @@
+import type { ContactMessageStatus, ContactMessageType } from './enums';
 // ORIGINAL TYPES 
 export interface Sermon {
   id: string;
@@ -263,7 +264,7 @@ export interface CreateContactDto {
   email: string;
   phoneNumber?: string;
   message: string;
-  type: number;
+  type: ContactMessageType;
 }
 
 export interface ContactDto {
@@ -278,7 +279,7 @@ export interface ContactDto {
 }
 
 export interface UpdateContactStatusDto {
-  status: number;
+  status: ContactMessageStatus;
 }
 
 // PRAYER REQUEST 
