@@ -10,7 +10,7 @@ import type {
   UpdateBlogPostDto,
 } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import YouTubeLinkInput from '../../components/YouTubeLinkInput';
 import ContentBlockEditor from '../../components/ContentBlockEditor';

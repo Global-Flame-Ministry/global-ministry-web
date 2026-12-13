@@ -101,7 +101,7 @@ const AnnouncementsPage: React.FC = () => {
     })),
   });
 
-  const announcements = queryData?.items ?? [];
+  const announcements = useMemo(() => queryData?.items ?? [], [queryData]);
   const totalCount = queryData?.totalCount ?? 0;
 
   // ── DERIVE CATEGORIES FROM FETCHED DATA (same as old code) ─────────────────

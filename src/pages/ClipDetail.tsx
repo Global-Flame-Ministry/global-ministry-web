@@ -4,7 +4,7 @@ import { ArrowLeft, Loader, Play } from 'lucide-react';
 import SEO from '../components/SEO';
 import SmartImage from '../components/SmartImage';
 import ClipPlayer from '../components/ClipPlayer';
-import { getPosterUrl } from '../components/HeroCarousel';
+import { getPosterUrl } from '../utils/media';
 import { getClipPoster } from '../utils/clipPoster';
 import ContentBlock from '../components/blog/ContentBlock';
 import ShareButtons from '../components/blog/ShareButtons';

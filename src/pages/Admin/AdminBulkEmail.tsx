@@ -11,7 +11,7 @@ import type {
   SendBulkEmailDto,
 } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
 import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';

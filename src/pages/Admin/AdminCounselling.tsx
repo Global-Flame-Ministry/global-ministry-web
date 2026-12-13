@@ -7,7 +7,7 @@ import { counsellingApi } from '../../api/counsellingApi';
 import type { CounsellingResponseDto } from '../../types';
 import type { CounsellingStatus } from '../../enums';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

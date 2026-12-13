@@ -9,8 +9,8 @@ import type { SermonDto } from '../types';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { seriesMeta } from '../seo/meta';
 import { cldUrl } from '../utils/cloudinary';
+import { seriesSlug as slugify } from '../utils/series';
 
-const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
 const formatDate = (dateString: string) =>
   lagosFormatDate(dateString, 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -38,15 +38,9 @@ const SeriesDetail: React.FC = () => {
     return Array.from(map.entries());
   }, [allSermonsData]);
 
-  const matchedSeries = useMemo(() => {
-    if (!seriesSlug) return null;
-    for (const [name, sermons] of seriesEntries) {
-      if (slugify(name) === seriesSlug) {
-        return { name, sermons };
-      }
-    }
-    return null;
-  }, [seriesEntries, seriesSlug]);
+  // Cheap lookup; no memo needed (CQ-002: the manual memo blocked the React Compiler).
+  const match = seriesSlug ? seriesEntries.find(([name]) => slugify(name) === seriesSlug) : undefined;
+  const matchedSeries = match ? { name: match[0], sermons: match[1] } : null;
 
   const decodedSeries = matchedSeries?.name || '';
   const allFetched = (matchedSeries?.sermons || [])

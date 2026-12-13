@@ -8,7 +8,7 @@ import {
 import { sermonApi, type CreateSermonDto, type UpdateSermonDto } from '../../api/sermonApi';
 import type { SermonDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import AudioUpload from '../../components/AudioUpload';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toDateInputValue } from '../../utils/dates';

@@ -8,7 +8,7 @@ import { eventApi, type CreateEventDto, type UpdateEventDto } from '../../api/ev
 import { ministryApi } from '../../api/ministryApi';
 import type { EventDto, MinistryResponseDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';

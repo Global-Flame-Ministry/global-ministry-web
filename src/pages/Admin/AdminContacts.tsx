@@ -8,7 +8,7 @@ import { contactApi } from '../../api/contactApi';
 import type { ContactDto } from '../../types';
 import type { ContactMessageStatus, ContactMessageType } from '../../enums';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

@@ -3,7 +3,7 @@ import { RefreshCw, Search, Users, Mail, X, Trash2, ShieldCheck } from 'lucide-r
 import { adminApi } from '../../api/adminApi';
 import type { UserDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

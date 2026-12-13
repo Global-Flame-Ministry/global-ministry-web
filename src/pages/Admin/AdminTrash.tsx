@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { trashApi, type TrashItemDto } from '../../api/trashApi';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDateTime } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

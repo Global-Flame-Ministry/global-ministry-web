@@ -7,10 +7,11 @@ import {
 import { heroApi } from '../../api/heroApi';
 import type { CreateHeroSlideDto, HeroSlide } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
-import { getPosterUrl, HERO_ROTATION_MS } from '../../components/HeroCarousel';
+import { HERO_ROTATION_MS } from '../../components/HeroCarousel';
+import { getPosterUrl } from '../../utils/media';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

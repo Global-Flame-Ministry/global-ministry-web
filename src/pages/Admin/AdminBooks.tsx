@@ -6,7 +6,7 @@ import {
 import { bookApi } from '../../api/bookApi';
 import type { BookDto, CreateBookDto, UpdateBookDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';

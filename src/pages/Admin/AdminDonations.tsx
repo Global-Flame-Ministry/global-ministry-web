@@ -6,7 +6,7 @@ import {
 import { adminApi } from '../../api/adminApi';
 import type { DonationResponseDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

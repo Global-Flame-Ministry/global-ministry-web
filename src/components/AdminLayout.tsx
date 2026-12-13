@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/useAuthContext';
 import { Building2, Trash2 } from 'lucide-react';
-import { AdminThemeProvider, useAdminTheme } from '../context/AdminThemeContext';
+import { AdminThemeProvider } from '../context/AdminThemeContext';
+import { useAdminTheme } from '../context/adminTheme';
 
 const NAV_ITEMS = [
   { icon: <LayoutDashboard size={18} />, label: 'Analytics',        route: '/admin' },

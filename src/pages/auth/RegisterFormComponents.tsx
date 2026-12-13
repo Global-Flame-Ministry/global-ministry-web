@@ -1,9 +1,10 @@
+import type { UseFormRegisterReturn } from 'react-hook-form';
 import { FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 
 export const FormInput = ({ label, icon, register, error, placeholder, type = 'text' }: {
   label: string;
   icon: React.ReactNode;
-  register: any;
+  register: UseFormRegisterReturn;
   error?: string;
   placeholder?: string;
   type?: string;
@@ -33,7 +34,7 @@ export const FormInput = ({ label, icon, register, error, placeholder, type = 't
 
 export const PasswordField = ({ label, register, error, show, toggle }: {
   label: string;
-  register: any;
+  register: UseFormRegisterReturn;
   error?: string;
   show: boolean;
   toggle: () => void;

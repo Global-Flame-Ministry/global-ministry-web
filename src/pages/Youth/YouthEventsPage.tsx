@@ -82,9 +82,9 @@ const EventModal = ({
 const EventCard = ({
   event, onViewDetails,
 }: { event: EventDto; onViewDetails: (e: EventDto) => void }) => {
+  const [now] = useState(() => Date.now()); // read once, not on every render (CQ-002)
   const isNew =
-    new Date(event.createdOn).getTime() >
-    Date.now() - 7 * 24 * 60 * 60 * 1000;
+    new Date(event.createdOn).getTime() > now - 7 * 24 * 60 * 60 * 1000;
 
   return (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col

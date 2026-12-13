@@ -11,6 +11,7 @@ import { sermonApi } from '../api/sermonApi';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { sermonMeta } from '../seo/meta';
 import { cldUrl } from '../utils/cloudinary';
+import { seriesPath } from '../utils/series';
 
 const SermonPlayer: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -150,7 +151,7 @@ const SermonPlayer: React.FC = () => {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  to={`/sermons/series/${encodeURIComponent(sermon.series)}`}
+                  to={seriesPath(sermon.series)}
                   className="px-3 py-1 rounded-full bg-[#80008c] text-[#fffbff] text-[9px] font-bold uppercase tracking-[0.15em]"
                 >
                   {sermon.series}
@@ -300,7 +301,7 @@ const SermonPlayer: React.FC = () => {
               </div>
               <div className="p-4 bg-white/5 text-center">
                 <Link
-                  to={`/sermons/series/${encodeURIComponent(sermon.series)}`}
+                  to={seriesPath(sermon.series)}
                   className="text-[#5b0064] font-bold text-[10px] uppercase tracking-[0.15em] hover:text-[#fc8eff] transition-colors"
                 >
                   View All Series Content

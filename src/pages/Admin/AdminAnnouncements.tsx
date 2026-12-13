@@ -10,7 +10,7 @@ import {
 } from '../../api/announcementApi';
 import type { AnnouncementDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 

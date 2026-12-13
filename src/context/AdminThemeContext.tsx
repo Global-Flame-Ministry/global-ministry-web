@@ -1,14 +1,5 @@
-import { createContext, useContext, useState } from 'react';
-
-interface AdminThemeContextType {
-  isDark: boolean;
-  toggleTheme: () => void;
-}
-
-const AdminThemeContext = createContext<AdminThemeContextType>({
-  isDark: false,
-  toggleTheme: () => {},
-});
+import { useState } from 'react';
+import { AdminThemeContext } from './adminTheme';
 
 export const AdminThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [isDark, setIsDark] = useState(false); // white by default
@@ -21,5 +12,3 @@ export const AdminThemeProvider = ({ children }: { children: React.ReactNode }) 
     </AdminThemeContext.Provider>
   );
 };
-
-export const useAdminTheme = () => useContext(AdminThemeContext);

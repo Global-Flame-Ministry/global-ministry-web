@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, RefreshCw, Users, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { eventApi, type EventRegistrationDto } from '../../api/eventApi';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import { formatDateTime } from '../../utils/dates';
 import { downloadCsv, fileSlug } from '../../utils/csv';
 import { registrationsCsv } from '../../utils/registrationsCsv';

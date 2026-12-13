@@ -6,7 +6,7 @@ import SEO from '../components/SEO';
 import SmartImage from '../components/SmartImage';
 import ClipPlayer from '../components/ClipPlayer';
 import { heroApi } from '../api/heroApi';
-import { getPosterUrl } from '../components/HeroCarousel';
+import { getPosterUrl } from '../utils/media';
 import type { HeroSlide } from '../types';
 
 const ClipThumbnail: React.FC<{ clip: HeroSlide }> = ({ clip }) => {

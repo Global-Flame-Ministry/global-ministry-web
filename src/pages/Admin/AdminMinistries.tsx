@@ -6,7 +6,7 @@ import {
 import { ministryApi } from '../../api/ministryApi';
 import type { MinistryResponseDto, CreateMinistryDto, UpdateMinistryDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
 

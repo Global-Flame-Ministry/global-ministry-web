@@ -7,6 +7,7 @@ import SmartImage from '../components/SmartImage';
 import { sermonApi } from '../api/sermonApi';
 import type { SermonDto } from '../types';
 import { cldUrl } from '../utils/cloudinary';
+import { seriesPath } from '../utils/series';
 
 const BADGE_COLORS = [
   { bg: 'bg-[#5b0064]', text: 'text-white' },
@@ -172,11 +173,10 @@ const Sermons: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleSeries.map(group => {
               const badge = getBadgeStyle(group.name);
-              const seriesSlug = group.name.toLowerCase().replace(/\s+/g, '-');
               return (
                 <Link
                   key={group.name}
-                  to={`/sermons/series/${encodeURIComponent(seriesSlug)}`}
+                  to={seriesPath(group.name)}
                   className="group relative flex flex-col bg-white rounded-xl overflow-hidden shadow-[0_10px_30px_-10px_rgba(91,0,100,0.15),0_4px_12px_-5px_rgba(113,42,226,0.1)] transition-all hover:-translate-y-2"
                 >
                   <div className="relative aspect-video overflow-hidden">

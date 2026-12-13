@@ -11,8 +11,8 @@ import SmartImage from '../components/SmartImage';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { sermonMeta } from '../seo/meta';
 import { cldUrl } from '../utils/cloudinary';
+import { seriesPath } from '../utils/series';
 
-const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
 const SermonDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -118,7 +118,7 @@ const getEmbedUrl = (url: string): string => {
   const currentPart = allSeriesSermons.findIndex(s => s.id === activeSermon.id) + 1;
   const totalParts = allSeriesSermons.length;
   const progressPercent = totalParts > 0 ? Math.round((currentPart / totalParts) * 100) : 0;
-  const seriesSlug = slugify(activeSermon.series);
+  const seriesLink = seriesPath(activeSermon.series);
 
   return (
     <>
@@ -163,7 +163,7 @@ const getEmbedUrl = (url: string): string => {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  to={`/sermons/series/${seriesSlug}`}
+                  to={seriesLink}
                   className="px-3 py-1 rounded-full bg-[#80008c] text-[#fffbff] text-[9px] font-bold uppercase tracking-[0.15em]"
                 >
                   {activeSermon.series}
@@ -321,7 +321,7 @@ const getEmbedUrl = (url: string): string => {
               </div>
               <div className="p-4 bg-white/5 text-center">
                 <Link
-                  to={`/sermons/series/${seriesSlug}`}
+                  to={seriesLink}
                   className="inline-block px-6 py-2.5 bg-[#5b0064] text-white font-bold text-[10px] uppercase tracking-[0.15em] rounded-full hover:bg-[#7a008a] transition-all shadow-md"
                 >
                   View All Series Content

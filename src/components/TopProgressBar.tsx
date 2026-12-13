@@ -8,18 +8,21 @@ const TopProgressBar: React.FC = () => {
   const prevFetching = useRef(0);
 
   useEffect(() => {
+    // State changes happen in the next frame / after a delay, never synchronously in the effect (CQ-002).
+    const wasFetching = prevFetching.current > 0;
+    prevFetching.current = isFetching;
     if (isFetching > 0) {
-      setVisible(true);
-      requestAnimationFrame(() => setWidth(80));
-    } else if (prevFetching.current > 0) {
-      setWidth(100);
+      const frame = requestAnimationFrame(() => { setVisible(true); setWidth(80); });
+      return () => cancelAnimationFrame(frame);
+    }
+    if (wasFetching) {
+      const frame = requestAnimationFrame(() => setWidth(100));
       const timer = setTimeout(() => {
         setVisible(false);
         setWidth(0);
       }, 300);
-      return () => clearTimeout(timer);
+      return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
     }
-    prevFetching.current = isFetching;
   }, [isFetching]);
 
   if (!visible && width === 0) return null;

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { adminApi } from "../../api/adminApi";
 import type { DashboardStatsDto } from "../../types";
-import { useAdminTheme } from "../../context/AdminThemeContext";
+import { useAdminTheme } from "../../context/adminTheme";
 
 // ── ERROR TYPE ─────────────────────────────────────────────
 type ErrorType = "network" | "auth" | "forbidden" | "server" | "unknown";

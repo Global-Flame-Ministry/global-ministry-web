@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Clock, Pause, Play } from 'lucide-react';
-import { youTubeThumbnail } from '../utils/youtube';
 import EventTimingBadge from './EventTimingBadge';
 import { cldUrl } from '../utils/cloudinary';
 
@@ -59,17 +58,6 @@ const CONTENT_IN_MS = 700;
 // photo and cover-fitted; anything narrower is a flyer and shown whole.
 const LANDSCAPE_RATIO = 1.2;
 
-// Cloudinary videos can produce a lightweight poster with an `so_0` transform.
-// YouTube clips use YouTube's own thumbnail.
-export const getPosterUrl = (url: string): string | undefined => {
-  const yt = youTubeThumbnail(url);
-  if (yt) return yt;
-  if (!/res\.cloudinary\.com\/.+\/video\/upload\//.test(url)) return undefined;
-  return url.replace(
-    /(res\.cloudinary\.com\/[^/]+\/video\/upload\/)/,
-    '$1so_0,w_1920,ar_16:9,c_fill,q_auto/'
-  );
-};
 
 const usePrefersReducedMotion = () => {
   const [reduced, setReduced] = useState(false);

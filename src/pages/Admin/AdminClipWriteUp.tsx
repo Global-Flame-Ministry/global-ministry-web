@@ -6,7 +6,7 @@ import { heroApi } from '../../api/heroApi';
 import ClipPlayer from '../../components/ClipPlayer';
 import ContentBlockEditor from '../../components/ContentBlockEditor';
 import { buildBlockDtos, type EditorBlock } from '../../components/blog/contentBlocks';
-import { useAdminTheme } from '../../context/AdminThemeContext';
+import { useAdminTheme } from '../../context/adminTheme';
 import type { HeroSlide } from '../../types';
 import { getErrorMessage } from '../../utils/apiError';
 

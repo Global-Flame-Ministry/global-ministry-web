@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { ChevronUp, ChevronDown, Quote, FileText, BookOpen, Image as ImageIcon, Trash2 } from 'lucide-react';
 import type { CreateBlogBlockDto } from '../types';
-import { useAdminTheme } from '../context/AdminThemeContext';
+import { useAdminTheme } from '../context/adminTheme';
 import ImageUpload from './ImageUpload';
 import type { AdminMediaPurpose } from '../api/mediaApi';
 import { BLOCK_TYPES, newBlock, type BlockType, type EditorBlock } from './blog/contentBlocks';

@@ -115,7 +115,7 @@ export interface CreateHeroSlideDto {
   contentBlocks?: CreateBlogBlockDto[];
 }
 
-export interface UpdateHeroSlideDto extends CreateHeroSlideDto {}
+export type UpdateHeroSlideDto = CreateHeroSlideDto;
 
 // AUTH 
 export interface LoginResponseDto {
