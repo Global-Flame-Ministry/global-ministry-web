@@ -130,6 +130,14 @@ const AdminDonations = () => {
         </div>
       </div>
 
+      {/* Read-only history (giving safety fix) */}
+      <div className="px-4 sm:px-8 pt-6">
+        <p role="note" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
+          Historical records only. Online giving through the website (Paystack/Flutterwave) has been retired;
+          new online giving will come through Squad once it is set up.
+        </p>
+      </div>
+
       {/* Summary Cards */}
       <div className="px-4 sm:px-8 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-2">
         <div className={`border rounded-2xl p-5 ${t.card}`}>

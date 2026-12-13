@@ -71,3 +71,18 @@ export default defineConfig([
   },
 ])
 ```
+
+## Giving settings
+
+Online giving is paused until the Squad for Churches integration is built (see the audit's FIX_PLAN, Group 3). Until then the Give page shows "Online giving is coming soon", ways to give in person, and contact details. No sign-in is needed and the site takes no payments.
+
+To show a bank transfer block, set these in Vercel (Project → Settings → Environment Variables → Production), then redeploy:
+
+| Variable | Example |
+|---|---|
+| `VITE_GIVE_ACCOUNT_NAME` | Global Flame Ministry |
+| `VITE_GIVE_ACCOUNT_NUMBER` | 0123456789 |
+| `VITE_GIVE_ACCOUNT_BANK` | GTBank |
+
+All three must be set or the block stays hidden. Optional: `VITE_CHURCH_PHONE`, `VITE_CHURCH_EMAIL` (override the Contact page details) and `VITE_CHURCH_WHATSAPP` (adds a WhatsApp button). See `.env.example`.
+

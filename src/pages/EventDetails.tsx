@@ -222,14 +222,7 @@ export default function EventDetails() {
                   Register for Event
                 </button>
               )}
-              {event.acceptsDonations && (
-                <Link
-                  to={`/give?event=${event.id}`}
-                  className="px-8 py-3 border-2 border-fuchsia-200 text-fuchsia-600 font-bold uppercase tracking-widest text-sm rounded-lg hover:bg-fuchsia-50 transition-all"
-                >
-                  {event.donationLabel || 'Donate'}
-                </Link>
-              )}
+              {/* Giving button hidden until online giving (Squad) is set up; see FIX_PLAN Group 3. */}
             </div>
 
             <div className="mt-12 pt-8 border-t border-gray-200">

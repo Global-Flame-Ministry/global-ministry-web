@@ -35,14 +35,9 @@ const useReveal = (delay = 0) => {
 const Events: React.FC = () => {
   const navigate = useNavigate();
   const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
-  const [showDonateModal, setShowDonateModal] = useState(false);
-  const [donateEvent, setDonateEvent] = useState<EventDto | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAllPast, setShowAllPast] = useState(false);
   const [regForm, setRegForm] = useState({ fullName: '', email: '', phone: '' });
-  const [donationForm, setDonationForm] = useState({
-    donorName: '', donorEmail: '', amount: '', currency: 'NGN'
-  });
 
   const { data: upcomingEvents = [], isLoading: isLoadingUpcoming } = useQuery({
     queryKey: ['eventsPageUpcoming'],
@@ -77,9 +72,8 @@ const EventCard: React.FC<{
   badge: string;
   index: number;
   onRegister: (event: EventDto | null) => void;
-  onDonate: (event: EventDto) => void;
   formatDate: (dateString: string) => string;
-}> = ({ event, badge, index, onRegister, onDonate, formatDate }) => {
+}> = ({ event, badge, index, onRegister, formatDate }) => {
   const rCard = useReveal(index * 100);
   return (
     <div id={`event-${event.id}`} ref={rCard} onClick={() => navigate(`/events/${event.slug || event.id}`)} style={{
@@ -128,13 +122,7 @@ const EventCard: React.FC<{
               Register
             </button>
           )}
-          {event.acceptsDonations && (
-            <button onClick={(e) => { e.stopPropagation(); onDonate(event); }}
-              className="px-6 py-2.5 border-2 border-fuchsia-200 text-fuchsia-600 text-xs font-bold
-                uppercase tracking-widest rounded-lg hover:bg-fuchsia-50 transition-all">
-              Donate
-            </button>
-          )}
+          {/* Giving buttons are hidden until online giving (Squad) is set up; see FIX_PLAN Group 3. */}
         </div>
       </div>
     </div>
@@ -172,41 +160,6 @@ const EventCard: React.FC<{
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const initiateDonation = async (method: 'paystack' | 'flutterwave') => {
-    if (!donateEvent) return;
-    setIsSubmitting(true);
-    try {
-      const res = await api.post(
-        `/api/ministry/donations/${method}`,
-        {
-          donorName: donationForm.donorName,
-          donorEmail: donationForm.donorEmail,
-          amount: parseFloat(donationForm.amount),
-          currency: donationForm.currency,
-          paymentMethod: method === 'paystack' ? 'Paystack' : 'Flutterwave',
-          donationType: 'Event',
-          eventId: donateEvent.id,
-          eventTitle: donateEvent.title
-        }
-      );
-      const data = res.data;
-      if (data.isSuccess && data.data?.paymentUrl) {
-        window.location.href = data.data.paymentUrl;
-      } else {
-        toast.error('Failed to initialize payment');
-      }
-    } catch {
-      toast.error('Something went wrong. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDonate = (event: EventDto) => {
-    setDonateEvent(event);
-    setShowDonateModal(true);
   };
 
   if (isLoading) {
@@ -259,7 +212,6 @@ const EventCard: React.FC<{
                   badge="Happening Now"
                   index={i}
                   onRegister={setSelectedEvent}
-                  onDonate={handleDonate}
                   formatDate={formatDate}
                 />
               ))}
@@ -311,7 +263,6 @@ const EventCard: React.FC<{
                   badge="Upcoming"
                   index={i}
                   onRegister={setSelectedEvent}
-                  onDonate={handleDonate}
                   formatDate={formatDate}
                 />
               ))}
@@ -465,120 +416,6 @@ const EventCard: React.FC<{
                 >
                   {isSubmitting ? 'Processing...' : 'Confirm Registration'}
                 </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── DONATION MODAL ── */}
-      {showDonateModal && donateEvent && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4">
-          <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setShowDonateModal(false)}
-          />
-          <div className="relative bg-white w-full max-w-sm rounded-t-2xl sm:rounded-2xl
-            overflow-hidden shadow-2xl">
-            <button
-              onClick={() => setShowDonateModal(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-black transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="p-5 sm:p-6">
-              <h2 className="text-fuchsia-600 uppercase tracking-widest text-[10px] font-bold mb-1">Give</h2>
-              <h3 className="text-lg font-serif font-bold mb-1 pr-6 leading-tight">
-                {donateEvent.donationLabel ?? `Give Towards ${donateEvent.title}`}
-              </h3>
-              <p className="text-gray-400 text-xs mb-4">
-                Your generosity makes this possible. Thank you for supporting our mission!
-              </p>
-
-              <form
-                onSubmit={e => { e.preventDefault(); initiateDonation('paystack'); }}
-                className="space-y-3"
-              >
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider
-                    font-bold text-gray-400 mb-1">Your Name</label>
-                  <input
-                    required type="text" value={donationForm.donorName}
-                    onChange={e => setDonationForm({ ...donationForm, donorName: e.target.value })}
-                    className="w-full border-b border-gray-200 py-1.5
-                      focus:border-fuchsia-600 outline-none text-sm"
-                    placeholder="John Doe"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider
-                    font-bold text-gray-400 mb-1">Email</label>
-                  <input
-                    required type="email" value={donationForm.donorEmail}
-                    onChange={e => setDonationForm({ ...donationForm, donorEmail: e.target.value })}
-                    className="w-full border-b border-gray-200 py-1.5
-                      focus:border-fuchsia-600 outline-none text-sm"
-                    placeholder="john@example.com"
-                  />
-                </div>
-                <div className="flex gap-3">
-                  <div className="w-2/5">
-                    <label className="block text-[10px] uppercase tracking-wider
-                      font-bold text-gray-400 mb-1">Currency</label>
-                    <select
-                      value={donationForm.currency}
-                      onChange={e => setDonationForm({ ...donationForm, currency: e.target.value })}
-                      className="w-full border-b border-gray-200 py-1.5
-                        focus:border-fuchsia-600 outline-none bg-white text-sm"
-                    >
-                      <option value="NGN">NGN ₦</option>
-                      <option value="USD">USD $</option>
-                      <option value="GBP">GBP £</option>
-                      <option value="EUR">EUR €</option>
-                      <option value="CAD">CAD $</option>
-                    </select>
-                  </div>
-                  <div className="flex-1">
-                    <label className="block text-[10px] uppercase tracking-wider
-                      font-bold text-gray-400 mb-1">Amount</label>
-                    <input
-                      required type="number" min="100" value={donationForm.amount}
-                      onChange={e => setDonationForm({ ...donationForm, amount: e.target.value })}
-                      className="w-full border-b border-gray-200 py-1.5
-                        focus:border-fuchsia-600 outline-none text-sm"
-                      placeholder="5000"
-                    />
-                  </div>
-                </div>
-                <div className="pt-3 space-y-2">
-                  <p className="text-[10px] uppercase tracking-widest text-gray-400
-                    font-bold text-center mb-2">Payment Method</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="submit" disabled={isSubmitting}
-                      className="flex items-center justify-center gap-1.5
-                        bg-[#0BA4DB] hover:bg-[#0891C2] text-white py-2.5
-                        rounded-xl text-[10px] font-black uppercase tracking-wider
-                        disabled:opacity-50 transition-all"
-                    >
-                      Paystack
-                    </button>
-                    <button
-                      type="button" disabled={isSubmitting}
-                      onClick={() => initiateDonation('flutterwave')}
-                      className="flex items-center justify-center gap-1.5
-                        bg-[#F5A623] hover:bg-[#E09410] text-white py-2.5
-                        rounded-xl text-[10px] font-black uppercase tracking-wider
-                        disabled:opacity-50 transition-all"
-                    >
-                      Flutterwave
-                    </button>
-                  </div>
-                  <p className="text-[9px] text-gray-400 text-center">
-                    Flutterwave for international payments
-                  </p>
-                </div>
               </form>
             </div>
           </div>
