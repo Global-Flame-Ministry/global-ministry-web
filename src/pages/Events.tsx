@@ -1,423 +1,119 @@
-import React, { useState, useRef, useEffect } from 'react';
-import SEO from '../components/SEO';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, X, Calendar, MapPin, ArrowLeft, Loader } from 'lucide-react';
-import { eventApi } from '../api/eventApi';
-import SmartImage from '../components/SmartImage';
-import type { EventDto } from '../types';
-import { getErrorMessage } from '../utils/apiError';
-import toast from 'react-hot-toast';
-import { formatDate as lagosFormatDate } from '../utils/dates';
-import { cldUrl } from '../utils/cloudinary';
+import SEO from '../components/SEO';
+import { pastEventsQuery, upcomingEventsQuery } from '../queries/public';
+import { serviceList } from '../utils/serviceTimes';
+import { SERVICE_NOTES } from '../content/church';
+import { Container, Section, SectionHeading } from '../components/ui/Layout';
+import { Button, LinkButton } from '../components/ui/Button';
+import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
+import { cn } from '../components/ui/cn';
+import { EventRow, EventRowSkeleton, PastEventCard } from '../components/cards/EventCard';
+import { eventKind } from '../utils/eventFormat';
 
-const useReveal = (delay = 0) => {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            el.style.opacity = '1';
-            el.style.transform = 'translateY(0)';
-          }, delay);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -60px 0px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [delay]);
-  return ref;
-};
-
-const Events: React.FC = () => {
-  const navigate = useNavigate();
-  const [selectedEvent, setSelectedEvent] = useState<EventDto | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showAllPast, setShowAllPast] = useState(false);
-  const [regForm, setRegForm] = useState({ fullName: '', email: '', phone: '' });
-
-  const { data: upcomingEvents = [], isLoading: isLoadingUpcoming } = useQuery({
-    queryKey: ['eventsPageUpcoming'],
-    queryFn: () => eventApi.getUpcoming({ pageSize: 20 }).then(res => res.data.data?.items ?? []),
-  });
-
-  const { data: ongoingEvents = [] } = useQuery({
-    queryKey: ['eventsPageOngoing'],
-    queryFn: () => eventApi.getOngoing({ pageSize: 20 }).then(res => res.data.data?.items ?? []),
-  });
-
-  const { data: pastEvents = [], isLoading: isLoadingPast } = useQuery({
-    queryKey: ['pastEvents'],
-    queryFn: () => eventApi.getPast({ pageSize: 20 }).then(res => res.data.data?.items ?? []),
-  });
-
-  const isLoading = isLoadingUpcoming || isLoadingPast;
-
-  const rHero = useReveal();
-  const rOngoing = useReveal();
-  const rUpcoming = useReveal();
-  const rPast = useReveal();
-
-  const formatDate = (dateString: string) =>
-    lagosFormatDate(dateString, 'en-US', {
-      year: 'numeric', month: 'long', day: 'numeric'
-    });
-
-// ── EVENT CARD ────────────────────────────────────────────────────────────────
-const EventCard: React.FC<{
-  event: EventDto;
-  badge: string;
-  index: number;
-  onRegister: (event: EventDto | null) => void;
-  formatDate: (dateString: string) => string;
-}> = ({ event, badge, index, onRegister, formatDate }) => {
-  const rCard = useReveal(index * 100);
+function EveryWeek() {
   return (
-    <div id={`event-${event.id}`} ref={rCard} onClick={() => navigate(`/events/${event.slug || event.id}`)} style={{
-      opacity: 0,
-      transform: 'translateY(32px)',
-      transition: 'opacity 0.7s ease-out, transform 0.7s ease-out',
-    }} className="flex flex-col md:flex-row gap-8 pb-16 border-b border-gray-100 last:border-b-0 cursor-pointer">
-      <div className="w-full md:w-1/2">
-        <SmartImage
-          src={cldUrl(event.imageUrl, { width: 800 })}
-          alt={event.title}
-          variant="frame"
-          ratio={16 / 9}
-          rounded="rounded-xl"
-          className="w-full"
-        />
-      </div>
-      <div className="w-full md:w-1/2 flex flex-col justify-center">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-fuchsia-600 text-xs font-bold uppercase tracking-widest">
-            {badge}
-          </span>
-          <span className="text-fuchsia-600/60 text-xs font-bold uppercase tracking-widest">
-            {event.module}
-          </span>
-        </div>
-        <h3 className="text-2xl font-serif font-bold text-gray-900 mb-3">{event.title}</h3>
-        <div className="flex items-center gap-2 text-gray-500 text-sm mb-2">
-          <Calendar className="w-4 h-4 text-fuchsia-500" />
-          {formatDate(event.startDate)}
-        </div>
-        <div className="flex items-center gap-2 text-gray-500 text-sm mb-2">
-          <MapPin className="w-4 h-4 text-fuchsia-500" />
-          {event.location}
-        </div>
-        {!!event.description && (
-          <p className="text-gray-600 text-sm leading-relaxed mb-6 line-clamp-3">
-            {event.description}
-          </p>
-        )}
-        <div className="flex gap-3">
-          {!!event.acceptsRegistrations && (
-            <button onClick={(e) => { e.stopPropagation(); onRegister(event); }}
-              className="px-6 py-2.5 bg-gray-900 text-white text-xs font-bold uppercase tracking-widest
-                rounded-lg hover:bg-fuchsia-600 transition-all">
-              Register
-            </button>
-          )}
-          {/* Giving buttons are hidden until online giving (Squad) is set up; see FIX_PLAN Group 3. */}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedEvent) return;
-    if (!regForm.fullName.trim()) { toast.error('Full name is required'); return; }
-    if (!regForm.email.trim())    { toast.error('Email is required');     return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regForm.email.trim())) {
-      toast.error('Please enter a valid email address');
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      const response = await eventApi.register(selectedEvent.id, {
-        fullName: regForm.fullName,
-        email: regForm.email,
-        phoneNumber: regForm.phone,
-      });
-      if (response.data.isSuccess) {
-        toast.success(`Registered! Check ${regForm.email} for your confirmation.`);
-        setSelectedEvent(null);
-        setRegForm({ fullName: '', email: '', phone: '' });
-      } else {
-        toast.error(response.data.message || 'Registration failed');
-      }
-    } catch (err) {
-      toast.error(getErrorMessage(err, 'Something went wrong. Please try again.')); // e.g. event full, already registered
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <Loader className="animate-spin text-fuchsia-600 w-8 h-8" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="bg-white relative">
-      <SEO page="/events" />
-
-      {/* ── HERO ── */}
-      <div className="bg-[#0a0a0a] py-24 md:py-32">
-        <div ref={rHero} className="max-w-7xl mx-auto px-6 lg:px-8 text-center">
-          <h2 className="text-fuchsia-500 uppercase tracking-[0.3em] text-sm font-bold mb-4">
-            Our Community
-          </h2>
-          <h1 className="text-4xl md:text-6xl font-serif text-white mb-6 tracking-tight">
-            Events
-          </h1>
-          <div className="w-20 h-1 bg-fuchsia-500 mx-auto" />
-        </div>
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 mt-6">
-          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 px-8 py-4 border-2 border-white/20 text-white/80 font-bold uppercase tracking-widest text-xs hover:border-fuchsia-400 hover:text-fuchsia-400 transition-all duration-200 rounded-lg cursor-pointer bg-black/20 backdrop-blur-sm">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
-        </div>
-      </div>
-
-      {/* ── ONGOING ── */}
-      {!isLoading && ongoingEvents.length > 0 && (
-        <div className="bg-green-50 border-b border-green-100">
-          <div ref={rOngoing} className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-            <div className="flex items-center gap-3 mb-10 sm:mb-12">
-              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-              <h2 className="text-2xl font-serif font-medium text-gray-900">Happening Now</h2>
-            </div>
-            <div className="flex flex-col gap-12 sm:gap-16">
-              {ongoingEvents.map((event, i) => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                  badge="Happening Now"
-                  index={i}
-                  onRegister={setSelectedEvent}
-                  formatDate={formatDate}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── UPCOMING ── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-        <div ref={rUpcoming}>
-          <h2 className="text-2xl font-serif font-medium text-gray-900 mb-10 sm:mb-12
-            flex items-center gap-3">
-            <Calendar className="w-6 h-6 text-fuchsia-600" />
-            Upcoming Events
-          </h2>
-        </div>
-
-        {!!isLoadingUpcoming && (
-          <div className="flex flex-col gap-16">
-            {[1, 2].map(i => (
-              <div key={i} className="animate-pulse flex flex-col md:flex-row
-                gap-8 pb-16 border-b border-gray-100">
-                <div className="w-full md:w-1/2 aspect-video bg-gray-200 rounded" />
-                <div className="w-full md:w-1/2 space-y-4">
-                  <div className="h-4 bg-gray-200 rounded w-1/3" />
-                  <div className="h-8 bg-gray-200 rounded w-2/3" />
-                  <div className="h-4 bg-gray-200 rounded w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!isLoadingUpcoming && upcomingEvents.length === 0 && (
-          <div className="text-center py-24 border-2 border-dashed border-gray-200 rounded-2xl">
-            <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-2xl font-serif text-gray-400 mb-2">No Upcoming Events</h3>
-            <p className="text-gray-400">Check back soon for new events.</p>
-          </div>
-        )}
-
-        {!isLoadingUpcoming && upcomingEvents.length > 0 && (
-          <div className="flex flex-col gap-12 sm:gap-16">
-              {upcomingEvents.map((event, i) => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                  badge="Upcoming"
-                  index={i}
-                  onRegister={setSelectedEvent}
-                  formatDate={formatDate}
-                />
-              ))}
-          </div>
-        )}
-      </div>
-
-      {/* ── PAST EVENTS ── */}
-      {!isLoadingPast && pastEvents.length > 0 && (
-        <div className="bg-slate-50 py-16 sm:py-24">
-          <div ref={rPast} className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-12 sm:mb-16">
-              <div>
-                <h2 className="text-fuchsia-600 uppercase tracking-[0.3em] text-sm font-bold mb-3">
-                  Archive
-                </h2>
-                <h3 className="text-3xl md:text-4xl font-serif font-medium text-gray-900">
-                  Past Events
-                </h3>
-                <p className="text-gray-500 mt-2">
-                  A look back at what God has done through our community.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {(showAllPast ? pastEvents : pastEvents.slice(0, 3)).map((event) => (
-                <div
-                  key={event.id}
-                  className="bg-white rounded-xl overflow-hidden shadow-sm
-                    border border-gray-100 group"
-                >
-                  <SmartImage
-                    src={cldUrl(event.imageUrl, { width: 800 })}
-                    alt={event.title}
-                    variant="frame"
-                    ratio={16 / 10}
-                    rounded=""
-                    className="w-full grayscale transition-all duration-500 group-hover:grayscale-0"
-                  />
-                  <div className="p-5 sm:p-6">
-                    <span className="text-fuchsia-600 text-xs font-bold uppercase tracking-widest">
-                      {event.module}
-                    </span>
-                    <h4 className="text-lg sm:text-xl font-serif font-medium text-gray-900 mt-2 mb-2">
-                      {event.title}
-                    </h4>
-                    <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
-                      <Calendar className="w-4 h-4" />
-                      {formatDate(event.startDate)}
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-400 text-sm">
-                      <MapPin className="w-4 h-4" /> {event.location}
-                    </div>
-                    {!!event.isCancelled && (
-                      <span className="inline-block mt-3 bg-red-100 text-red-600
-                        text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
-                        Was Cancelled
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {pastEvents.length > 3 && (
-              <div className="text-center mt-10 sm:mt-12">
-                <button
-                  onClick={() => setShowAllPast(!showAllPast)}
-                  className="inline-flex items-center gap-2 border-2
-                    border-gray-900 text-gray-900 px-8 py-3 text-sm font-bold
-                    uppercase tracking-widest hover:bg-gray-900
-                    hover:text-white transition-all"
-                >
-                  {showAllPast
-                    ? 'Show Less'
-                    : `View All Past Events (${pastEvents.length})`
-                  }
-                  <ArrowRight className={`w-4 h-4 transition-transform
-                    ${showAllPast ? 'rotate-180' : ''}`} />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── REGISTRATION MODAL ── */}
-      {!!selectedEvent && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4">
-          <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setSelectedEvent(null)}
-          />
-          <div className="relative bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl
-            overflow-hidden shadow-2xl">
-            <button
-              onClick={() => setSelectedEvent(null)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-black transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div className="p-6 sm:p-7">
-              <h2 className="text-fuchsia-600 uppercase tracking-widest text-[10px] font-bold mb-1">
-                Registration
-              </h2>
-              <h3 className="text-xl font-serif font-bold mb-1 pr-6">{selectedEvent.title}</h3>
-              <p className="text-gray-400 text-xs mb-5 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" />
-                {formatDate(selectedEvent.startDate)} · {selectedEvent.location}
+    <Section space="sm" aria-labelledby="weekly-title" className="pt-10 lg:pt-12">
+      <Container>
+        <h2 id="weekly-title" className="mb-6 text-2xl">Every week</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          {serviceList().map((s) => (
+            <li key={s.name} className="rounded-lg border border-line bg-surface p-5">
+              <p className="text-sm font-semibold text-plum tnum">
+                {s.day} · {s.time}{s.until ? `–${s.until}` : ''}
               </p>
-              <form onSubmit={handleRegister} className="space-y-4">
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider
-                    font-bold text-gray-400 mb-1.5">Full Name</label>
-                  <input
-                    required type="text" value={regForm.fullName}
-                    onChange={e => setRegForm({ ...regForm, fullName: e.target.value })}
-                    className="w-full border-b border-gray-200 py-2
-                      focus:border-fuchsia-600 outline-none transition-colors text-base"
-                    placeholder="John Doe"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider
-                    font-bold text-gray-400 mb-1.5">Email Address</label>
-                  <input
-                    required type="email" value={regForm.email}
-                    onChange={e => setRegForm({ ...regForm, email: e.target.value })}
-                    className="w-full border-b border-gray-200 py-2
-                      focus:border-fuchsia-600 outline-none transition-colors text-base"
-                    placeholder="john@example.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider
-                    font-bold text-gray-400 mb-1.5">Phone (Optional)</label>
-                  <input
-                    type="tel" value={regForm.phone}
-                    onChange={e => setRegForm({ ...regForm, phone: e.target.value })}
-                    className="w-full border-b border-gray-200 py-2
-                      focus:border-fuchsia-600 outline-none transition-colors text-base"
-                    placeholder="+234..."
-                  />
-                </div>
-                <button
-                  type="submit" disabled={isSubmitting}
-                  className="w-full mt-2 bg-gray-900 text-white py-3 font-bold
-                    uppercase tracking-widest text-xs hover:bg-fuchsia-600
-                    disabled:bg-gray-300 transition-all rounded-xl"
-                >
-                  {isSubmitting ? 'Processing...' : 'Confirm Registration'}
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+              <h3 className="mt-2 text-lg font-semibold">{s.name}</h3>
+              <p className="mt-1.5 text-[0.9375rem] text-body">{SERVICE_NOTES[s.name]}</p>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </Section>
   );
-};
+}
+
+function ComingUp() {
+  const { data, isLoading, isError, refetch } = useQuery(upcomingEventsQuery());
+  const [filter, setFilter] = useState('All');
+  const kinds = useMemo(() => ['All', ...new Set((data ?? []).map(eventKind))], [data]);
+  const shown = (data ?? []).filter((e) => filter === 'All' || eventKind(e) === filter);
+
+  return (
+    <Section space="sm" aria-labelledby="upcoming-title">
+      <Container>
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="upcoming-title" className="text-2xl">Coming up</h2>
+          {kinds.length > 2 && (
+            <div role="group" aria-label="Filter events" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
+              {kinds.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={filter === k}
+                  onClick={() => setFilter(k)}
+                  className={cn(
+                    'min-h-10 shrink-0 rounded-md border px-4 text-[0.9375rem] font-medium',
+                    filter === k ? 'border-plum bg-plum text-white' : 'border-line bg-surface text-ink hover:border-line-strong',
+                  )}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {isLoading ? (
+          <LoadingRegion label="Loading events" className="space-y-3">
+            {[0, 1, 2].map((i) => <EventRowSkeleton key={i} />)}
+          </LoadingRegion>
+        ) : isError ? (
+          <ErrorState action={<Button variant="secondary" onClick={() => refetch()}>Try again</Button>} />
+        ) : shown.length === 0 ? (
+          <EmptyState
+            title="No special events right now."
+            description="Join us at a weekly service. New conferences are announced here and on our social pages."
+            action={<LinkButton to="/plan-your-visit" variant="secondary">Plan your visit</LinkButton>}
+          />
+        ) : (
+          <ul className="space-y-3">
+            {shown.map((e, i) => <li key={e.id}><EventRow event={e} emphasis={i === 0} /></li>)}
+          </ul>
+        )}
+      </Container>
+    </Section>
+  );
+}
+
+function Past() {
+  const { data } = useQuery(pastEventsQuery());
+  if (!data?.length) return null; // Past events are a bonus; no empty state needed.
+  return (
+    <Section aria-labelledby="past-title" tone="surface">
+      <Container>
+        <SectionHeading id="past-title" title="Past events" />
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {data.map((e) => <li key={e.id}><PastEventCard event={e} /></li>)}
+        </ul>
+      </Container>
+    </Section>
+  );
+}
+
+const Events: React.FC = () => (
+  <>
+    <SEO page="/events" />
+    <Section space="sm" className="border-b border-line bg-surface">
+      <Container>
+        <h1 className="text-3xl sm:text-4xl">Events and gatherings</h1>
+        <p className="mt-3 max-w-2xl text-lg text-body">
+          Weekly services, conferences and ministry gatherings. Register in a few seconds, no account needed.
+        </p>
+      </Container>
+    </Section>
+    <EveryWeek />
+    <ComingUp />
+    <Past />
+  </>
+);
 
 export default Events;

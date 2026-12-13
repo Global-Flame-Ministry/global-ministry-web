@@ -1,1088 +1,353 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import { Link, useNavigate } from 'react-router-dom';
-import { announcementApi } from '../api/announcementApi';
-import { Calendar, Play, ArrowRight, Heart, HandHeart, Star, Library, ShieldCheck, HeartHandshake, Phone, Mail, MapPin, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
-import { sermonApi } from '../api/sermonApi';
-import { eventApi } from '../api/eventApi';
-import { bookApi } from '../api/bookApi';
-import { blogApi } from '../api/blogApi';
-import { heroApi } from '../api/heroApi';
-import HeroCarousel, { HERO_ROTATION_MS, type HeroSlideView } from '../components/HeroCarousel';
-import FeaturedClips from '../components/home/FeaturedClips';
-import BlogCard from '../components/blog/BlogCard';
-import SmartImage from '../components/SmartImage';
-import { getReadTime } from '../utils/readTime';
-
-import Reveal from '../components/Reveal';
-import { useAuth } from '../context/useAuthContext';
-import TestimonyModal from '../components/TestimonyModal';
-import { formatDate as lagosFormatDate, lagosParts } from '../utils/dates';
-import { responsive } from '../utils/responsiveImage';
 import ResponsiveImage from '../components/ResponsiveImage';
-import { cldUrl } from '../utils/cloudinary';
-const dddPreaching = responsive('ddd-preaching.jpeg').src;
-const auditorium = responsive('auditorium.jpg').src;
+import TestimonyModal from '../components/TestimonyModal';
+import { responsive } from '../utils/responsiveImage';
+import { serviceList } from '../utils/serviceTimes';
+import { readChurchContact } from '../config/giving';
+import { CHURCH } from '../seo/site';
+import { BELIEFS, LEADERS, MANDATE, NEXT_STEPS, STORY, TAGLINE } from '../content/church';
+import { featuredEventQuery, latestSermonsQuery } from '../queries/public';
+import { Container, Eyebrow, Section, SectionHeading } from '../components/ui/Layout';
+import { ArrowLink, LinkButton } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Modal } from '../components/ui/Modal';
+import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
+import { Photo } from '../components/ui/Photo';
+import { SermonCard, SermonCardSkeleton } from '../components/cards/SermonCard';
+import { Flyer } from '../components/cards/EventCard';
+import { eventPath, eventWhen } from '../utils/eventFormat';
 
-// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Global+Flame+Ministry,+Zarmaganda,+Diye,+off+Rayfield+Road,+Jos';
 
-// Fallback hero content, used only when no slides are configured.
-const DEFAULT_HERO = {
-  label: 'Welcome Home',
-  title: 'Raising a People of Power.',
-  description:
-    'Who will manifest the Kingdom and the realities of the fullness of Christ through the Spirit',
-};
-
-// Hard cap on the number of hero slides. Events and admin image slides are
-// ordered first, so truncating from the end never drops them for blog posts.
-export const HERO_MAX_SLIDES = 6;
-
-// Strip any markup so blog excerpts render as plain text in the hero.
-const toPlainText = (value: string | null | undefined): string =>
-  (value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-
-// "14 Oct 2026" (en-GB) for the blog hero meta line.
-const formatPublishedDate = (value: string): string =>
-  lagosFormatDate(value, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-// "12 to 14 Nov 2026" (en-GB). Collapses gracefully for single-day or missing ranges.
-// ADM-005: compared and shown as Lagos calendar days.
-const formatEventDateRange = (start: string, end: string): string => {
-  const s = lagosParts(start);
-  if (!s) return '';
-  const e = lagosParts(end);
-
-  const full = (v: string) => lagosFormatDate(v, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-  if (!e) return full(start);
-  if (s.year === e.year && s.month === e.month && s.day === e.day) return full(start);
-  if (s.year === e.year && s.month === e.month) return `${s.day} to ${full(end)}`;
-  return `${full(start)} to ${full(end)}`;
-};
-
-// ─── CORE BELIEFS TEASER DATA ─────────────────────────────────────────────────
-
-const featuredBeliefs = [
-  {
-    title: 'The Holy Scripture',
-    body: 'We believe the Bible is the inspired, infallible, and authoritative Word of God — the supreme standard by which all human conduct, creeds, and opinions shall be tried.',
-  },
-  {
-    title: 'The Trinity',
-    body: 'We believe in one God, eternally existent in three persons — Father, Son, and Holy Spirit. Each person is fully God, yet there is one God.',
-  },
-  {
-    title: 'The Person of Jesus Christ',
-    body: 'We believe in the deity of our Lord Jesus Christ — His virgin birth, sinless life, miracles, atoning death, bodily resurrection, and His personal return to power and glory.',
-  },
-  {
-    title: 'Salvation by Grace',
-    body: 'We believe that for the salvation of lost and sinful people, regeneration by the Holy Spirit is absolutely essential. Salvation by grace alone, through faith alone, in Christ alone.',
-  },
-];
-
-// ─── INDIVIDUAL BELIEF CARD ───────────────────────────────────────────────────
-
-interface BeliefCardProps {
-  title: string;
-  body: string;
+function Hero() {
+  const [film, setFilm] = useState(false);
+  return (
+    <section className="on-night relative isolate overflow-hidden bg-night text-on-night" aria-labelledby="hero-title">
+      <ResponsiveImage
+        image={responsive('cong.jpg')}
+        alt=""
+        priority
+        sizes="100vw"
+        className="absolute inset-0 -z-10 size-full object-cover"
+        style={{ objectPosition: '50% 40%' }}
+      />
+      {/* Flat warm-black scrim so text passes contrast on any part of the photo. */}
+      <div className="absolute inset-0 -z-10 bg-night/70" aria-hidden="true" />
+      <Container className="flex min-h-[min(40rem,calc(100svh-var(--nav-h)))] flex-col justify-end pb-12 pt-24 sm:pb-16 lg:min-h-[38rem] lg:justify-center lg:pb-20">
+        <div className="max-w-3xl">
+          <Eyebrow className="mb-5">Jos, Nigeria · Since 1999</Eyebrow>
+          <h1 id="hero-title" className="text-[2.625rem] leading-[1.04] text-on-night sm:text-4xl lg:text-[4.25rem]">
+            {TAGLINE}
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-on-night/85 sm:text-xl sm:leading-relaxed">{MANDATE}</p>
+          <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+            <LinkButton to="/plan-your-visit" variant="on-night" size="lg">
+              Plan your visit
+            </LinkButton>
+            <LinkButton to="/sermons" variant="on-night-outline" size="lg">
+              Watch the latest message
+            </LinkButton>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFilm(true)}
+            className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-md text-[0.9375rem] font-semibold text-on-night/90 hover:text-white"
+          >
+            <span className="inline-flex size-9 items-center justify-center rounded-full border border-on-night/40" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="ml-0.5 size-4" fill="currentColor"><path d="M8 5.5v13a.5.5 0 0 0 .77.42l10.2-6.5a.5.5 0 0 0 0-.84L8.77 5.08A.5.5 0 0 0 8 5.5Z" /></svg>
+            </span>
+            Watch a minute inside Global Flame
+          </button>
+        </div>
+      </Container>
+      <Modal open={film} onClose={() => setFilm(false)} title="Inside Global Flame" size="lg">
+        {/* The 1.2 MB film loads only here, after the visitor asks for it. */}
+        <video src="/assets/home-bg.mp4" controls autoPlay playsInline className="aspect-video w-full rounded-md bg-night" />
+      </Modal>
+    </section>
+  );
 }
 
-const BeliefCard: React.FC<BeliefCardProps> = ({ title, body }) => {
+function ServiceStrip() {
   return (
-    <div
-      className="p-6 border border-slate-100 rounded-2xl hover:border-fuchsia-200
-        hover:shadow-md bg-white group"
-    >
-      <div className="flex items-start gap-4">
-        <div className="w-9 h-9 bg-fuchsia-50 rounded-xl flex items-center justify-center
-          shrink-0 mt-0.5 group-hover:bg-fuchsia-100 transition-colors">
-          <ShieldCheck className="w-4 h-4 text-fuchsia-500" />
-        </div>
-        <div>
-          <h3 className="font-bold text-slate-900 uppercase tracking-widest text-xs mb-2">
-            {title}
-          </h3>
-          <p className="text-slate-500 text-sm leading-relaxed">{body}</p>
-        </div>
-      </div>
-    </div>
+    <section aria-labelledby="times-title" className="border-b border-line bg-surface">
+      <Container className="py-6 lg:py-8">
+        <h2 id="times-title" className="sr-only">Service times</h2>
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4 lg:divide-x lg:divide-line">
+          {serviceList().map((s, i) => (
+            <li key={s.name} className={i > 0 ? 'lg:pl-6' : undefined}>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{s.day}</p>
+              <p className="mt-1 font-semibold text-ink">{s.name}</p>
+              <p className="text-[0.9375rem] text-body tnum">{s.time}</p>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
   );
-};
+}
 
-// ─── HOME PAGE ────────────────────────────────────────────────────────────────
-
-const Home: React.FC = () => {
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const [navigating, setNavigating] = useState(false);
-
-  const { data: latestSermonsData } = useQuery({
-    queryKey: ['featuredSermons'],
-    queryFn: () => sermonApi.getAll({ pageSize: 3, isFeatured: true }).then(res => res.data.data?.items ?? []),
-  });
-  const { data: upcomingEventsData } = useQuery({
-    queryKey: ['homeUpcomingEvents'],
-    queryFn: () => eventApi.getUpcoming({ pageSize: 3 }).then(res => res.data.data?.items ?? []),
-  });
-  const { data: ongoingEventsData } = useQuery({
-    queryKey: ['homeOngoingEvents'],
-    queryFn: () => eventApi.getOngoing({ pageSize: 3 }).then(res => res.data.data?.items ?? []),
-  });
-  const { data: latestAnnouncementsData } = useQuery({
-    queryKey: ['homeAnnouncements'],
-    queryFn: () => announcementApi.getAll({ pageSize: 3, module: 'Ministry' }).then(res => res.data.data?.items ?? []),
-  });
-  const { data: featuredBooksData } = useQuery({
-    queryKey: ['featuredBooks'],
-    queryFn: () => bookApi.getPublished({ pageSize: 10, pageNumber: 1 }).then(res => res.data.data?.items ?? []),
-  });
-  const { data: latestBlogPostsData } = useQuery({
-    queryKey: ['homeBlogPosts'],
-    queryFn: () => blogApi.getPublishedPosts({ pageSize: 3, pageNumber: 1, sortBy: 'createdOn', isDescending: true }).then(res => res.data.data?.items ?? []),
-  });
-  const { data: heroSlidesData } = useQuery({
-    queryKey: ['homeHeroSlides'],
-    queryFn: () => heroApi.getActiveSlides().then(res => res.data.data ?? []),
-    staleTime: 10 * 60 * 1000,
-  });
-  const { data: featuredEventsData } = useQuery({
-    queryKey: ['homeFeaturedEvents'],
-    queryFn: () => eventApi.getAll({ isFeaturedOnHome: true, pageSize: 10 }).then(res => res.data.data?.items ?? []),
-    staleTime: 5 * 60 * 1000,
-  });
-  const { data: featuredBlogPostsData } = useQuery({
-    queryKey: ['homeFeaturedBlogPosts'],
-    queryFn: () => blogApi.getFeaturedPosts({ pageSize: 2 }).then(res => res.data.data?.items ?? []),
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const latestSermons = latestSermonsData ?? [];
-  const upcomingEvents = upcomingEventsData ?? [];
-  const latestAnnouncements = latestAnnouncementsData ?? [];
-  const featuredBooks = featuredBooksData ?? [];
-  const latestBlogPosts = latestBlogPostsData ?? [];
-
-  // Hero = featured events (by startDate) FIRST, then image slides (by
-  // displayOrder), then featured blog posts. Video slides are intentionally
-  // excluded. Memoised so the carousel's timer/preload effects stay stable.
-  const heroSlides = useMemo<HeroSlideView[]>(() => {
-    const imageSlides = (heroSlidesData ?? [])
-      .filter(s => s.mediaType === 'Image')
-      .sort((a, b) => a.displayOrder - b.displayOrder);
-
-    const eventSlides: HeroSlideView[] = (featuredEventsData ?? [])
-      .filter(e => !!e.imageUrl && !e.isCancelled)
-      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
-      .map(e => {
-        const openRegistration = e.acceptsRegistrations && (e.canRegister ?? true);
-        return {
-          id: `event-${e.id}`,
-          kind: 'event' as const,
-          imageUrl: e.imageUrl as string,
-          imageAlt: e.title,
-          label: 'Featured Event',
-          title: e.title,
-          theme: e.conferenceTheme,
-          scripture: e.anchorScripture,
-          scriptureReference: e.anchorScriptureReference,
-          dateText: formatEventDateRange(e.startDate, e.endDate),
-          location: e.location,
-          eventStartsAt: e.startDate,
-          eventEndsAt: e.endDate,
-          primaryCta: { text: 'View Details', href: `/events/${e.slug}` },
-          secondaryCta: openRegistration
-            ? { text: 'Register Now', href: `/events/${e.slug}#register` }
-            : undefined,
-        };
-      });
-
-    const imageSlideViews: HeroSlideView[] = imageSlides.map(s => {
-      const target = s.targetUrl?.trim();
-      const view: HeroSlideView = {
-        id: `slide-${s.id}`,
-        kind: 'slide',
-        imageUrl: s.url,
-        imageAlt: s.title ?? 'Global Flame Ministry',
-        // Admin-managed label wins; fall back to subtitle, then the default.
-        label: s.label?.trim() || s.subtitle || DEFAULT_HERO.label,
-        title: s.title || DEFAULT_HERO.title,
-        description: s.title ? null : DEFAULT_HERO.description,
-      };
-      // Only render a button when there is a real target — never a dead link.
-      if (target) {
-        view.primaryCta = { text: s.buttonText?.trim() || 'Learn more', href: target };
-      }
-      return view;
-    });
-
-    // Featured blog posts (newest featured first) become the last hero slides.
-    const blogSlides: HeroSlideView[] = (featuredBlogPostsData ?? [])
-      .filter(p => !!p.coverImageUrl)
-      .map(p => {
-        const excerpt = toPlainText(p.excerpt);
-        const readTime = getReadTime(p.blocks);
-        const published = formatPublishedDate(p.createdOn);
-        return {
-          id: `blog-${p.id}`,
-          kind: 'blog' as const,
-          imageUrl: p.coverImageUrl as string,
-          imageAlt: p.title,
-          // Department label wins; fall back to a generic blog label.
-          label: p.department?.trim() || 'From the Blog',
-          title: p.title,
-          description: excerpt || null,
-          meta: [readTime > 0 ? `${readTime} min read` : '', published]
-            .filter(Boolean)
-            .join(' · '),
-          eventStartsAt: p.eventStartsAt,
-          eventEndsAt: p.eventEndsAt,
-          primaryCta: { text: 'Read article', href: `/blog/${p.slug}` },
-          secondaryCta: { text: 'All posts', href: '/blog' },
-        };
-      });
-
-    // Order: events first, then image slides, then blog posts. Truncating from
-    // the end guarantees blog posts never bump events or slides.
-    return [...eventSlides, ...imageSlideViews, ...blogSlides].slice(0, HERO_MAX_SLIDES);
-  }, [heroSlidesData, featuredEventsData, featuredBlogPostsData]);
-  const [showTestimonyModal, setShowTestimonyModal] = useState(false);
-
-  // ── Sign-up bar state ─────────────────────────────────────────────────────
-  const [signUpFirstName, setSignUpFirstName] = useState('');
-  const [signUpLastName, setSignUpLastName]   = useState('');
-  const [signUpEmail, setSignUpEmail]         = useState('');
-
-  // ── Visit modal state ─────────────────────────────────────────────────────
-  const [showVisitModal, setShowVisitModal]   = useState(false);
-  const [locationType, setLocationType]       = useState<'inside' | 'outside' | null>(null);
-  const [needsBus, setNeedsBus]               = useState<boolean | null>(null);
-  const [pickupLocation, setPickupLocation]   = useState('');
-
-  // ── Sign-up bar state
-  const handleSignUp = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (signUpFirstName) params.set('firstName', signUpFirstName);
-    if (signUpLastName)  params.set('lastName',  signUpLastName);
-    if (signUpEmail)     params.set('email',     signUpEmail);
-    navigate(`/register?${params.toString()}`);
-  };
-
-  const closeVisitModal = () => {
-    setShowVisitModal(false);
-    setLocationType(null);
-    setNeedsBus(null);
-    setPickupLocation('');
-  };
-
-  const handleVisitSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (import.meta.env.DEV) console.log({ locationType, needsBus, pickupLocation });
-    alert('Thank you! Your visit details have been submitted successfully.');
-    closeVisitModal();
-  };
-
-  const formatDate = (d: string) =>
-    lagosFormatDate(d, 'en-US', {
-      year: 'numeric', month: 'short', day: 'numeric'
-    });
-
+function FeaturedEvent() {
+  const { data: event, isLoading } = useQuery(featuredEventQuery());
+  if (isLoading || !event) return null; // Nothing announced: the service times above are the invitation.
+  const canRegister = event.acceptsRegistrations && event.canRegister !== false;
   return (
-    <div className="bg-white selection:bg-fuchsia-100 font-['Inter'] overflow-x-hidden max-w-full">
-      {!!navigating && (
-        <div className="fixed inset-0 z-[9999] bg-white/90 backdrop-blur-sm flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-12 h-12 text-fuchsia-600 animate-spin" />
-            <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">Preparing your visit...</p>
+    <Section space="sm" aria-labelledby="featured-title" className="pb-0 lg:pb-0">
+      <Container>
+        <Card padding="none" className="grid overflow-hidden sm:grid-cols-[minmax(0,14rem)_1fr] lg:grid-cols-[minmax(0,18rem)_1fr]">
+          <div className="bg-subtle p-4 sm:p-5">
+            <Flyer event={event} width={320} className="mx-auto max-w-[14rem] sm:max-w-none" />
           </div>
-        </div>
-      )}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap');
-        .font-serif { font-family: 'Playfair Display', serif; }
-        .font-sans  { font-family: 'Inter', sans-serif; }
-      `}</style>
-
-      <SEO page="/" />
-
-      {/* ── HERO ────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-black max-w-full" style={{ isolation: 'isolate' }}>
-        {heroSlides.length > 0 ? (
-          <HeroCarousel slides={heroSlides} intervalMs={HERO_ROTATION_MS} />
-        ) : (
-          <div
-            className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden"
-            style={{
-              paddingTop: 'calc(var(--nav-h) + clamp(1.5rem, 5vh, 3.5rem))',
-              paddingBottom: '5rem',
-            }}
-          >
-            <video
-              autoPlay muted loop playsInline
-              poster={auditorium}
-              className="absolute object-cover object-center opacity-60"
-              style={{
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                minWidth: '100%',
-                minHeight: '100%',
-                width: 'auto',
-                height: 'auto',
-              }}
-            >
-              <source src="/assets/home-bg.mp4" type="video/mp4" />
-            </video>
-            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70 z-10 pointer-events-none" />
-
-            <Reveal className="relative z-20 w-full max-w-5xl px-6 text-center">
-              <span className="inline-block py-1 px-4 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-300 text-[10px] font-black uppercase tracking-[0.4em] mb-8 backdrop-blur-md">
-                {DEFAULT_HERO.label}
-              </span>
-              <h1 className="text-5xl md:text-8xl font-serif text-white tracking-tight mb-8 leading-[0.95]">
-                Raising a People <br />
-                <span className="italic text-fuchsia-400 font-light">of Power.</span>
-              </h1>
-              <p className="text-white/70 text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto mb-10">
-                Who will <span className="text-fuchsia-400">manifest</span> <span className="text-fuchsia-400">the Kingdom</span> and the realities of the <span className="text-fuchsia-400">fullness</span> of Christ through the Spirit
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link to="/sermons" className="w-auto flex items-center justify-center px-8 py-3 border-2 text-sm font-bold rounded-full uppercase tracking-widest whitespace-nowrap transition-all bg-white text-slate-900 shadow-lg hover:shadow-xl hover:-translate-y-1">
-                  Watch Latest Service
-                </Link>
-                <Link to="/contact" className="w-auto flex items-center justify-center px-8 py-3 border-2 text-sm font-bold rounded-full uppercase tracking-widest whitespace-nowrap transition-all border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
-                  Contact Us
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Link>
-              </div>
-            </Reveal>
-
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20">
-              <ChevronDown className="text-white/40 w-6 h-6" />
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* ── SIGN-UP BAR (hidden once user is logged in) ──────────────── */}
-      {!user && (
-        <section className="bg-[#2d2d3a] py-10 border-t border-white/10 overflow-hidden">
-  <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-5">
-
-    {/* Heading */}
-    <h2 className="text-lg sm:text-xl md:text-2xl font-serif text-white font-bold leading-snug max-w-xs sm:max-w-sm md:max-w-none">
-      Sign up to receive life changing hope and encouragement
-    </h2>
-
-    {/* Form — stacks on mobile, 2-col on sm, row on md+ */}
-    <form
-      onSubmit={handleSignUp}
-      className="w-full grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-row gap-3"
-    >
-      <input
-        type="text"
-        placeholder="First Name"
-        value={signUpFirstName}
-        onChange={(e) => setSignUpFirstName(e.target.value)}
-        className="w-full min-w-0 bg-white/10 border border-white/20 rounded-xl py-3.5 px-4
-          text-white placeholder:text-white/40 focus:ring-2 focus:ring-fuchsia-400
-          outline-none transition-all text-sm"
-      />
-      <input
-        type="text"
-        placeholder="Last Name"
-        value={signUpLastName}
-        onChange={(e) => setSignUpLastName(e.target.value)}
-        className="w-full min-w-0 bg-white/10 border border-white/20 rounded-xl py-3.5 px-4
-          text-white placeholder:text-white/40 focus:ring-2 focus:ring-fuchsia-400
-          outline-none transition-all text-sm"
-      />
-      <input
-        type="email"
-        placeholder="Email Address"
-        value={signUpEmail}
-        onChange={(e) => setSignUpEmail(e.target.value)}
-        className="w-full min-w-0 sm:col-span-2 md:col-auto bg-white/10 border border-white/20
-          rounded-xl py-3.5 px-4 text-white placeholder:text-white/40
-          focus:ring-2 focus:ring-fuchsia-400 outline-none transition-all text-sm"
-      />
-      <button
-        type="submit"
-        className="w-full sm:col-span-2 md:w-auto md:col-auto bg-[#7c3aed]
-          hover:bg-[#6d28d9] text-white font-bold uppercase tracking-widest
-          px-8 py-3.5 rounded-xl shadow-lg transition-all text-sm"
-      >
-        Sign Up
-      </button>
-    </form>
-
-    {/* Disclaimer */}
-    <p className="text-[11px] text-white/50 leading-relaxed">
-      * By submitting this form you will be taken to our registration page to complete
-      your account setup. We respect your privacy and will never share your information.
-    </p>
-  </div>
-</section>      
-)}
-
-      {/* ── QUICK ACTIONS BAR ────────────────────────────────────────── */}
-      <div className="bg-[#f5f3ff] py-8 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          <Link to="/events" className="bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-all group min-h-[120px]">
-            <Calendar className="w-7 h-7 text-[#7c3aed]" />
-            <span className="text-sm font-semibold text-slate-700">Events</span>
-          </Link>
-          <Link to="/give" className="bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-all group min-h-[120px]">
-            <Heart className="w-7 h-7 text-[#7c3aed]" />
-            <span className="text-sm font-semibold text-slate-700">Give</span>
-          </Link>
-          <Link to="/counselling" className="bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-all group min-h-[120px] cursor-pointer">
-            <HeartHandshake className="w-7 h-7 text-[#7c3aed]" />
-            <span className="text-sm font-semibold text-slate-700">Counselling</span>
-          </Link>
-          <button onClick={() => navigate('/prayer-request')} className="bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-all group min-h-[120px] cursor-pointer">
-            <HandHeart className="w-7 h-7 text-[#7c3aed]" />
-            <span className="text-sm font-semibold text-slate-700">Prayer</span>
-          </button>
-          <button onClick={() => setShowTestimonyModal(true)} className="bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-all group min-h-[120px] col-span-2 sm:col-span-1 cursor-pointer">
-            <Star className="w-7 h-7 text-[#7c3aed]" />
-            <span className="text-sm font-semibold text-slate-700">Testimony</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── DIVINE PRESENCE ──────────────────────────────────────────── */}
-      <Reveal className="relative h-[80vh] flex items-center overflow-hidden bg-slate-900">
-        <div className="absolute inset-0 z-0">
-          <video autoPlay muted loop playsInline poster={dddPreaching}
-            className="w-full h-full object-cover opacity-50 scale-110">
-            <source src="/assets/presence-bg.mp4" type="video/mp4" />
-          </video>
-          <div className="absolute inset-0 bg-linear-to-r from-slate-900 via-slate-900/40 to-transparent" />
-        </div>
-        <div className="relative z-10 max-w-7xl mx-auto px-4 w-full">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-black text-white uppercase tracking-[0.4em] mb-4">
-              Every Tuesday <span className="text-fuchsia-300">• 3:00 PM</span>
+          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+            <Eyebrow>{event.ministryName ? `${event.ministryName}` : 'Coming up'}</Eyebrow>
+            <h2 id="featured-title" className="mt-2 text-2xl sm:text-[2rem] sm:leading-tight">{event.title}</h2>
+            {!!event.conferenceTheme && <p className="mt-2 text-lg text-body">{event.conferenceTheme}</p>}
+            <p className="mt-3 text-[0.9375rem] text-muted">
+              <time dateTime={event.startDate}>{eventWhen(event)}</time>
+              {!!event.location && <><span aria-hidden="true"> · </span>{event.location}</>}
             </p>
-            <h2 className="text-white text-4xl md:text-6xl font-serif mb-6 leading-snug">
-              Experience the <br />
-              <span className="italic text-brand-300">Divine Presence</span>
-            </h2>
-            <p className="text-slate-400 text-base mb-8 max-w-md leading-relaxed">
-              Join us every Tuesday for an atmosphere of worship that transcends the ordinary.
-            </p>
-            <div className="flex flex-wrap lg:flex-nowrap items-center gap-3">
-              <button
-                onClick={() => {
-                  setNavigating(true);
-                  setTimeout(() => navigate('/plan-your-visit'), 800);
-                }}
-                className="px-8 py-4 sm:px-10 sm:py-5 bg-[#7C3AED] text-white font-black
-                  uppercase tracking-widest text-[11px] sm:text-[13px] hover:bg-[#6D28D9]
-                  hover:scale-105 rounded-full transition-all duration-200 shadow-2xl
-                  whitespace-nowrap active:scale-95 cursor-pointer"
-              >
-                Plan Your Visit
-              </button>
-              <Link
-                to="/events"
-                className="px-8 py-4 sm:px-10 sm:py-5 bg-white/10 text-white font-black
-                  uppercase tracking-widest text-[11px] sm:text-[13px] hover:bg-white/20
-                  transition-all duration-200 backdrop-blur-md rounded-full border border-white/20"
-              >
-                View All Events
-              </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <LinkButton to={eventPath(event)}>{canRegister ? 'Register free' : 'See details'}</LinkButton>
+              <LinkButton to="/events" variant="secondary">All events</LinkButton>
             </div>
           </div>
-        </div>
-      </Reveal>
+        </Card>
+      </Container>
+    </Section>
+  );
+}
 
-      {/* ── SHORT CLIPS ──────────────────────────────────────────────── */}
-      <FeaturedClips />
-
-      {/* ── SERMONS ──────────────────────────────────────────────────── */}
-      <div className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col md:flex-row justify-between items-end mb-16">
-            <div className="max-w-xl">
-              <p className="text-[10px] font-black text-brand-600 uppercase tracking-[0.4em] mb-3">
-                Latest Messages
-              </p>
-              <h2 className="text-4xl md:text-5xl font-serif font-medium text-slate-900 leading-snug">
-                Spiritual Insight for a Modern World
-              </h2>
-            </div>
-          </Reveal>
-
-          {latestSermons.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-                {latestSermons.map((sermon) => (
-                  <div key={sermon.id}>
-                    <Link to={`/sermons/${sermon.slug || sermon.id}`} className="group block bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all">
-                      <div className="relative aspect-video overflow-hidden rounded-lg mb-3">
-                        <SmartImage
-                          src={cldUrl(sermon.imageUrl, { width: 800 })}
-                          alt={sermon.title}
-                          variant="frame"
-                          ratio={16 / 9}
-                          rounded=""
-                          className="h-full w-full"
-                        />
-                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-fuchsia-600 shadow-lg">
-                            <Play className="w-5 h-5 fill-current" />
-                          </div>
-                        </div>
-                      </div>
-                      <div className="space-y-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-brand-600">
-                          {formatDate(sermon.sermonDate)}
-                        </p>
-                        <h3 className="text-base font-serif font-semibold text-slate-900 group-hover:text-brand-600 transition-colors leading-snug">
-                          {sermon.title}
-                        </h3>
-                        <p className="text-slate-400 text-xs leading-relaxed uppercase tracking-wider italic">
-                          {sermon.series}
-                        </p>
-                      </div>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-12 flex justify-end">
-                <Link
-                  to="/sermons"
-                  className="flex items-center text-slate-700 font-bold border-b-2 border-brand-200
-                    hover:border-fuchsia-600 transition-all pb-1 uppercase text-[11px] tracking-[0.2em]"
-                >
-                  Browse Series <ArrowRight className="w-3 h-3 ml-2" />
-                </Link>
-              </div>
-            </>
-          ) : (
-            <div className="text-center py-16 border-2 border-dashed border-slate-200 rounded-xl">
-              <Play className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500 text-lg font-serif italic">No sermons available yet.</p>
-            </div>
-          )}
-
-        </div>
-      </div>
-
-      {/* ── BOOKS ────────────────────────────────────────────────────── */}
-      {featuredBooks.length > 0 && (
-        <section className="py-24 md:py-32 bg-slate-50 overflow-hidden">
-          <div className="max-w-[1280px] mx-auto px-6 md:px-12">
-            <Reveal className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-serif text-slate-900 mb-4">Apostolic Wisdom</h2>
-              <p className="text-base md:text-lg text-slate-500 max-w-2xl mx-auto">Foundational texts for the modern believer seeking dominion and deep spiritual intelligence.</p>
-            </Reveal>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 md:gap-8">
-              {featuredBooks.map((book) => (
-                <div key={book.id}>
-                  <Link to="/books" className="group block">
-                    <div className="perspective-[1000px]">
-                      <div className="transition-all duration-500 hover:scale-[1.02] cursor-pointer">
-                        {book.coverImageUrl ? (
-                          <img
-                            src={cldUrl(book.coverImageUrl, { width: 600 })}
-                            alt={book.title}
-                            loading="lazy"
-                            className="w-full aspect-[2/3] object-cover rounded shadow-2xl"
-                          />
-                        ) : (
-                          <div className="w-full aspect-[2/3] bg-slate-200 rounded flex items-center justify-center shadow-2xl">
-                            <Library className="w-12 h-12 text-slate-400" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-4 text-center">
-                      <h4 className="text-sm font-semibold text-slate-900 mb-1 line-clamp-2">{book.title}</h4>
-                      <p className="text-xs uppercase tracking-widest text-fuchsia-600 mb-1">{book.author}</p>
-                      <span className="text-xs font-black text-slate-900">{book.price ? `${book.currency} ${book.price.toLocaleString()}` : 'Free'}</span>
-                    </div>
-                  </Link>
-                </div>
-              ))}
-            </div>
-
-            <div className="text-center mt-12">
-              <Link
-                to="/books"
-                className="inline-flex items-center gap-2 px-8 py-3 border-2 border-fuchsia-600 text-fuchsia-600 font-bold uppercase tracking-widest text-xs hover:bg-fuchsia-600 hover:text-white transition-all rounded-full"
-              >
-                Explore Book Store <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── ANNOUNCEMENTS ──────────────────────────────────────────── */}
-      {latestAnnouncements.length > 0 && (
-        <section className="py-24 bg-white border-t border-slate-200">
-          <div className="max-w-7xl mx-auto px-6">
-            <Reveal className="flex flex-col md:flex-row justify-between items-end mb-12">
-              <div>
-                <p className="text-[10px] font-black text-fuchsia-600 uppercase tracking-[0.4em] mb-3">
-                  Ministry News
-                </p>
-                <h2 className="text-4xl font-serif font-medium text-slate-900">
-                  Announcements
-                </h2>
-              </div>
-              <Link
-                to="/announcements"
-                className="mt-5 md:mt-0 flex items-center text-fuchsia-600 font-bold
-                  border-b-2 border-fuchsia-100 hover:border-fuchsia-600 transition-all
-                  pb-1 uppercase text-[11px] tracking-[0.2em]"
-              >
-                View All <ArrowRight className="w-3 h-3 ml-2" />
-              </Link>
-            </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
-              {latestAnnouncements.map((a) => (
-                <div key={a.id}>
-                  <Link
-                    to="/announcements"
-                    className="group bg-white rounded-xl p-6 border border-slate-100
-                      hover:border-fuchsia-200 hover:shadow-md transition-all duration-300 block h-full"
-                  >
-                    <span className="text-[10px] font-black text-fuchsia-600 uppercase tracking-[0.3em] block mb-3">
-                      {a.category || 'General'}
-                    </span>
-                    <h3 className="text-base font-serif font-semibold text-slate-900 mb-2.5
-                      group-hover:text-fuchsia-700 transition-colors line-clamp-2 leading-snug">
-                      {a.title}
-                    </h3>
-                    <p className="text-slate-500 text-sm leading-relaxed line-clamp-2 mb-4">
-                      {a.content}
-                    </p>
-                    <span className="text-xs text-slate-400">
-                      {lagosFormatDate(a.createdOn, 'en-US', {
-                        year: 'numeric', month: 'long', day: 'numeric'
-                      })}
-                    </span>
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── MISSION & VISION ─────────────────────────────────────────── */}
-      <Reveal className="py-24 md:py-40 bg-slate-50 overflow-hidden">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <div className="rounded-2xl overflow-hidden shadow-2xl mb-12">
-            <ResponsiveImage
-              image={responsive('dadandmum.jpg')}
-              alt="Leadership"
-              className="w-full aspect-[4/3] object-cover"
-            />
-          </div>
-
-          <div>
-            <p className="text-[#a21caf] font-black tracking-[0.4em] uppercase text-[10px] mb-5">
-              Our History
-            </p>
-            <h2 className="text-4xl md:text-5xl font-serif font-semibold text-slate-900 mb-8 leading-snug">
-              A Global Mandate for{' '}
-              <span className="italic">Transformation.</span>
-            </h2>
-            <blockquote className="border-l-4 border-[#a21caf] pl-6 py-1 mb-8">
-              <p className="font-serif italic text-xl text-slate-600 leading-relaxed">
-                "The strength of your victory is tied to the strength of your personal
-                altar. — Apostle Danjuma Musa."
-              </p>
-            </blockquote>
-            <p className="text-slate-500 text-base leading-relaxed mb-8">
-              Inspired by a commitment to spiritual growth and community, Global Flame
-              Ministry provides a sanctuary for those seeking purpose and igniting the
-              passion of Christ in the hearts of men and women worldwide.
-            </p>
-            <Link
-              to="/our-story"
-              className="px-8 py-3.5 border-2 border-slate-900 text-slate-900 font-black
-                uppercase tracking-widest text-[11px] hover:bg-slate-900 hover:text-white
-                transition-all inline-block rounded-full"
-            >
-              Explore Heritage
-            </Link>
-          </div>
-        </div>
-      </Reveal>
-
-      {/* ── CORE BELIEFS ─────────────────────────────────────────────── */}
-      <section className="py-20 md:py-32 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="mb-14">
-            <div className="flex flex-col md:flex-row justify-between items-end">
-              <div className="max-w-xl">
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-fuchsia-500 mb-4">
-                  What We Believe
-                </p>
-                <h2 className="font-serif text-3xl md:text-4xl text-slate-900 leading-tight mb-3">
-                  BUILT ON AN{' '}
-                  <span className="italic text-fuchsia-600">UNSHAKEABLE</span>{' '}
-                  FOUNDATION.
-                </h2>
-                <p className="text-slate-400 text-sm leading-relaxed max-w-lg">
-                  These are not opinions — they are the bedrock convictions on which
-                  Global Flame Ministry was founded and continues to stand.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
-            {featuredBeliefs.map((belief, i) => (
-              <BeliefCard
-                key={i}
-                title={belief.title}
-                body={belief.body}
-              />
-            ))}
-          </div>
-
-          <div className="text-center">
-            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r
-              from-fuchsia-600 to-fuchsia-800 p-8 flex flex-col sm:flex-row
-              items-center justify-between gap-6">
-              <span className="absolute right-6 top-1/2 -translate-y-1/2 text-white/5
-                font-serif font-black text-8xl select-none pointer-events-none hidden lg:block">
-                BELIEVE
-              </span>
-              <div className="relative z-10">
-                <p className="text-fuchsia-200 text-[10px] font-black uppercase tracking-[0.4em] mb-1">
-                  There's More
-                </p>
-                <h3 className="text-white font-serif text-xl md:text-2xl font-medium">
-                  We hold <span className="italic">9 core convictions.</span>{' '}Discover all of them.
-                </h3>
-              </div>
-              <Link
-                to="/core-beliefs"
-                className="relative z-10 shrink-0 flex items-center gap-2.5 px-7 py-3.5
-                  bg-white text-fuchsia-700 font-bold uppercase tracking-widest text-[11px]
-                  rounded-full hover:bg-fuchsia-50 transition-all shadow-lg whitespace-nowrap"
-              >
-                Explore All Beliefs <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── BLOG PREVIEW ─────────────────────────────────────────────── */}
-      {latestBlogPosts.length > 0 && (
-        <section className="py-24 md:py-40 bg-slate-50">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-bold text-slate-900">Latest from the Blog</h3>
-              <Link to="/blog" className="text-sm font-semibold text-[#a21caf] hover:text-[#7c3aed]">View all posts →</Link>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {latestBlogPosts.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── HAPPENING NOW ──────────────────────────────────────────── */}
-      {ongoingEventsData != null && ongoingEventsData.length > 0 && (
-        <section className="py-24 md:py-32 bg-[#09090b] text-white border-t border-gray-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center gap-3 mb-16">
-              <div className="w-3 h-3 bg-green-500 rounded-full" />
-              <h2 className="text-4xl md:text-5xl font-serif text-white">Happening Now</h2>
-            </div>
-            <div className="grid md:grid-cols-3 gap-8">
-              {ongoingEventsData.map((event) => {
-                const dateStr = event.startDate;
-                const imgUrl = event.imageUrl ?? '';
-                return (
-                  <Link
-                    key={event.id}
-                    to={`/events/${event.slug}`}
-                    className="group block bg-white/5 rounded-2xl overflow-hidden hover:bg-white/10 transition-all duration-300"
-                  >
-                    <div className="aspect-[16/9] overflow-hidden">
-                      <SmartImage
-                        src={imgUrl}
-                        alt={event.title}
-                        variant="frame"
-                        ratio={16 / 9}
-                        rounded=""
-                        className="h-full w-full"
-                      />
-                    </div>
-                    <div className="p-6">
-                      <span className="inline-block px-3 py-1 text-xs font-medium bg-green-500/20 text-green-400 rounded-full mb-3">
-                        Happening Now
-                      </span>
-                      <h3 className="text-xl font-serif text-white group-hover:text-fuchsia-400 transition-colors">
-                        {event.title}
-                      </h3>
-                      {!!event.description && (
-                        <p className="mt-2 text-gray-400 text-sm line-clamp-2">
-                          {event.description}
-                        </p>
-                      )}
-                      {!!dateStr && (
-                        <p className="mt-3 text-sm text-gray-500">
-                          {lagosFormatDate(dateStr, 'en-US', {
-                            month: 'long', day: 'numeric', year: 'numeric',
-                          })}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── EVENTS ───────────────────────────────────────────────────── */}
-      <section className="py-24 md:py-40 bg-[#09090b] text-white">
-        <div className="max-w-[1280px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-serif italic mb-4">Upcoming Encounters</h2>
-              <p className="text-base md:text-lg text-white/50">Mark your calendars for these transfigurative moments in His presence.</p>
-            </div>
-            <div className="mt-8 md:mt-0 flex gap-2">
-              <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer transition-colors">
-                <ChevronLeft className="w-5 h-5" />
-              </div>
-              <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer transition-colors">
-                <ChevronRight className="w-5 h-5" />
-              </div>
-            </div>
-          </div>
-
-          {upcomingEvents.length > 0 ? (
-            <div className="space-y-6">
-              {upcomingEvents.map((event) => {
-                const day = lagosParts(event.startDate)?.day ?? '';
-                const monthYear = lagosFormatDate(event.startDate, 'en-US', { month: 'short', year: 'numeric' }).toUpperCase();
-                return (
-                  <div key={event.id}>
-                    <div
-                      className="flex flex-col md:flex-row items-center p-8 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 group hover:border-[#5b0064]/50 transition-all"
-                    >
-                      <div className="flex flex-col items-center md:items-start mb-6 md:mb-0 md:mr-12 w-32 shrink-0">
-                        <span className="text-5xl md:text-6xl font-bold text-[#ffb95f] leading-none">{day}</span>
-                        <span className="text-xs uppercase tracking-widest text-white/60 mt-2">{monthYear}</span>
-                      </div>
-                      <div className="flex-1 text-center md:text-left">
-                        <h3 className="text-xl md:text-2xl font-serif mb-2 group-hover:text-[#ffb95f] transition-colors">
-                          {event.title}
-                        </h3>
-                        <p className="text-sm md:text-base text-white/40 line-clamp-3">{event.description}</p>
-                      </div>
-                      <div className="mt-6 md:mt-0 md:ml-6 shrink-0">
-                        <Link
-                          to={`/events/${event.slug}`}
-                          className="inline-block px-8 py-3 rounded-full border border-white/20 hover:bg-white hover:text-[#09090b] transition-all text-sm font-semibold"
-                        >
-                          Get Details
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-16 border border-slate-800 rounded-xl">
-              <Calendar className="w-8 h-8 text-slate-700 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm font-serif italic">No upcoming events. Check back soon.</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── CONTACT ──────────────────────────────────────────────────── */}
-      <section className="py-24 md:py-40 bg-white border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
-            <div>
-              <p className="text-[10px] font-black text-fuchsia-600 uppercase tracking-[0.4em] mb-4">Contact Us</p>
-              <h2 className="text-4xl md:text-5xl font-serif text-slate-900 mb-10 leading-tight">
-                We are here to <br /><span className="italic text-fuchsia-600">Connect.</span>
-              </h2>
-              <div className="space-y-8">
-                <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-fuchsia-600 shrink-0">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm uppercase tracking-widest mb-1">Visit Us</h4>
-                    <p className="text-slate-500">Zarmaganda, Diye, Off Rayfield Road, Jos, Plateau State, Nigeria.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-fuchsia-600 shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm uppercase tracking-widest mb-1">Email Us</h4>
-                    <p className="text-slate-500">info@globalflameministry.org</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-fuchsia-600 shrink-0">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm uppercase tracking-widest mb-1">Call Us</h4>
-                    <p className="text-slate-500">+234 813 816 3685</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="bg-slate-900 rounded-3xl p-10 md:p-14 text-white shadow-2xl">
-              <h3 className="text-3xl font-serif mb-6">Send a Message</h3>
-              <p className="text-white/60 mb-8 font-light">Have a question or need prayer? Reach out to us directly.</p>
-              <button onClick={() => navigate('/contact')} className="w-full py-5 bg-white text-slate-900 font-black
-                uppercase tracking-widest text-[11px] rounded-full hover:bg-fuchsia-50 transition-all
-                flex items-center justify-center gap-3">
-                Go to Contact Form <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── TESTIMONY MODAL ──────────────────────────────────────────── */}
-      <TestimonyModal
-        isOpen={showTestimonyModal}
-        onClose={() => setShowTestimonyModal(false)}
-      />
-
-      {/* ── PLAN YOUR VISIT MODAL ────────────────────────────────────── */}
-      {!!showVisitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs px-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative overflow-hidden border border-slate-100 animate-fade-in">
-            <button onClick={closeVisitModal} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-bold text-lg">
-              ✕
-            </button>
-            <div className="text-center mb-6">
-              <span className="text-[10px] font-black text-fuchsia-600 uppercase tracking-widest block mb-1">
-                Welcome to Global Flame
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-slate-900">Plan Your Visit</h3>
-            </div>
-
-            {locationType === null && (
-              <div className="space-y-4">
-                <p className="text-sm text-slate-500 text-center">
-                  To help us organise your logistics, where are you currently located?
-                </p>
-                <div className="grid grid-cols-1 gap-3">
-                  <button type="button" onClick={() => setLocationType('inside')}
-                    className="w-full py-4 px-4 border border-slate-200 hover:border-fuchsia-400
-                      hover:bg-fuchsia-50/30 text-left font-semibold text-slate-800 text-sm
-                      rounded-xl transition-all">
-                    📍 Inside Jos, Plateau State
-                  </button>
-                  <button type="button" onClick={() => setLocationType('outside')}
-                    className="w-full py-4 px-4 border border-slate-200 hover:border-fuchsia-400
-                      hover:bg-fuchsia-50/30 text-left font-semibold text-slate-800 text-sm
-                      rounded-xl transition-all">
-                    🚗 Outside Jos / Other State
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {locationType === 'inside' && (
-              <div className="text-center space-y-4">
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  Wonderful! We look forward to meeting you at our main sanctuary in Jos this coming Tuesday.
-                </p>
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-left text-xs space-y-1">
-                  <p className="font-bold text-slate-700">📍 Church Location:</p>
-                  <p className="text-slate-500">Global Flame Ministry Sanctuary, Jos, Plateau State, Nigeria.</p>
-                  <p className="font-bold text-slate-700 pt-2">⏰ Service Time:</p>
-                  <p className="text-slate-500">Atmosphere of Divine Presence — Every Tuesday at 5:00 PM</p>
-                </div>
-                <button type="button" onClick={closeVisitModal}
-                  className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold
-                    text-xs uppercase tracking-widest rounded-lg transition-colors">
-                  Got it, see you there!
-                </button>
-              </div>
-            )}
-
-            {locationType === 'outside' && (
-              <form onSubmit={handleVisitSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Would you like our ministry bus transport to pick you up?
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button type="button" onClick={() => setNeedsBus(true)}
-                      className={`py-3 text-center text-sm font-semibold rounded-lg border transition-all
-                        ${needsBus === true ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                      Yes, please
-                    </button>
-                    <button type="button" onClick={() => { setNeedsBus(false); setPickupLocation(''); }}
-                      className={`py-3 text-center text-sm font-semibold rounded-lg border transition-all
-                        ${needsBus === false ? 'border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                      No, I'll self drive
-                    </button>
-                  </div>
-                </div>
-                {needsBus === true && (
-                  <div className="transition-all animate-fade-in">
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Your Current Location / Pickup Address
-                    </label>
-                    <textarea
-                      required
-                      value={pickupLocation}
-                      onChange={(e) => setPickupLocation(e.target.value)}
-                      placeholder="Please specify your precise pickup point address, nearest landmarks, and city/state..."
-                      className="w-full min-h-[90px] bg-slate-50 border border-slate-200 rounded-lg p-3
-                        text-slate-800 text-sm focus:ring-2 focus:ring-fuchsia-400 focus:bg-white
-                        outline-none transition-all shadow-sm"
-                    />
-                  </div>
+function NextSteps() {
+  const [testimony, setTestimony] = useState(false);
+  const cardCls = 'group flex h-full flex-col rounded-lg border border-line bg-surface p-5 text-left transition-colors hover:border-line-strong sm:p-6';
+  return (
+    <Section space="sm" aria-labelledby="steps-title">
+      <Container>
+        <h2 id="steps-title" className="sr-only">How can we help?</h2>
+        <ul className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          {NEXT_STEPS.map((s) => {
+            const inner = (
+              <>
+                <span className="font-semibold text-ink group-hover:text-plum">{s.title}</span>
+                <span className="mt-1.5 text-[0.9375rem] text-body">{s.body}</span>
+                <span aria-hidden="true" className="mt-auto pt-4 text-plum transition-transform group-hover:translate-x-0.5">→</span>
+              </>
+            );
+            return (
+              <li key={s.title}>
+                {s.title === 'Share a testimony' ? (
+                  <button type="button" onClick={() => setTestimony(true)} className={`${cardCls} w-full`}>{inner}</button>
+                ) : (
+                  <Link to={s.to} className={cardCls}>{inner}</Link>
                 )}
-                <div className="flex gap-3 pt-2">
-                  <button type="button" onClick={() => setLocationType(null)}
-                    className="flex-1 py-3 border border-slate-200 hover:bg-slate-50 text-slate-600
-                      font-bold text-xs uppercase tracking-widest rounded-lg transition-colors">
-                    Back
-                  </button>
-                  <button type="submit"
-                    disabled={needsBus === null || (needsBus === true && !pickupLocation.trim())}
-                    className="flex-1 py-3 bg-fuchsia-600 hover:bg-fuchsia-700 disabled:bg-slate-200
-                      disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-xs
-                      uppercase tracking-widest rounded-lg shadow-md transition-colors">
-                    Submit Plan
-                  </button>
-                </div>
-              </form>
-            )}
+              </li>
+            );
+          })}
+        </ul>
+      </Container>
+      <TestimonyModal isOpen={testimony} onClose={() => setTestimony(false)} />
+    </Section>
+  );
+}
+
+function LatestMessages() {
+  const { data, isLoading, isError, refetch } = useQuery(latestSermonsQuery(3));
+  return (
+    <Section aria-labelledby="messages-title" tone="surface">
+      <Container>
+        <SectionHeading
+          id="messages-title"
+          title="The Word, for this season"
+          lead="Recent messages from Power Service, Morning Glory and our conferences."
+          action={<ArrowLink to="/sermons">Browse all messages</ArrowLink>}
+        />
+        {isLoading ? (
+          <LoadingRegion label="Loading messages" className="grid gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((i) => <SermonCardSkeleton key={i} />)}
+          </LoadingRegion>
+        ) : isError ? (
+          <ErrorState action={<button type="button" onClick={() => refetch()} className="font-semibold text-plum underline underline-offset-4">Try again</button>} />
+        ) : !data?.length ? (
+          <EmptyState
+            title="New messages are on their way."
+            description="Watch past services on our YouTube channel in the meantime."
+            action={<LinkButton href={CHURCH.social[2]} variant="secondary">Open YouTube</LinkButton>}
+          />
+        ) : (
+          <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
+            {data.map((s, i) => (
+              <li key={s.id} className={i > 0 ? 'md:block' : undefined}>
+                {/* Phones: the newest is large, the next two are compact rows. */}
+                <div className={i > 0 ? 'hidden md:block' : undefined}><SermonCard sermon={s} /></div>
+                {i > 0 && <div className="md:hidden"><SermonCard sermon={s} layout="row" /></div>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Container>
+    </Section>
+  );
+}
+
+function Story() {
+  return (
+    <Section space="lg" aria-labelledby="story-title">
+      <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-6">
+          <Photo
+            image={responsive('dadandmum.jpg')}
+            alt={`${LEADERS.senior.name} and ${LEADERS.co.name}`}
+            sizes="(min-width: 1024px) 600px, 100vw"
+            ratio="aspect-[4/3]"
+            position="50% 25%"
+          />
+          <p className="mt-3 text-sm text-muted">{LEADERS.senior.name} and {LEADERS.co.name}</p>
+        </div>
+        <div className="lg:col-span-6">
+          <Eyebrow className="mb-3">Our story</Eyebrow>
+          <h2 id="story-title" className="text-2xl sm:text-[2.25rem] sm:leading-[1.15]">A global mandate, birthed in prayer.</h2>
+          <p className="mt-5 text-body">{STORY}</p>
+          <figure className="mt-8 border-l-2 border-plum pl-5">
+            <blockquote className="text-xl font-medium leading-snug tracking-[-0.01em] text-ink">
+              “The strength of your victory is tied to the strength of your personal altar.”
+            </blockquote>
+            <figcaption className="mt-3 text-sm text-muted">{LEADERS.senior.name}</figcaption>
+          </figure>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            <ArrowLink to="/our-story">Read our story</ArrowLink>
+            <ArrowLink to="/senior-pastor">Meet our pastors</ArrowLink>
           </div>
         </div>
-      )}
-    </div>
+      </Container>
+    </Section>
   );
-};
+}
+
+function Beliefs() {
+  return (
+    <Section tone="surface" aria-labelledby="beliefs-title">
+      <Container className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-4">
+          <h2 id="beliefs-title" className="text-2xl sm:text-[2.25rem] sm:leading-[1.15]">Built on an unshakeable foundation</h2>
+          <p className="mt-4 text-body">Nine core convictions shape how we worship, teach and live. Here are four.</p>
+          <ArrowLink to="/core-beliefs" className="mt-6">See all nine</ArrowLink>
+        </div>
+        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+          {BELIEFS.map((b, i) => (
+            <li key={b.title} className="border-t border-line pt-5">
+              <p className="text-sm font-semibold text-muted tnum">0{i + 1}</p>
+              <h3 className="mt-2 text-lg font-semibold">{b.title}</h3>
+              <p className="mt-1.5 text-body">{b.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </Section>
+  );
+}
+
+function Ministries() {
+  const items = [
+    {
+      title: 'Daughters of Honour',
+      body: `Home of the Royal Priesthood International Conference. Led by ${LEADERS.co.name}.`,
+      to: '/ministries/daughters-of-honour',
+      image: responsive('images/HOO.jpg'),
+      position: '50% 35%',
+    },
+    {
+      title: 'Global Flame Youth',
+      body: 'Discipling nations into the measure of the stature of the fullness of Christ.',
+      to: '/youth',
+      image: responsive('images/slider2.jpg'),
+      position: '50% 30%',
+    },
+  ];
+  return (
+    <Section aria-labelledby="ministries-title">
+      <Container>
+        <SectionHeading id="ministries-title" title="Find your place to belong" action={<ArrowLink to="/ministries">All ministries</ArrowLink>} />
+        <ul className="grid gap-6 md:grid-cols-2">
+          {items.map((m) => (
+            <li key={m.title}>
+              <Link to={m.to} className="group block">
+                <Photo image={m.image} alt="" sizes="(min-width: 768px) 620px, 100vw" ratio="aspect-[3/2]" position={m.position} />
+                <h3 className="mt-4 text-xl font-semibold group-hover:text-plum">{m.title}</h3>
+                <p className="mt-1 text-body">{m.body}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </Section>
+  );
+}
+
+function GiveAndVisit() {
+  const contact = readChurchContact(import.meta.env);
+  return (
+    <Section tone="surface" space="lg" aria-labelledby="visit-title">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-7">
+          <h2 id="visit-title" className="text-2xl sm:text-[2.25rem] sm:leading-[1.15]">You’re welcome here</h2>
+          <p className="mt-4 max-w-xl text-body">
+            Come as you are. Join us for Power Service on Tuesday or Morning Glory on Saturday.
+          </p>
+          <dl className="mt-8 grid gap-6 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm font-semibold text-muted">Address</dt>
+              <dd className="mt-1 text-ink">{CHURCH.streetAddress.replace('Off', 'off')}, {CHURCH.locality}, {CHURCH.region}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-semibold text-muted">Call{contact.whatsappHref ? ' or WhatsApp' : ''}</dt>
+              <dd className="mt-1"><a href={contact.phoneHref} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-plum">{contact.phoneDisplay}</a></dd>
+            </div>
+            <div>
+              <dt className="text-sm font-semibold text-muted">Email</dt>
+              <dd className="mt-1"><a href={`mailto:${contact.email}`} className="break-all text-ink underline decoration-line-strong underline-offset-4 hover:decoration-plum">{contact.email}</a></dd>
+            </div>
+          </dl>
+          <div className="mt-8 flex flex-col gap-3 xs:flex-row">
+            <LinkButton href={MAPS_URL} size="lg">Get directions</LinkButton>
+            <LinkButton to="/plan-your-visit" variant="secondary" size="lg">Plan your visit</LinkButton>
+          </div>
+          <div className="mt-8 max-w-xl">
+            <Photo image={responsive('auditorium.jpg')} alt="The Global Flame auditorium at night" sizes="(min-width: 1024px) 640px, 100vw" ratio="aspect-[16/9]" />
+          </div>
+        </div>
+
+        <aside aria-labelledby="give-title" className="lg:col-span-5">
+          <Card padding="lg" className="bg-canvas">
+            <Eyebrow>Partner with us</Eyebrow>
+            <h2 id="give-title" className="mt-2 text-xl">Give tithes, offerings and seeds</h2>
+            <p className="mt-3 text-body">
+              Online giving by card, bank transfer and USSD is coming soon. Until then you can give by bank transfer; the
+              details are on the Give page.
+            </p>
+            <LinkButton to="/give" className="mt-6">How to give</LinkButton>
+          </Card>
+        </aside>
+      </Container>
+    </Section>
+  );
+}
+
+const Home: React.FC = () => (
+  <>
+    <SEO page="/" />
+    <Hero />
+    <ServiceStrip />
+    <FeaturedEvent />
+    <NextSteps />
+    <LatestMessages />
+    <Story />
+    <Beliefs />
+    <Ministries />
+    <GiveAndVisit />
+  </>
+);
 
 export default Home;
