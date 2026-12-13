@@ -43,6 +43,9 @@ export const sermonApi = {
     series?: string;
     isFeatured?: boolean;
     category?: 'Conference' | 'PowerService' | 'MorningGlory';
+    /** title | speaker | sermondate (default: newest first). */
+    sortBy?: 'title' | 'speaker' | 'sermondate';
+    isDescending?: boolean;
   }) =>
     api.get<ApiResponse<PagedResult<SermonDto>>>('/api/ministry/sermons', { params }),
 
