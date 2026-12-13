@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle, Loader } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { authApi } from '../../api/authApi';
 import { getErrorMessage } from '../../utils/apiError';
-import { responsive } from '../../utils/responsiveImage';
-import ResponsiveImage from '../../components/ResponsiveImage';
+import AuthShell from '../../components/auth/AuthShell';
+import { LinkButton } from '../../components/ui/Button';
+import { Spinner } from '../../components/ui/States';
 
 type State = { kind: 'working' } | { kind: 'done'; message: string } | { kind: 'failed'; message: string };
 
@@ -31,46 +30,26 @@ export default function ConfirmEmailPage() {
       .catch((err) => setState({ kind: 'failed', message: getErrorMessage(err, 'We could not confirm your email. Ask for a new link below.') }));
   }, [email, token]);
 
+  const title = state.kind === 'working' ? 'Confirming your email…' : state.kind === 'done' ? 'Email confirmed' : 'We couldn’t confirm your email';
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center px-4 py-16">
-      <Helmet>
-        <title>Confirm your email | Global Flame Ministry</title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
-      <div className="w-full max-w-md text-center">
-        <ResponsiveImage image={responsive('flames.jpg')} alt="Global Flame Ministry" className="w-14 h-14 rounded-full mx-auto mb-6 object-cover" />
-        <div role="status" aria-live="polite">
-          {state.kind === 'working' && (
-            <>
-              <Loader className="w-8 h-8 mx-auto mb-4 animate-spin text-fuchsia-600" aria-hidden="true" />
-              <h1 className="text-xl font-bold text-slate-900">Confirming your email…</h1>
-            </>
-          )}
-          {state.kind === 'done' && (
-            <>
-              <CheckCircle2 className="w-10 h-10 mx-auto mb-4 text-emerald-600" aria-hidden="true" />
-              <h1 className="text-xl font-bold text-slate-900 mb-2">Email confirmed</h1>
-              <p className="text-slate-600 mb-6">{state.message}</p>
-              <Link to="/login" className="inline-block px-6 py-3 bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold rounded-xl">
-                Sign in
-              </Link>
-            </>
-          )}
-          {state.kind === 'failed' && (
-            <>
-              <AlertTriangle className="w-10 h-10 mx-auto mb-4 text-amber-500" aria-hidden="true" />
-              <h1 className="text-xl font-bold text-slate-900 mb-2">We couldn't confirm your email</h1>
-              <p className="text-slate-600 mb-6">{state.message}</p>
-              <Link
-                to={email ? `/resend-confirmation?email=${encodeURIComponent(email)}` : '/resend-confirmation'}
-                className="inline-block px-6 py-3 bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold rounded-xl"
-              >
-                Send me a new link
-              </Link>
-            </>
-          )}
-        </div>
+    <AuthShell title={title}>
+      <div role="status" aria-live="polite">
+        {state.kind === 'working' && <Spinner label="Confirming your email" />}
+        {state.kind === 'done' && (
+          <>
+            <p className="text-body">{state.message}</p>
+            <LinkButton to="/login" block className="mt-6">Sign in</LinkButton>
+          </>
+        )}
+        {state.kind === 'failed' && (
+          <>
+            <p className="text-body">{state.message}</p>
+            <LinkButton to={email ? `/resend-confirmation?email=${encodeURIComponent(email)}` : '/resend-confirmation'} block className="mt-6">
+              Send me a new link
+            </LinkButton>
+          </>
+        )}
       </div>
-    </div>
+    </AuthShell>
   );
 }

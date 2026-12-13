@@ -27,6 +27,8 @@ const redesigned = import.meta.glob(
     '../pages/{Give,PlanYourVisit,Contact,PrayerRequestPage,CounsellingPage}.tsx',
     '../pages/{BlogPage,BlogPostDetail,Clips,ClipDetail,BookStore,AnnouncementsPage}.tsx',
     '../pages/{Ministries,MinistryDetail,SeriesDetail}.tsx',
+    '../pages/auth/*.tsx',
+    '../components/auth/*.tsx',
   ],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;

@@ -84,3 +84,13 @@ export function SuccessState({ title, description, action, className }: StatePro
     </div>
   );
 }
+
+/** A small inline spinner with a text label, for short waits that have no layout to skeleton. */
+export function Spinner({ label }: { label: string }) {
+  return (
+    <p className="flex items-center gap-3 text-body">
+      <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-line border-t-plum motion-reduce:animate-none" />
+      {label}…
+    </p>
+  );
+}

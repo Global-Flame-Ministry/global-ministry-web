@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useId,
+  useState,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -241,5 +242,41 @@ export const ChoiceGroup = forwardRef<HTMLInputElement, ChoiceGroupProps>(functi
         </p>
       )}
     </fieldset>
+  );
+});
+
+/** Password input with a Show/Hide button. Same props as TextField. */
+export const PasswordField = forwardRef<HTMLInputElement, Base & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>>(function PasswordField(
+  { label, hint, error, hideLabel, onNight, wrapperClassName, id, className, required, ...rest },
+  ref,
+) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const [shown, setShown] = useState(false);
+  return (
+    <FieldShell id={fid} label={label} hint={hint} error={error} required={required} hideLabel={hideLabel} onNight={onNight} className={wrapperClassName}>
+      <div className="relative">
+        <input
+          ref={ref}
+          id={fid}
+          type={shown ? 'text' : 'password'}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(fid, hint, error)}
+          className={cn(controlClasses(!!error), 'pr-20', className)}
+          {...rest}
+        />
+        <button
+          type="button"
+          onClick={() => setShown((s) => !s)}
+          aria-controls={fid}
+          aria-pressed={shown}
+          className="absolute inset-y-1 right-1 rounded px-3 text-sm font-semibold text-plum hover:bg-subtle"
+        >
+          {shown ? 'Hide' : 'Show'}
+          <span className="sr-only"> password</span>
+        </button>
+      </div>
+    </FieldShell>
   );
 });

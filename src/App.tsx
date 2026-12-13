@@ -121,12 +121,6 @@ const PublicLayout = ({ children, fullBleed }: { children: React.ReactNode; full
   );
 };
 
-const AuthLayout = ({ children }: { children: React.ReactNode }) => (
-  <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6">
-    <div className="mx-auto w-full max-w-md">{children}</div>
-  </div>
-);
-
 // CQ-004: an error in one page shows a message instead of blanking the site; navigating away clears it.
 const RouteErrorBoundary = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
@@ -236,24 +230,24 @@ const App: React.FC = () => {
             <Route path="/announcements"
               element={<PublicLayout fullBleed><Announcements /></PublicLayout>} />
               <Route path="/confirm-email-change"
-              element={<PublicLayout><ConfirmEmailChange/></PublicLayout>}
+              element={<ConfirmEmailChange />}
             />
             <Route path="/counselling"
               element={<PublicLayout fullBleed><CounsellingPage /></PublicLayout>} />
 
             {/* AUTH ROUTES */}
             <Route path="/login"
-              element={<AuthLayout><LoginPage /></AuthLayout>} />
+              element={<LoginPage />} />
             <Route path="/register"
-              element={<AuthLayout><RegisterPage /></AuthLayout>} />
+              element={<RegisterPage />} />
             <Route path="/forgot-password"
-              element={<AuthLayout><ForgotPasswordPage /></AuthLayout>} />
+              element={<ForgotPasswordPage />} />
             <Route path="/reset-password"
-              element={<AuthLayout><ResetPasswordPage /></AuthLayout>} />
+              element={<ResetPasswordPage />} />
             <Route path="/confirm-email"
-              element={<AuthLayout><ConfirmEmailPage /></AuthLayout>} />
+              element={<ConfirmEmailPage />} />
             <Route path="/resend-confirmation"
-              element={<AuthLayout><ResendConfirmPage /></AuthLayout>} />
+              element={<ResendConfirmPage />} />
 
             {/* PROTECTED ROUTES */}
             <Route element={<ProtectedRoute />}>
