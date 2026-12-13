@@ -173,11 +173,7 @@ const EventCard: React.FC<{
 
   return (
     <div className="bg-white relative">
-      <SEO
-        title="Events & Gatherings"
-        description="Upcoming events, conferences, and gatherings at Global Flame Ministry. Join us for worship and community."
-        url="https://www.globalflameministry.org/events"
-      />
+      <SEO page="/events" />
 
       {/* ── HERO ── */}
       <div className="bg-[#0a0a0a] py-24 md:py-32">

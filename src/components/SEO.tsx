@@ -1,70 +1,67 @@
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
+import { fullTitle, normalizePath } from '../seo/site';
+import { resolveHead, staticPageMeta, type JsonLd, type PageMeta } from '../seo/meta';
+import { jsonForScript } from '../seo/headHtml';
 
 interface SEOProps {
+  /** A fixed page from src/seo/pages.ts, e.g. "/about". */
+  page?: string;
   title?: string;
   description?: string;
   image?: string;
-  url?: string;
-  type?: string;
+  /** Site path for the canonical URL; defaults to the current path (SEO-002). */
+  path?: string;
+  type?: PageMeta['type'];
+  noindex?: boolean;
+  jsonLd?: JsonLd[];
 }
 
-const SEO: React.FC<SEOProps> = ({
-  title = 'Global Flame Ministry',
-  description = 'Raising a people of power who will manifest the kingdom and the realities of the fullness of Christ through the Spirit.',
-  image = 'https://www.globalflameministry.org/og-image.jpg',
-  url = 'https://www.globalflameministry.org',
-  type = 'website',
-}) => {
-  const fullTitle = title === 'Global Flame Ministry'
-    ? title
-    : `${title} | Global Flame Ministry`;
-
-  const orgSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Global Flame Ministry',
-    alternateName: 'GFM',
-    url: 'https://www.globalflameministry.org',
-    logo: 'https://www.globalflameministry.org/og-image.jpg',
-    description: 'Raising a people of power who will manifest the kingdom and the realities of the fullness of Christ through the Spirit.',
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Jos',
-      addressRegion: 'Plateau',
-      addressCountry: 'NG',
-    },
-    sameAs: [
-      'https://www.facebook.com/globalflameministry',
-      'https://www.instagram.com/globalflameministry',
-      'https://www.youtube.com/@globalflameministry',
-    ],
+/**
+ * Page head: title, description, canonical and og:url (from the path, always on www), Open Graph and
+ * Twitter tags, and JSON-LD (the Church on every page plus the page's own). The build writes the same
+ * tags into each public page's HTML (see vite.config.ts), so they are there before JavaScript runs.
+ */
+const SEO: React.FC<SEOProps> = ({ page, title, description, image, path, type, noindex, jsonLd }) => {
+  const { pathname } = useLocation();
+  const base = page ? staticPageMeta(page) : undefined;
+  const meta: PageMeta = {
+    title: title ?? base?.title ?? 'Global Flame Ministry',
+    description: description ?? base?.description ?? '',
+    path: normalizePath(path ?? page ?? pathname),
+    image: image ?? base?.image,
+    type,
+    noindex,
+    jsonLd,
   };
+  const h = resolveHead(meta, fullTitle);
 
   return (
     <Helmet>
-      <title>{fullTitle}</title>
-      <meta name="description" content={description} />
-      <meta name="robots" content="index, follow" />
-      <link rel="canonical" href={url} />
+      <title>{h.title}</title>
+      <meta name="description" content={h.description} />
+      <meta name="robots" content={h.robots} />
+      <link rel="canonical" href={h.canonical} />
 
       {/* Open Graph (Facebook, WhatsApp, LinkedIn) */}
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
-      <meta property="og:image" content={image} />
-      <meta property="og:url" content={url} />
-      <meta property="og:type" content={type} />
+      <meta property="og:title" content={h.title} />
+      <meta property="og:description" content={h.description} />
+      <meta property="og:image" content={h.image} />
+      <meta property="og:url" content={h.canonical} />
+      <meta property="og:type" content={h.type} />
       <meta property="og:site_name" content="Global Flame Ministry" />
+      <meta property="og:locale" content="en_NG" />
 
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:title" content={h.title} />
+      <meta name="twitter:description" content={h.description} />
+      <meta name="twitter:image" content={h.image} />
 
-      {/* Structured Data (JSON-LD) */}
-      <script type="application/ld+json">
-        {JSON.stringify(orgSchema)}
-      </script>
+      {/* Structured data (JSON-LD) */}
+      {h.jsonLd.map((d, i) => (
+        <script key={i} type="application/ld+json">{jsonForScript(d)}</script>
+      ))}
     </Helmet>
   );
 };

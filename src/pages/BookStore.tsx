@@ -210,11 +210,7 @@ const Bookstore: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24 pb-20">
-      <SEO
-        title="Books & Resources"
-        description="Kingdom literature and recommended books from Global Flame Book Store."
-        url="https://www.globalflameministry.org/books"
-      />
+      <SEO page="/books" />
 
       <BooksIntro />
 

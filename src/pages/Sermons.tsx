@@ -90,11 +90,7 @@ const Sermons: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title="Message Archive | Global Flame Ministry"
-        description="Browse our complete collection of sermon series, teachings, and messages from Global Flame Ministry."
-        url="https://www.globalflameministry.org/sermons"
-      />
+      <SEO page="/sermons" />
 
       {/* ─── HERO ─── */}
       <section className="relative h-[320px] flex items-center justify-center overflow-hidden bg-[#09090b]">

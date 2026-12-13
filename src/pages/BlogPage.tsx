@@ -61,11 +61,7 @@ const BlogPage: React.FC = () => {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap');
       `}</style>
-      <SEO
-        title="Blog — Stories & Insights"
-        description="Inspiring stories, spiritual insights, and community updates from Global Flame Ministry."
-        url="https://www.globalflameministry.org/blog"
-      />
+      <SEO page="/blog" />
 
       <section className="max-w-[1280px] mx-auto px-5 md:px-16 pt-10 pb-6">
         <span className="inline-flex items-center gap-2 rounded-full bg-[#f3f3f9] px-3 py-1

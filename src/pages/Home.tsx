@@ -303,11 +303,7 @@ const Home: React.FC = () => {
         .font-sans  { font-family: 'Inter', sans-serif; }
       `}</style>
 
-      <SEO
-        title="Global Flame Ministry"
-        description="Raising a people of power who will manifest the kingdom. Join us for worship, sermons, and community at Global Flame Ministry in Jos, Nigeria."
-        url="https://www.globalflameministry.org"
-      />
+      <SEO page="/" />
 
       {/* ── HERO ────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-black max-w-full" style={{ isolation: 'isolate' }}>

@@ -11,6 +11,7 @@ import { ministryApi } from '../api/ministryApi';
 import type { EventDto } from '../types';
 import { useAuth } from '../context/useAuthContext';
 import { formatDate as lagosFormatDate } from '../utils/dates';
+import { ministryMeta } from '../seo/meta';
 
 // The slug must match exactly what the admin entered in the dashboard.
 // If they ever rename the ministry, update this constant.
@@ -351,12 +352,7 @@ const MinistryDetail: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEO
-        title={ministry.name}
-        description={ministry.shortDescription}
-        image={ministry.coverImageUrl || undefined}
-        url={`https://www.globalflameministry.org/ministries/${ministry.slug}`}
-      />
+      <SEO {...ministryMeta(ministry)} />
 
       {/* ── HERO ── */}
       <div className="relative min-h-[55vh] sm:min-h-[65vh] md:h-[70vh]

@@ -32,11 +32,7 @@ const About: React.FC = () => {
 
   return (
     <div className="bg-[#fcfcfc] selection:bg-brand-100">
-      <SEO
-        title="About Global Flame Ministry"
-        description="Learn about Global Flame Ministry, our story, leadership, and core beliefs."
-        url="https://www.globalflameministry.org/about"
-      />
+      <SEO page="/about" />
       
       {/* 1. CINEMATIC CRUISE-STYLE HERO */}
       <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">

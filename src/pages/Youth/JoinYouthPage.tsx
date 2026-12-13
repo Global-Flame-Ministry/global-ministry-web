@@ -72,7 +72,7 @@ const JoinYouthPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center
                     justify-center px-4 py-16">
-      <SEO title="Join Youth Community" description="Join the Global Flame Ministry Youth Community and connect with other passionate believers." url="https://www.globalflameministry.org/youth/join" />
+      <SEO title="Join Youth Community" description="Join the Global Flame Ministry Youth Community and connect with other passionate believers." />
       <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl
                       border-t-8 border-fuchsia-600 overflow-hidden">
 

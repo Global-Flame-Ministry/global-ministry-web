@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { sermonApi } from '../api/sermonApi';
 import { formatDate as lagosFormatDate } from '../utils/dates';
+import { sermonMeta } from '../seo/meta';
 
 const SermonPlayer: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -108,13 +109,7 @@ const SermonPlayer: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={`${sermon.title} — ${sermon.speaker}`}
-        description={sermon.description || `Watch "${sermon.title}" delivered by ${sermon.speaker}`}
-        image={sermon.imageUrl || undefined}
-        url={`https://www.globalflameministry.org/sermons/${sermon.slug || sermon.id}`}
-        type="article"
-      />
+      <SEO {...sermonMeta(sermon)} />
 
       <main className="bg-[#f9f9ff] text-[#1a1c20] antialiased flex-1 pt-24 pb-16 px-4 sm:px-8 max-w-[1280px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

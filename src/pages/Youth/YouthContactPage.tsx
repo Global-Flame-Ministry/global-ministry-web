@@ -54,7 +54,7 @@ const YouthContactPage: FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
-      <SEO title="Youth Contact" description="Get in touch with the Global Flame Ministry Youth Community. We'd love to hear from you." url="https://www.globalflameministry.org/youth/contact" />
+      <SEO page="/youth/contact" />
 
 
       {/* Hero */}

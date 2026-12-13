@@ -109,11 +109,7 @@ const PlanYourVisit: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEO
-        title="Plan Your Visit – Global Flame Ministry"
-        description="Plan your visit to Global Flame Ministry. Learn about our services, location, and how we can welcome you."
-        url="https://www.globalflameministry.org/plan-your-visit"
-      />
+      <SEO page="/plan-your-visit" />
 
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <div className="relative min-h-screen md:min-h-[70vh] flex items-end overflow-hidden">

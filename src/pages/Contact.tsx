@@ -70,11 +70,7 @@ const Contact: React.FC = () => {
 
   return (
     <div className="pt-20 min-h-screen bg-white">
-      <SEO
-        title="Contact Us"
-        description="Get in touch with Global Flame Ministry. Find us at Zarmaganda, Diye, Off Rayfield Road, Jos, Plateau State, Nigeria."
-        url="https://www.globalflameministry.org/contact"
-      />
+      <SEO page="/contact" />
       <div className="px-8 pt-8">
         <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 px-8 py-4 border-2 border-slate-200 text-slate-700 font-bold uppercase tracking-widest text-xs hover:border-fuchsia-300 hover:text-fuchsia-600 transition-all duration-200 rounded-lg cursor-pointer">
           <ArrowLeft className="w-4 h-4" /> Back

@@ -9,6 +9,7 @@ import {
 import { sermonApi } from '../api/sermonApi';
 import SmartImage from '../components/SmartImage';
 import { formatDate as lagosFormatDate } from '../utils/dates';
+import { sermonMeta } from '../seo/meta';
 
 const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
@@ -120,13 +121,7 @@ const getEmbedUrl = (url: string): string => {
 
   return (
     <>
-      <SEO
-        title={`${activeSermon.title} — ${activeSermon.speaker}`}
-        description={activeSermon.description || `Watch "${activeSermon.title}" delivered by ${activeSermon.speaker}`}
-        image={activeSermon.imageUrl || undefined}
-        url={`https://www.globalflameministry.org/sermons/${activeSermon.slug || activeSermon.id}`}
-        type="article"
-      />
+      <SEO {...sermonMeta(activeSermon)} />
 
       <main className="bg-[#f9f9ff] text-[#1a1c20] antialiased flex-1 pt-24 pb-16 px-4 sm:px-8 w-full min-h-[calc(100dvh-12rem)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

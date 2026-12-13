@@ -12,6 +12,8 @@ import EventTimingBadge from '../components/EventTimingBadge';
 import { getReadTime } from '../utils/readTime';
 import ContentBlock from '../components/blog/ContentBlock';
 import { formatDate } from '../utils/dates';
+import { blogMeta } from '../seo/meta';
+import { canonicalUrl } from '../seo/site';
 
 function AuthorAvatar({ name, size = 'md' }: { name: string; size?: 'md' | 'lg' }) {
   const initials = name
@@ -98,20 +100,14 @@ const BlogPostDetail: React.FC = () => {
     year: 'numeric',
   });
   const readTime = getReadTime(post.blocks);
-  const absoluteUrl = typeof window !== 'undefined' ? `${window.location.origin}/blog/${post.slug}` : `https://www.globalflameministry.org/blog/${post.slug}`;
+  const absoluteUrl = canonicalUrl(`/blog/${post.slug}`); // shares point at www, not the host it was opened on
 
   return (
     <div className="min-h-screen bg-[#f9f9ff] pt-20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap');
       `}</style>
-      <SEO
-        title={post.title}
-        description={post.excerpt || post.title}
-        image={post.coverImageUrl || undefined}
-        url={absoluteUrl}
-        type="article"
-      />
+      <SEO {...blogMeta(post)} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="mb-8">

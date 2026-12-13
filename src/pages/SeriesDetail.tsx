@@ -7,6 +7,7 @@ import { Play, Headphones, Film, ArrowLeft, Home, Clapperboard, User, Loader } f
 import { sermonApi } from '../api/sermonApi';
 import type { SermonDto } from '../types';
 import { formatDate as lagosFormatDate } from '../utils/dates';
+import { seriesMeta } from '../seo/meta';
 
 const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
 
@@ -60,11 +61,7 @@ const SeriesDetail: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title={`${decodedSeries || 'Series'} | Message Archive`}
-        description={decodedSeries ? `Explore messages from the ${decodedSeries} series.` : 'Browse our full sermon archive.'}
-        url={`https://www.globalflameministry.org/sermons/series/${seriesSlug}`}
-      />
+      <SEO {...seriesMeta(seriesSlug ?? '', decodedSeries)} />
 
       {/* ─── HEADER ─── */}
       <header className="mb-12 bg-[#f9f9ff] pt-32 pb-0 px-4 sm:px-8 max-w-[1280px] mx-auto w-full">

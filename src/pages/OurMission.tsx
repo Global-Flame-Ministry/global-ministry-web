@@ -43,11 +43,7 @@ const OurMission: React.FC = () => {
   const rNav = useReveal(500);
   return (
     <div className="min-h-screen bg-white pt-28 pb-20">
-      <SEO
-        title="Our Mission"
-        description="Learn about Global Flame Ministry's mission and vision to empower believers and transform communities."
-        url="https://www.globalflameministry.org/our-mission"
-      />
+      <SEO page="/our-mission" />
 
       {/* ================= HEADER ================= */}
       <div ref={rHeader} style={transitionStyle} className="text-center max-w-3xl mx-auto px-6 mb-16">

@@ -32,7 +32,15 @@ describe('vercel.json security headers (SEC-007)', () => {
     expect(csp).not.toContain('api.cloudinary.com');
   });
 
-  it('keeps the SPA and sitemap rewrites', () => {
-    expect(config.rewrites.map((r) => r.source)).toEqual(['/sitemap.xml', '/(.*)']);
+  it('has no catch-all rewrite, so unknown URLs get the 404 page with HTTP 404 (SEO-004)', () => {
+    expect(config.rewrites.map((r) => r.source)).not.toContain('/(.*)');
+    expect(config.rewrites.every((r) => r.destination === '/spa.html')).toBe(true);
+    // The old rewrite pointed at a serverless function that doesn't exist; sitemap.xml is a built file now.
+    expect(config.rewrites.map((r) => r.source)).not.toContain('/sitemap.xml');
+  });
+
+  it('no longer allows the dead via.placeholder.com image host', () => {
+    const csp = header('Content-Security-Policy') ?? header('Content-Security-Policy-Report-Only')!;
+    expect(csp).not.toContain('via.placeholder.com');
   });
 });

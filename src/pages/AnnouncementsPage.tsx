@@ -119,11 +119,7 @@ const AnnouncementsPage: React.FC = () => {
   // ── RENDER ─────────────────────────────────────────────────────────────────
   return (
     <div className="bg-[#fafafa] min-h-screen font-sans selection:bg-fuchsia-100">
-      <SEO
-        title="Announcements"
-        description="Latest announcements and updates from Global Flame Ministry."
-        url="https://www.globalflameministry.org/announcements"
-      />
+      <SEO page="/announcements" />
 
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <section className="bg-[#0a0a0a] pt-32 pb-20 relative overflow-hidden">

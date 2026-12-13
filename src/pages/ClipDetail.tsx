@@ -9,6 +9,8 @@ import { getClipPoster } from '../utils/clipPoster';
 import ContentBlock from '../components/blog/ContentBlock';
 import ShareButtons from '../components/blog/ShareButtons';
 import { heroApi } from '../api/heroApi';
+import { clipMeta } from '../seo/meta';
+import { canonicalUrl } from '../seo/site';
 
 const ClipDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -57,21 +59,13 @@ const ClipDetail: React.FC = () => {
     );
   }
 
-  const absoluteUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/clips/${clip.slug}`
-    : `https://www.globalflameministry.org/clips/${clip.slug}`;
+  const absoluteUrl = canonicalUrl(`/clips/${clip.slug || slug}`); // shares point at www
   const poster = clip.url ? getClipPoster(clip.url) : undefined;
   const moreClips = allClips.filter((c) => c.slug && c.slug !== clip.slug).slice(0, 3);
 
   return (
     <div className="min-h-screen bg-[#f9f9ff] pt-24 pb-24">
-      <SEO
-        title={clip.title ?? 'Short Clip'}
-        description={clip.subtitle ?? 'Watch a short clip from Global Flame Ministry.'}
-        image={poster}
-        url={absoluteUrl}
-        type="video.other"
-      />
+      <SEO {...clipMeta({ ...clip, slug: clip.slug || slug || '' }, poster)} />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-8">
         <Link

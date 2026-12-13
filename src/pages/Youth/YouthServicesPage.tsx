@@ -35,7 +35,7 @@ const HOW_WE_SERVE_STEPS = [
 const YouthServicesPage: FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
-      <SEO title="Youth Services" description="Discover the services and ministries available through the Global Flame Youth Community." url="https://www.globalflameministry.org/youth/services" />
+      <SEO page="/youth/services" />
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-fuchsia-800 to-purple-900

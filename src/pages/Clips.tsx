@@ -95,11 +95,7 @@ const Clips: React.FC = () => {
 
   return (
     <>
-      <SEO
-        title="Short Clips"
-        description="Watch short video clips from Global Flame Ministry — moments of worship, teaching, and life together."
-        url="https://www.globalflameministry.org/clips"
-      />
+      <SEO page="/clips" />
 
       {/* ─── HERO ─── */}
       <section className="relative pt-32 pb-14 bg-gradient-to-b from-[#5b0064] to-[#712ae2]">

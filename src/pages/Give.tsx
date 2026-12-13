@@ -40,11 +40,7 @@ export default function GivePage() {
 
   return (
     <>
-      <SEO
-        title="Give"
-        description="Support the work of Global Flame Ministry. Online giving is coming soon; give by bank transfer or in person, or contact us about giving."
-        url="https://www.globalflameministry.org/give"
-      />
+      <SEO page="/give" />
       <main className="min-h-screen bg-[#f9f9ff] pt-24 pb-20">
         <div className="max-w-3xl mx-auto px-4 md:px-8">
           {/* ── Heading ── */}

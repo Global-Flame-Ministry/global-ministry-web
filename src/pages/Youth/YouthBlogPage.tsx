@@ -121,7 +121,7 @@ const YouthBlogPage: FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
-      <SEO title="Youth Blog" description="Stories, insights, and updates from the Global Flame Ministry Youth Community." url="https://www.globalflameministry.org/youth/blog" />
+      <SEO page="/youth/blog" />
 
       {/* Hero */}
       <section className="bg-gradient-to-r from-purple-800 to-fuchsia-900

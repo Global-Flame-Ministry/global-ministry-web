@@ -166,11 +166,7 @@ const PrayerRequestPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEO
-        title="Prayer Requests"
-        description="Submit your prayer request to Global Flame Ministry. We believe in the power of prayer."
-        url="https://www.globalflameministry.org/prayer-request"
-      />
+      <SEO page="/prayer-request" />
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <div className="bg-[#0a0a0a] pt-32 pb-20 px-6">

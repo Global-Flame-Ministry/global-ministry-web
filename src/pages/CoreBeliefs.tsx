@@ -76,11 +76,7 @@ const CoreBeliefs: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pt-28 pb-20">
-      <SEO
-        title="Core Beliefs"
-        description="Explore the foundational beliefs that guide Global Flame Ministry."
-        url="https://www.globalflameministry.org/core-beliefs"
-      />
+      <SEO page="/core-beliefs" />
       {/* Slightly narrower container so cards don't stretch too wide — adds natural center breathing room */}
       <div className="max-w-5xl mx-auto px-8">
 

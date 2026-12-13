@@ -46,11 +46,7 @@ const OurStory: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pt-28 pb-20">
-      <SEO
-        title="Our Story"
-        description="Discover the founding story of Global Flame Ministry and how it has grown into a vibrant global movement."
-        url="https://www.globalflameministry.org/our-story"
-      />
+      <SEO page="/our-story" />
       <div className="max-w-4xl mx-auto px-6">
 
         {/* Label */}
