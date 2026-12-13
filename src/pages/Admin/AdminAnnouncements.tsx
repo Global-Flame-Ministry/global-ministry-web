@@ -125,11 +125,11 @@ const AdminAnnouncements = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Announcements</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Announcements</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -137,13 +137,13 @@ const AdminAnnouncements = () => {
             <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
           </button>
           <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent">
             <Plus className="w-4 h-4" /> New
           </button>
         </div>
       </div>
 
-      <div className={`px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
+      <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input type="text" placeholder="Search by title..." value={search}
@@ -166,7 +166,7 @@ const AdminAnnouncements = () => {
         </select>
       </div>
 
-      <div className="px-8 py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-16 rounded-lg ${t.skeleton}`} />)}
@@ -183,12 +183,12 @@ const AdminAnnouncements = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{a.title}</p>
-                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex-shrink-0 ${
                       a.isPublished ? 'bg-success-tint text-success' : 'bg-subtle text-muted'
                     }`}>
                       {a.isPublished ? 'Published' : 'Draft'}
                     </span>
-                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum flex-shrink-0">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum flex-shrink-0">
                       {a.module}
                     </span>
                   </div>
@@ -241,20 +241,20 @@ const AdminAnnouncements = () => {
             </div>
             <div className="px-6 py-5 space-y-4">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Title</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Title</label>
                 <input type="text" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                   placeholder="Announcement title"
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Content</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Content</label>
                 <textarea rows={4} value={form.content} onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
                   placeholder="Announcement content..."
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all resize-none ${t.modalInput}`} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                     Module {!!editing && <span className="normal-case font-normal opacity-50">(cannot change)</span>}
                   </label>
                   <select value={form.module} onChange={e => setForm(f => ({ ...f, module: e.target.value }))}
@@ -264,7 +264,7 @@ const AdminAnnouncements = () => {
                   </select>
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Category</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Category</label>
                   <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}

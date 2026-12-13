@@ -14,7 +14,7 @@ interface AudioUploadProps {
  */
 const AudioUpload: React.FC<AudioUploadProps> = ({ value, onChange, label = 'Audio' }) => (
   <div className="space-y-2">
-    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
+    <p className="text-xs font-semibold text-muted">{label}</p>
     {value ? (
       <div className="flex items-center gap-3 p-3 rounded-lg border border-line">
         <Music className="w-4 h-4 text-plum shrink-0" aria-hidden="true" />

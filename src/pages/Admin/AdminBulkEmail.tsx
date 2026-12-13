@@ -46,7 +46,7 @@ const AdminBulkEmail = () => {
     card:       'bg-surface border-line',
     row:        'bg-surface hover:bg-canvas border-line',
     btnGhost:   'bg-subtle hover:bg-line',
-    modal:      'bg-surface border-line  text-ink',
+    modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
     skeleton:   'bg-subtle',
@@ -228,12 +228,12 @@ const AdminBulkEmail = () => {
 
   // ── RENDER ─────────────────────────────────────────────────────────────────
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* ── HEADER ──────────────────────────────────────────────────────── */}
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Bulk Email</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Bulk email</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -245,7 +245,7 @@ const AdminBulkEmail = () => {
           </button>
           <button
             onClick={() => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); }}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent"
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent"
           >
             <Mail className="w-4 h-4" /> Compose
           </button>
@@ -253,7 +253,7 @@ const AdminBulkEmail = () => {
       </div>
 
       {/* ── STATS CARDS ─────────────────────────────────────────────────── */}
-      <div className="px-8 pt-6 grid grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {[
           { icon: <Send className="w-4 h-4 text-plum" />,  bg: 'bg-plum-tint', label: 'Emails Sent',         value: isLoadingStats ? null : stats?.totalEmailsSent ?? 0 },
           { icon: <Users className="w-4 h-4 text-plum" />,    bg: 'bg-plum-tint',    label: 'Recipients Sent To',   value: isLoadingStats ? null : stats?.totalRecipientsReached ?? 0 },
@@ -263,7 +263,7 @@ const AdminBulkEmail = () => {
           <div key={i} className={`border rounded-lg p-5 ${t.card}`}>
             <div className="flex items-center gap-3 mb-2">
               <div className={`p-2 rounded-lg ${card.bg}`}>{card.icon}</div>
-              <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>{card.label}</span>
+              <span className={`text-xs font-bold   ${t.subtext}`}>{card.label}</span>
             </div>
             {card.value === null
               ? <div className={`h-7 w-20 rounded animate-pulse ${t.skeleton}`} />
@@ -274,7 +274,7 @@ const AdminBulkEmail = () => {
       </div>
 
       {/* ── FILTERS ─────────────────────────────────────────────────────── */}
-      <div className={`px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
+      <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input
@@ -300,7 +300,7 @@ const AdminBulkEmail = () => {
       </div>
 
       {/* ── HISTORY LIST ────────────────────────────────────────────────── */}
-      <div className="px-8 py-6">
+      <div>
         {isLoadingHistory ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
@@ -313,7 +313,7 @@ const AdminBulkEmail = () => {
             <p className={t.subtext}>No emails sent yet</p>
             <button
               onClick={() => setShowCompose(true)}
-              className="mt-4 text-plum text-sm font-bold uppercase tracking-[0.08em]"
+              className="mt-4 text-plum text-sm font-bold"
             >
               Compose your first email
             </button>
@@ -331,15 +331,15 @@ const AdminBulkEmail = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{email.subject}</p>
-                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(email.status)}`}>
+                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${statusBadge(email.status)}`}>
                       {STATUS_LABELS[email.status] ?? email.status}
                     </span>
-                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-subtle text-muted`}>
+                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full bg-subtle text-muted`}>
                       {email.targetGroup}
                     </span>
                     {/* Image indicator */}
                     {!!email.imageUrl && (
-                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex items-center gap-1 bg-plum-tint text-plum`}>
+                      <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex items-center gap-1 bg-plum-tint text-plum`}>
                         <ImageIcon className="w-2.5 h-2.5" /> Image
                       </span>
                     )}
@@ -454,7 +454,7 @@ const AdminBulkEmail = () => {
 
               {/* Subject */}
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Subject *
                 </label>
                 <input
@@ -468,7 +468,7 @@ const AdminBulkEmail = () => {
 
               {/* Target Group */}
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Send To *
                 </label>
                 <div
@@ -504,7 +504,7 @@ const AdminBulkEmail = () => {
               {/* Custom emails */}
               {form.targetGroup === 'Custom' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                     Email Addresses *
                   </label>
                   <textarea
@@ -521,7 +521,7 @@ const AdminBulkEmail = () => {
               {/* Message body */}
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] ${t.label}`}>Message *</label>
+                  <label className={`text-xs font-bold   ${t.label}`}>Message *</label>
                   <span className={`text-xs ${charCount > 5000 ? 'text-danger' : t.label}`}>
                     {charCount} characters
                   </span>
@@ -543,7 +543,7 @@ const AdminBulkEmail = () => {
 
               {/* ── IMAGE UPLOAD (replaces Image URL input) ───────────── */}
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Email Image <span className={`normal-case font-normal ${t.mutedtext}`}>(optional)</span>
                 </label>
                 <ImageUpload purpose="email"
@@ -576,7 +576,7 @@ const AdminBulkEmail = () => {
                 </div>
                 {!!isScheduled && (
                   <div className="mt-3">
-                    <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                    <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                       Send Date & Time *
                     </label>
                     <input
@@ -673,9 +673,9 @@ const AdminBulkEmail = () => {
                     style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 10px', border: '2px solid rgba(255,255,255,0.3)' }}
                     onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                   />
-                  <h1 style={{ color: 'white', margin: 0, fontSize: 18, fontWeight: 'bold', letterSpacing: 1 }}>
+                  <p style={{ color: 'white', margin: 0, fontSize: 18, fontWeight: 'bold', letterSpacing: 1 }}>
                     GLOBAL FLAME MINISTRY
-                  </h1>
+                  </p>
                   <p style={{ color: 'rgba(255,255,255,0.8)', margin: '4px 0 0', fontSize: 9 }}>
                     Raising a people of power who will manifest the kingdom...
                   </p>

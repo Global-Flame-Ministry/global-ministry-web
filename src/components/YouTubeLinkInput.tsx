@@ -23,7 +23,7 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
 
   return (
     <div className="space-y-2">
-      {!!label && <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>}
+      {!!label && <p className="text-xs font-semibold text-muted">{label}</p>}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-danger" aria-hidden="true" />

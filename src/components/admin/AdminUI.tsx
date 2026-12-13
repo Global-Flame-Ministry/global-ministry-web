@@ -9,8 +9,8 @@ export function AdminPage({ children, className }: { children: ReactNode; classN
 /** Page title, one-line description and the page's main actions (e.g. "New sermon"). */
 export function AdminHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
+      <div className="shrink-0">
         <h1 className="text-2xl sm:text-[1.75rem]">{title}</h1>
         {!!description && <p className="mt-1.5 text-[0.9375rem] text-muted">{description}</p>}
       </div>

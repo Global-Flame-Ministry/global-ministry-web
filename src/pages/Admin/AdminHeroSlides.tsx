@@ -51,7 +51,7 @@ const AdminHeroSlides = () => {
     input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
     row:        'bg-surface hover:bg-canvas border-line',
     btnGhost:   'bg-subtle hover:bg-line',
-    modal:      'bg-surface border-line  text-ink',
+    modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
     toggle:     'bg-subtle',
@@ -307,11 +307,11 @@ const AdminHeroSlides = () => {
   };
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Hero Slides</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Home hero</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{slides.length} total</span>
@@ -319,13 +319,13 @@ const AdminHeroSlides = () => {
             <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
           </button>
           <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent">
             <Plus className="w-4 h-4" /> New
           </button>
         </div>
       </div>
 
-      <div className={`px-8 py-4 border-b ${t.border}`}>
+      <div className="mb-6">
         <p className={`text-sm ${t.subtext}`}>
           Photos rotate on the homepage hero every {HERO_ROTATION_MS / 1000} seconds (by display order).
           Featured home events appear first, ahead of these image slides. Video clips are listed on the
@@ -333,7 +333,7 @@ const AdminHeroSlides = () => {
         </p>
       </div>
 
-      <div className="px-8 py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(4)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />)}
@@ -374,7 +374,7 @@ const AdminHeroSlides = () => {
                       ? <img src={youTubeThumbnail(s.url)} alt={s.title ?? 'Clip'} loading="lazy" className="w-full h-full object-cover" />
                       : <video src={s.url} poster={getPosterUrl(s.url)} muted preload="metadata" className="w-full h-full object-cover" />
                   )}
-                  <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-night/60 text-white text-xs font-bold uppercase flex items-center gap-1">
+                  <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-night/60 text-white text-xs font-bold flex items-center gap-1">
                     {s.mediaType === 'Image' ? <ImageIcon className="w-2.5 h-2.5" /> : <Film className="w-2.5 h-2.5" />}
                     {s.mediaType}
                   </div>
@@ -383,21 +383,21 @@ const AdminHeroSlides = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{s.title || 'Untitled slide'}</p>
-                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex-shrink-0 ${
                       s.isActive ? 'bg-success-tint text-success' : 'bg-subtle text-muted'
                     }`}>
                       {s.isActive ? 'Active' : 'Inactive'}
                     </span>
-                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum flex-shrink-0">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum flex-shrink-0">
                       Order {s.displayOrder}
                     </span>
                     {s.mediaType === 'Video' && !!s.isFeatured && (
-                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-warning-tint text-warning flex-shrink-0 flex items-center gap-1">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-tint text-warning flex-shrink-0 flex items-center gap-1">
                         <Star className="w-2.5 h-2.5 fill-current" /> Featured
                       </span>
                     )}
                     {s.mediaType === 'Video' && !!s.hasWriteUp && (
-                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum flex-shrink-0 flex items-center gap-1">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum flex-shrink-0 flex items-center gap-1">
                         <FileText className="w-2.5 h-2.5" /> Write-up
                       </span>
                     )}
@@ -449,7 +449,7 @@ const AdminHeroSlides = () => {
             {/* Scrollable body */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Media Type</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Media Type</label>
                 <div className="grid grid-cols-2 gap-2">
                   {/* New slides are images only; the Video option appears only when editing an existing video slide. */}
                   {(editing?.mediaType === 'Video' ? (['Image', 'Video'] as const) : (['Image'] as const)).map(type => (
@@ -463,7 +463,7 @@ const AdminHeroSlides = () => {
                         isFeatured: type === 'Video' ? f.isFeatured : false,
                         ...(type === 'Video' ? { label: '', buttonText: '' } : {}),
                       }))}
-                      className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-all ${
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-lg text-sm font-bold   transition-all ${
                         form.mediaType === type
                           ? 'bg-plum text-on-accent border-plum'
                           : `${t.modalInput} hover:border-plum`
@@ -477,7 +477,7 @@ const AdminHeroSlides = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   {form.mediaType === 'Image'
                     ? `Photo — rotates with the others every ${HERO_ROTATION_MS / 1000} seconds`
                     : 'Video Clip'}
@@ -506,7 +506,7 @@ const AdminHeroSlides = () => {
 
               {form.mediaType === 'Image' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Label (small text above the title)</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Label (small text above the title)</label>
                   <input type="text" value={form.label ?? ''} onChange={e => setForm(f => ({ ...f, label: e.target.value }))}
                     placeholder="Small text above the title (optional)" maxLength={60}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
@@ -516,7 +516,7 @@ const AdminHeroSlides = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                     Title{form.mediaType === 'Video' && <span className="text-plum"> *</span>}
                   </label>
                   <input type="text" value={form.title ?? ''} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
@@ -530,14 +530,14 @@ const AdminHeroSlides = () => {
                   </p>
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Display Order</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Display Order</label>
                   <input type="number" value={form.displayOrder} onChange={e => setForm(f => ({ ...f, displayOrder: Number(e.target.value) }))}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                 </div>
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Subtitle</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Subtitle</label>
                 <input type="text" value={form.subtitle ?? ''} onChange={e => setForm(f => ({ ...f, subtitle: e.target.value }))}
                   maxLength={300}
                   placeholder={form.mediaType === 'Video' ? 'Short summary (optional)' : 'Short caption (optional)'}
@@ -551,7 +551,7 @@ const AdminHeroSlides = () => {
 
               {form.mediaType === 'Video' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Write-up / Content</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Write-up / Content</label>
                   <textarea
                     value={writeUp}
                     onChange={e => { writeUpTouchedRef.current = true; setWriteUp(e.target.value); }}
@@ -572,7 +572,7 @@ const AdminHeroSlides = () => {
               )}
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Target Link</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Target Link</label>
                 <input type="text" value={form.targetUrl ?? ''} onChange={e => setForm(f => ({ ...f, targetUrl: e.target.value }))}
                   maxLength={500}
                   placeholder="https://... (optional)"
@@ -582,7 +582,7 @@ const AdminHeroSlides = () => {
 
               {form.mediaType === 'Image' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Button Text</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Button Text</label>
                   <input type="text" value={form.buttonText ?? ''} onChange={e => setForm(f => ({ ...f, buttonText: e.target.value }))}
                     placeholder="e.g. Learn more (optional)" maxLength={40}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />

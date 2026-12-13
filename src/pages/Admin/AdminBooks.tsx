@@ -134,11 +134,11 @@ const AdminBooks = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
-      <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Books</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Books</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -146,13 +146,13 @@ const AdminBooks = () => {
             <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
           </button>
           <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent">
             <Plus className="w-4 h-4" /> New Book
           </button>
         </div>
       </div>
 
-      <div className={`px-4 sm:px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
+      <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input type="text" placeholder="Search by title or author..." value={search}
@@ -176,7 +176,7 @@ const AdminBooks = () => {
         </select>
       </div>
 
-      <div className="px-4 sm:px-8 py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-24 rounded-lg ${t.skeleton}`} />)}
@@ -185,7 +185,7 @@ const AdminBooks = () => {
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <Library className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
             <p className={t.subtext}>No books found</p>
-            <button onClick={openCreate} className="mt-4 text-plum text-sm font-bold uppercase tracking-[0.08em]">
+            <button onClick={openCreate} className="mt-4 text-plum text-sm font-bold">
               Add your first book
             </button>
           </div>
@@ -222,13 +222,13 @@ const AdminBooks = () => {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 mb-1.5">
-                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
+                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${
                       book.isPublished ? 'bg-success-tint text-success' : 'bg-warning-tint text-warning'
                     }`}>
                       {book.isPublished ? 'Published' : 'Draft'}
                     </span>
                     {!!book.isFeatured && (
-                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum flex items-center gap-1">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum flex items-center gap-1">
                         <Star className="w-2.5 h-2.5" /> Featured
                       </span>
                     )}
@@ -274,27 +274,27 @@ const AdminBooks = () => {
 
             <div className="px-6 py-5 space-y-5">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Title *</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Title *</label>
                 <input type="text" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. The Purpose Driven Life"
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Author *</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Author *</label>
                 <input type="text" value={form.author} onChange={e => setForm(p => ({ ...p, author: e.target.value }))}
                   placeholder="e.g. Rick Warren"
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Price</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Price</label>
                   <input type="number" value={form.price ?? ''} min={0}
                     onChange={e => setForm(p => ({ ...p, price: e.target.value ? Number(e.target.value) : undefined }))}
                     placeholder="0.00"
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Currency</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Currency</label>
                   <select value={form.currency} onChange={e => setForm(p => ({ ...p, currency: e.target.value }))}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                     {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -302,7 +302,7 @@ const AdminBooks = () => {
                 </div>
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Description</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Description</label>
                 <textarea rows={3} value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
                   placeholder="Brief description of the book..."
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`} />
@@ -311,13 +311,13 @@ const AdminBooks = () => {
               <ImageUpload purpose="books" value={form.coverImageUrl || ''} onChange={url => setForm(p => ({ ...p, coverImageUrl: url ?? undefined }))} label="Cover Image" />
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Amazon URL</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Amazon URL</label>
                 <input type="url" value={form.amazonUrl} onChange={e => setForm(p => ({ ...p, amazonUrl: e.target.value }))}
                   placeholder="https://amazon.com/dp/..."
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Selar URL</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Selar URL</label>
                 <input type="url" value={form.selarUrl} onChange={e => setForm(p => ({ ...p, selarUrl: e.target.value }))}
                   placeholder="https://selar.co/..."
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />

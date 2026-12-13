@@ -142,13 +142,12 @@ const AdminMinistries = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b ${t.border}
-        flex items-center justify-between gap-3`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Ministries</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Ministries</h1>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <span className={`text-sm hidden sm:block ${t.subtext}`}>{totalCount} total</span>
@@ -157,7 +156,7 @@ const AdminMinistries = () => {
           </button>
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent whitespace-nowrap"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold transition-colors text-on-accent whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">New Ministry</span>
@@ -167,7 +166,7 @@ const AdminMinistries = () => {
       </div>
 
       {/* Filters */}
-      <div className={`px-4 sm:px-8 py-3 sm:py-4 border-b ${t.border} flex flex-col sm:flex-row gap-3`}>
+      <div className="mb-6 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input
@@ -194,7 +193,7 @@ const AdminMinistries = () => {
       </div>
 
       {/* List */}
-      <div className="px-4 sm:px-8 py-4 sm:py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
@@ -207,7 +206,7 @@ const AdminMinistries = () => {
             <p className={t.subtext}>No ministries found</p>
             <button
               onClick={openCreate}
-              className="mt-4 text-plum text-sm font-bold uppercase tracking-[0.08em]"
+              className="mt-4 text-plum text-sm font-bold"
             >
               Add your first ministry
             </button>
@@ -245,7 +244,7 @@ const AdminMinistries = () => {
                         </p>
                         {/* Badges */}
                         <div className="flex flex-wrap gap-1.5 mt-1 mb-1.5">
-                          <span className={`text-xs font-bold uppercase px-2 py-0.5
+                          <span className={`text-xs font-bold  px-2 py-0.5
                             rounded-full ${ministry.isPublished
                               ? 'bg-success-tint text-success'
                               : 'bg-warning-tint text-warning'
@@ -353,7 +352,7 @@ const AdminMinistries = () => {
 
             <div className="px-5 sm:px-6 py-5 space-y-5">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Ministry Name *
                 </label>
                 <input
@@ -365,7 +364,7 @@ const AdminMinistries = () => {
                 />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Short Description *
                 </label>
                 <input
@@ -377,7 +376,7 @@ const AdminMinistries = () => {
                 />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Full Description
                 </label>
                 <textarea
@@ -397,7 +396,7 @@ const AdminMinistries = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                     Leader Name
                   </label>
                   <input
@@ -409,7 +408,7 @@ const AdminMinistries = () => {
                   />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                     Leader Title
                   </label>
                   <input
@@ -429,7 +428,7 @@ const AdminMinistries = () => {
               />
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Contact Email
                 </label>
                 <input
@@ -441,7 +440,7 @@ const AdminMinistries = () => {
                 />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Display Order (lower = first)
                 </label>
                 <input

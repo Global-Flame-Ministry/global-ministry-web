@@ -79,12 +79,12 @@ const AdminUsers = () => {
   };
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Users</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Users</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{users.length} total</span>
@@ -95,7 +95,7 @@ const AdminUsers = () => {
       </div>
 
       {/* Search */}
-      <div className={`px-4 sm:px-8 py-4 border-b ${t.border}`}>
+      <div className="mb-6">
         <div className="relative max-w-sm">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input type="text" placeholder="Search by name or email..." value={search}
@@ -136,7 +136,7 @@ const AdminUsers = () => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-bold text-sm truncate">{u.fullName}</p>
                           {u.roles.map(r => (
-                            <span key={r} className={`text-xs font-bold uppercase px-1.5 py-0.5 rounded border flex-shrink-0 ${roleColor(r)}`}>{r}</span>
+                            <span key={r} className={`text-xs font-bold  px-1.5 py-0.5 rounded border flex-shrink-0 ${roleColor(r)}`}>{r}</span>
                           ))}
                         </div>
                         <p className={`text-xs truncate ${t.subtext}`}>{u.email}</p>
@@ -168,7 +168,7 @@ const AdminUsers = () => {
                   <h2 className="font-bold text-lg">{selected.fullName}</h2>
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                     {selected.roles.map(r => (
-                      <span key={r} className={`text-xs font-bold uppercase px-2 py-0.5 rounded border ${roleColor(r)}`}>{r}</span>
+                      <span key={r} className={`text-xs font-bold  px-2 py-0.5 rounded border ${roleColor(r)}`}>{r}</span>
                     ))}
                   </div>
                 </div>
@@ -183,11 +183,11 @@ const AdminUsers = () => {
                 { label: 'Email',           value: selected.email,     icon: <Mail className="w-3.5 h-3.5" /> },
                 { label: 'Username',        value: selected.userName,  icon: null },
                 { label: 'Module',          value: selected.module ?? '—', icon: null },
-                { label: 'Email Confirmed', value: selected.emailConfirmed ? '✓ Confirmed' : '✗ Not confirmed', icon: null },
+                { label: 'Email Confirmed', value: selected.emailConfirmed ? 'Confirmed' : 'Not confirmed', icon: null },
                 { label: 'Member Since',    value: formatDate(selected.createdOn, 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }), icon: null },
               ].map(item => (
                 <div key={item.label} className={`rounded-lg p-4 border ${t.card}`}>
-                  <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>{item.label}</p>
+                  <p className={`text-xs   mb-1 ${t.subtext}`}>{item.label}</p>
                   <p className="text-sm font-medium flex items-center gap-2">
                     {!!item.icon && <span className={t.subtext}>{item.icon}</span>}
                     {item.value}
@@ -197,7 +197,7 @@ const AdminUsers = () => {
 
               {/* Role assignment */}
               <div className={`rounded-lg p-4 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-[0.08em] mb-3 flex items-center gap-2 ${t.subtext}`}>
+                <p className={`text-xs   mb-3 flex items-center gap-2 ${t.subtext}`}>
                   <ShieldCheck className="w-3.5 h-3.5" /> Assign Role
                 </p>
                 <div className="flex gap-2 flex-wrap">
@@ -205,7 +205,7 @@ const AdminUsers = () => {
                     <button key={role}
                       onClick={() => handleAssignRole(selected.id, role)}
                       disabled={assigningRole || selected.roles.includes(role)}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed ${
+                      className={`px-4 py-2 rounded-lg text-xs font-bold   transition-colors disabled:cursor-not-allowed ${
                         selected.roles.includes(role)
                           ? `${roleColor(role)} opacity-100 cursor-default`
                           : `${t.btnGhost} ${t.subtext} disabled:opacity-50`
@@ -220,7 +220,7 @@ const AdminUsers = () => {
 
             <div className={`px-4 sm:px-8 py-5 border-t ${t.border}`}>
               <button onClick={() => setDeleteTarget(selected)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
                 <Trash2 className="w-4 h-4" /> Delete User
               </button>
             </div>

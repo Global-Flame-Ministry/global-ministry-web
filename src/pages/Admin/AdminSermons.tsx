@@ -180,13 +180,12 @@ const AdminSermons = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b ${t.border}
-        flex items-center justify-between gap-3`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Sermons</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Sermons</h1>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <span className={`text-sm hidden sm:block ${t.subtext}`}>{totalCount} total</span>
@@ -195,7 +194,7 @@ const AdminSermons = () => {
           </button>
           <button
             onClick={openCreate}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold transition-colors text-on-accent whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">New Sermon</span>
@@ -205,7 +204,7 @@ const AdminSermons = () => {
       </div>
 
       {/* Filters */}
-      <div className={`px-4 sm:px-8 py-3 sm:py-4 border-b ${t.border} flex flex-col sm:flex-row gap-3`}>
+      <div className="mb-6 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input
@@ -246,7 +245,7 @@ const AdminSermons = () => {
       </div>
 
       {/* List */}
-      <div className="px-4 sm:px-8 py-4 sm:py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
@@ -259,7 +258,7 @@ const AdminSermons = () => {
             <p className={t.subtext}>No sermons found</p>
             <button
               onClick={openCreate}
-              className="mt-4 text-plum text-sm font-bold uppercase tracking-[0.08em]"
+              className="mt-4 text-plum text-sm font-bold"
             >
               Add your first sermon
             </button>
@@ -302,7 +301,7 @@ const AdminSermons = () => {
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-sm truncate">{sermon.title}</p>
                         <div className="flex flex-wrap gap-1.5 mt-1">
-                          <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
+                          <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${
                             sermon.isPublished
                               ? 'bg-success-tint text-success'
                               : 'bg-warning-tint text-warning'
@@ -310,11 +309,11 @@ const AdminSermons = () => {
                             {sermon.isPublished ? 'Published' : 'Draft'}
                           </span>
                           {!!sermon.isFeatured && (
-                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-warning-tint text-warning">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-tint text-warning">
                               Featured
                             </span>
                           )}
-                          <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum">
                             {enumLabel(sermon.category, SERMON_CATEGORY_LABELS)}
                           </span>
                         </div>
@@ -429,7 +428,7 @@ const AdminSermons = () => {
 
             <div className="px-5 sm:px-6 py-5 space-y-5">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Title *</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Title *</label>
                 <input
                   type="text"
                   value={form.title}
@@ -441,7 +440,7 @@ const AdminSermons = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Speaker *</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Speaker *</label>
                   <input
                     type="text"
                     value={form.speaker}
@@ -451,7 +450,7 @@ const AdminSermons = () => {
                   />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Series</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Series</label>
                   <input
                     type="text"
                     value={form.series}
@@ -463,7 +462,7 @@ const AdminSermons = () => {
               </div>
 
               <div>
-  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
     Series Theme <span className={t.mutedtext}>(optional)</span>
   </label>
   <input
@@ -480,7 +479,7 @@ const AdminSermons = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Sermon Date *</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Sermon Date *</label>
                   <input
                     type="date"
                     value={form.sermonDate}
@@ -489,7 +488,7 @@ const AdminSermons = () => {
                   />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Category *</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Category *</label>
                   <select
                     value={form.category}
                     onChange={e => setForm(p => ({ ...p, category: e.target.value as 'Conference' | 'PowerService' | 'MorningGlory' }))}
@@ -533,7 +532,7 @@ const AdminSermons = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Description</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Description</label>
                 <textarea
                   rows={3}
                   value={form.description}
@@ -556,7 +555,7 @@ const AdminSermons = () => {
               />
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   <Play className="w-3.5 h-3.5 inline mr-1" /> Video URL
                 </label>
                 <input
@@ -583,7 +582,7 @@ const AdminSermons = () => {
 
               {!!form.audioUrl && (
                 <div className={`p-4 rounded-lg border ${t.border} space-y-3`}>
-                  <p className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>
+                  <p className={`text-xs font-bold   ${t.subtext}`}>
                     Audio Preview
                   </p>
                   <audio controls className="w-full">
@@ -592,7 +591,7 @@ const AdminSermons = () => {
                   <a
                     href={form.audioUrl}
                     download
-                    className="flex items-center gap-2 text-xs font-bold text-plum hover:text-plum uppercase tracking-[0.08em]"
+                    className="flex items-center gap-2 text-xs font-bold text-plum hover:text-plum"
                   >
                     <Download className="w-3.5 h-3.5" /> Test Download
                   </a>

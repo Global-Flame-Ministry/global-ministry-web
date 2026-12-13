@@ -128,10 +128,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const zoneClass = `relative rounded-lg border-2 border-dashed
     transition-all duration-200 cursor-pointer
     ${isDragging
-      ? 'border-plum bg-plum-tint  scale-[1.01]'
+      ? 'border-plum bg-plum-tint scale-[1.01]'
       : state === 'error'
         ? 'border-danger bg-danger-tint '
-        : 'border-control  bg-canvas  hover:border-plum hover:bg-plum-tint '
+        : 'border-control bg-canvas hover:border-plum hover:bg-plum-tint '
     } ${state === 'uploading' ? 'pointer-events-none' : ''}`;
 
   const progressBar = (
@@ -147,7 +147,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   return (
     <div className="space-y-2">
       {!!label && (
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+        <p className="text-xs font-semibold text-muted">
           {label}
         </p>
       )}
@@ -171,7 +171,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               loading="lazy"
               className={`w-full object-cover ${compact ? 'h-28' : 'h-48'}`}
             />
-            <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-success text-on-accent px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-[0.08em]">
+            <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-success text-on-accent px-2.5 py-1 rounded-full text-xs font-semibold">
               <CheckCircle2 className="w-3 h-3" /> Uploaded
             </div>
             {!compact && (
@@ -190,14 +190,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <button
                 type="button"
                 onClick={openPicker}
-                className="flex-1 py-2 bg-subtle hover:bg-line text-body text-xs font-semibold uppercase tracking-[0.08em] rounded-lg transition-colors"
+                className="flex-1 py-2 bg-subtle hover:bg-line text-body text-xs font-semibold rounded-lg transition-colors"
               >
                 Change
               </button>
               <button
                 type="button"
                 onClick={handleRemove}
-                className="flex-1 py-2 bg-danger-tint hover:bg-danger-tint text-danger text-xs font-semibold uppercase tracking-[0.08em] rounded-lg transition-colors"
+                className="flex-1 py-2 bg-danger-tint hover:bg-danger-tint text-danger text-xs font-semibold rounded-lg transition-colors"
               >
                 Remove
               </button>
@@ -269,7 +269,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                       setState('idle');
                       openPicker();
                     }}
-                    className="px-4 py-2 bg-plum hover:bg-plum-hover text-on-accent text-xs font-semibold uppercase tracking-[0.08em] rounded-lg transition-colors"
+                    className="px-4 py-2 bg-plum hover:bg-plum-hover text-on-accent text-xs font-semibold rounded-lg transition-colors"
                   >
                     Try Again
                   </button>
@@ -289,12 +289,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                   </div>
 
                   {isDragging ? (
-                    <p className="text-sm font-semibold text-plum uppercase tracking-[0.08em]">
+                    <p className="text-sm font-semibold text-plum">
                       Drop to upload
                     </p>
                   ) : (
                     <>
-                      <p className="text-xs font-semibold text-body uppercase tracking-[0.08em] mb-1">
+                      <p className="text-xs font-semibold text-body mb-1">
                         Drag & Drop or Click to Select
                       </p>
                       <p className="text-xs text-muted mb-5">
@@ -303,7 +303,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                       <button
                         type="button"
                         onClick={e => { e.stopPropagation(); openPicker(); }}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-hover text-on-accent text-xs font-semibold uppercase tracking-[0.08em] rounded-lg transition-colors"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-hover text-on-accent text-xs font-semibold rounded-lg transition-colors"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         Choose File

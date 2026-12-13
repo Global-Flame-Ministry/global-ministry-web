@@ -193,11 +193,11 @@ const AdminEvents = () => {
     lagosFormatDate(d, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Events</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Events</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -205,13 +205,13 @@ const AdminEvents = () => {
             <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
           </button>
           <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent">
             <Plus className="w-4 h-4" /> New Event
           </button>
         </div>
       </div>
 
-      <div className={`px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
+      <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input type="text" placeholder="Search by title..." value={search}
@@ -234,7 +234,7 @@ const AdminEvents = () => {
         </select>
       </div>
 
-      <div className="px-8 py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />)}
@@ -256,15 +256,15 @@ const AdminEvents = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{e.title}</p>
-                    {!!e.isCancelled && <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-danger-tint text-danger">Cancelled</span>}
+                    {!!e.isCancelled && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-danger-tint text-danger">Cancelled</span>}
                     {!!e.isFeaturedOnHome && (
-                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-warning-tint text-warning flex items-center gap-1">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-tint text-warning flex items-center gap-1">
                         <Star className="w-2.5 h-2.5" />Featured
                       </span>
                     )}
-                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum">{e.module}</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum">{e.module}</span>
                     {!!e.ministryName && (
-                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum flex items-center gap-1">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum flex items-center gap-1">
                         <Building2 className="w-2.5 h-2.5" />{e.ministryName}
                       </span>
                     )}
@@ -319,7 +319,7 @@ const AdminEvents = () => {
             <div className="px-6 py-5 space-y-5">
               {TEXT_FIELDS.map(f => (
                 <div key={f.key}>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>{f.label}</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>{f.label}</label>
                   <input type="text" value={form[f.key] as string}
                     onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
                     placeholder={f.placeholder}
@@ -331,13 +331,13 @@ const AdminEvents = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Start Date</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Start Date</label>
                   <input type="datetime-local" value={form.startDate}
                     onChange={e => setForm(p => ({ ...p, startDate: e.target.value }))}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>End Date</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>End Date</label>
                   <input type="datetime-local" value={form.endDate}
                     onChange={e => setForm(p => ({ ...p, endDate: e.target.value }))}
                     className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
@@ -345,7 +345,7 @@ const AdminEvents = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Description</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Description</label>
                 <textarea rows={3} value={form.description}
                   onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
                   placeholder="Event description..."
@@ -353,7 +353,7 @@ const AdminEvents = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Module</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Module</label>
                 <select value={form.module} onChange={e => setForm(p => ({ ...p, module: e.target.value }))}
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                   {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
@@ -361,7 +361,7 @@ const AdminEvents = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Ministry (optional)</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Ministry (optional)</label>
                 <select value={form.ministryId ?? ''} onChange={e => setForm(p => ({ ...p, ministryId: e.target.value ? Number(e.target.value) : null }))}
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                   <option value="">— No ministry (general event) —</option>
@@ -395,12 +395,12 @@ const AdminEvents = () => {
 
               <div className={`rounded-lg border p-4 space-y-4 ${t.border}`}>
                 <div className={'bg-canvas -m-4 mb-0 p-4 rounded-t-xl'}>
-                  <p className={`text-xs font-bold uppercase tracking-[0.08em] ${t.label}`}>Conference Details</p>
+                  <p className={`text-xs font-bold   ${t.label}`}>Conference Details</p>
                   <p className={`text-xs mt-1 ${t.subtext}`}>Shown on the home hero when this event is featured.</p>
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Conference Theme</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Conference Theme</label>
                   <input type="text" value={form.conferenceTheme}
                     onChange={e => setForm(p => ({ ...p, conferenceTheme: e.target.value }))}
                     placeholder="e.g. The Wealth of the Nations"
@@ -408,7 +408,7 @@ const AdminEvents = () => {
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Anchor Scripture</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Anchor Scripture</label>
                   <textarea rows={3} value={form.anchorScripture}
                     onChange={e => setForm(p => ({ ...p, anchorScripture: e.target.value }))}
                     placeholder="The anchor scripture text..."
@@ -416,7 +416,7 @@ const AdminEvents = () => {
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Scripture Reference</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Scripture Reference</label>
                   <input type="text" value={form.anchorScriptureReference}
                     onChange={e => setForm(p => ({ ...p, anchorScriptureReference: e.target.value }))}
                     placeholder="e.g. Isaiah 60:5"
@@ -425,13 +425,13 @@ const AdminEvents = () => {
 
                 {!!(form.conferenceTheme || form.anchorScripture) && (
                   <div className="rounded-lg bg-night p-4 text-on-night">
-                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-gold mb-2">Banner preview</p>
+                    <p className="text-xs font-bold text-gold mb-2">Banner preview</p>
                     {!!form.conferenceTheme && <p className="text-sm mb-1">Theme: {form.conferenceTheme}</p>}
                     {!!form.anchorScripture && (
                       <blockquote className="border-l-2 border-gold pl-3">
                         <p className="text-xs text-on-night-muted line-clamp-3">&ldquo;{form.anchorScripture}&rdquo;</p>
                         {!!form.anchorScriptureReference && (
-                          <cite className="not-italic block mt-1 text-xs font-bold uppercase tracking-[0.08em] text-gold">
+                          <cite className="not-italic block mt-1 text-xs font-bold text-gold">
                             {form.anchorScriptureReference}
                           </cite>
                         )}

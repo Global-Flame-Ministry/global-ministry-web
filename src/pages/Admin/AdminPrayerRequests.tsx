@@ -101,12 +101,12 @@ const AdminPrayerRequests = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Prayer Requests</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Prayer requests</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -117,7 +117,7 @@ const AdminPrayerRequests = () => {
       </div>
 
       {/* Filters */}
-      <div className={`px-4 sm:px-8 py-4 border-b ${t.border} flex gap-3 flex-wrap`}>
+      <div className="mb-6 flex gap-3 flex-wrap">
         <div className="relative flex-1 max-w-sm">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input
@@ -133,7 +133,7 @@ const AdminPrayerRequests = () => {
             <button
               key={f}
               onClick={() => setFilterAttended(f)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
+              className={`px-4 py-2 rounded-lg text-xs font-bold   transition-colors ${
                 filterAttended === f
                   ? 'bg-plum text-on-accent'
                   : `${t.btnGhost} ${t.subtext}`
@@ -178,7 +178,7 @@ const AdminPrayerRequests = () => {
                       <span className={`font-bold text-sm ${!r.isAttendedTo ? 'text-ink' : t.subtext}`}>
                         {r.name}
                       </span>
-                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                      <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex-shrink-0 ${
                         r.isAttendedTo
                           ? 'bg-success-tint text-success'
                           : 'bg-warning-tint text-warning'
@@ -247,13 +247,13 @@ const AdminPrayerRequests = () => {
 
             <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-4">
               <div className={`rounded-lg p-5 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>Prayer Request</p>
+                <p className={`text-xs   mb-3 ${t.subtext}`}>Prayer Request</p>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.content}</p>
               </div>
               <div className={`rounded-lg p-4 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-[0.08em] mb-2 ${t.subtext}`}>Status</p>
+                <p className={`text-xs   mb-2 ${t.subtext}`}>Status</p>
                 <span className={`text-sm font-bold ${selected.isAttendedTo ? 'text-success' : 'text-warning'}`}>
-                  {selected.isAttendedTo ? '✓ Attended to' : '⏳ Pending'}
+                  {selected.isAttendedTo ? 'Attended to' : 'Waiting'}
                 </span>
               </div>
             </div>
@@ -264,13 +264,13 @@ const AdminPrayerRequests = () => {
                   <button
                     onClick={() => markAttended(selected.id, false)}
                     disabled={isUpdating}
-                    className={`px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${t.btnGhost}`}
+                    className={`px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors disabled:opacity-50 ${t.btnGhost}`}
                   >
                     Mark as Pending
                   </button>
                   <button
                     onClick={() => setDeleteTarget(selected)}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] text-danger hover:bg-danger-tint transition-colors"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-danger hover:bg-danger-tint transition-colors"
                   >
                     <Trash2 className="w-4 h-4" /> Delete Permanently
                   </button>
@@ -279,7 +279,7 @@ const AdminPrayerRequests = () => {
                 <button
                   onClick={() => markAttended(selected.id, true)}
                   disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 text-on-accent"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold transition-colors disabled:opacity-50 text-on-accent"
                 >
                   {isUpdating
                     ? <RefreshCw className="w-4 h-4 animate-spin" />

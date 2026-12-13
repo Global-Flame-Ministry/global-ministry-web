@@ -171,7 +171,7 @@ const AdminCounselling = () => {
 
           {/* Contact Info */}
           <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
-            <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>
+            <p className={`text-xs   mb-3 ${t.subtext}`}>
               Contact Information
             </p>
             <div className="space-y-2 text-sm">
@@ -199,11 +199,11 @@ const AdminCounselling = () => {
 
           {/* Topic + Message */}
           <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
-            <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>
+            <p className={`text-xs   mb-1 ${t.subtext}`}>
               Topic
             </p>
             <p className="font-bold mb-4">{selected.topic}</p>
-            <p className={`text-xs uppercase tracking-[0.08em] mb-2 ${t.subtext}`}>
+            <p className={`text-xs   mb-2 ${t.subtext}`}>
               Message
             </p>
             <p className="text-sm leading-relaxed whitespace-pre-wrap">
@@ -214,7 +214,7 @@ const AdminCounselling = () => {
           {/* Assignment Info */}
           {!!selected.assignedTo && (
             <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
-              <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>
+              <p className={`text-xs   mb-3 ${t.subtext}`}>
                 Assigned To
               </p>
               <div className="space-y-1 text-sm">
@@ -226,7 +226,7 @@ const AdminCounselling = () => {
 
           {/* Status Updates */}
           <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
-            <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>
+            <p className={`text-xs   mb-3 ${t.subtext}`}>
               Update Status
             </p>
             <div className="flex flex-wrap gap-2">
@@ -239,8 +239,8 @@ const AdminCounselling = () => {
                   key={opt.value}
                   onClick={() => handleStatusUpdate(opt.value)}
                   disabled={isUpdatingStatus}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold uppercase
-                    tracking-[0.08em] transition-colors disabled:opacity-50
+                  className={`px-4 py-2 rounded-lg text-xs font-bold 
+                     transition-colors disabled:opacity-50
                     ${t.btnGhost} ${t.subtext}`}
                 >
                   {isUpdatingStatus ? '...' : opt.label}
@@ -260,7 +260,7 @@ const AdminCounselling = () => {
               });
               setShowAssign(true);
             }}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 bg-plum hover:bg-plum-hover text-on-accent rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 bg-plum hover:bg-plum-hover text-on-accent rounded-lg text-sm font-bold transition-colors"
           >
             <UserCheck className="w-4 h-4" />
             {selected.assignedTo ? 'Reassign Counsellor' : 'Assign Counsellor'}
@@ -271,16 +271,12 @@ const AdminCounselling = () => {
   };
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b ${t.border}
-        flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-plum mb-1">
-            Admin
-          </p>
-          <h1 className="text-xl sm:text-2xl font-bold">Counselling Requests</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Counselling</h1>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <span className={`text-sm hidden sm:block ${t.subtext}`}>{totalCount} total</span>
@@ -295,7 +291,7 @@ const AdminCounselling = () => {
 
       {/* Filters — hidden when viewing detail on mobile */}
       {!selected && (
-        <div className={`px-4 sm:px-8 py-3 sm:py-4 border-b ${t.border} flex flex-col sm:flex-row gap-3`}>
+        <div className="mb-6 flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
             <input
@@ -358,7 +354,7 @@ const AdminCounselling = () => {
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <span className="font-bold text-sm truncate">{r.fullName}</span>
-                      <span className={`text-xs font-bold uppercase px-2 py-0.5
+                      <span className={`text-xs font-bold  px-2 py-0.5
                         rounded-full flex-shrink-0 ${statusBadgeClass(r.status)}`}>
                         {r.status}
                       </span>
@@ -439,7 +435,7 @@ const AdminCounselling = () => {
 
             <div className="space-y-4">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em]
+                <label className={`text-xs font-bold  
                   block mb-1.5 ${t.subtext}`}>
                   Counsellor / Pastor Name
                 </label>
@@ -452,7 +448,7 @@ const AdminCounselling = () => {
                 />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-[0.08em]
+                <label className={`text-xs font-bold  
                   block mb-1.5 ${t.subtext}`}>
                   Counsellor Email
                 </label>

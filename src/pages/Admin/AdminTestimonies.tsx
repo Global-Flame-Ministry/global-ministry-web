@@ -92,12 +92,12 @@ const AdminTestimonies = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Testimonies</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Testimonies</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -108,7 +108,7 @@ const AdminTestimonies = () => {
       </div>
 
       {/* Filters */}
-      <div className={`px-8 py-4 border-b ${t.border} flex gap-3 flex-wrap`}>
+      <div className="mb-6 flex gap-3 flex-wrap">
         <div className="relative flex-1 max-w-sm">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input type="text" placeholder="Search by name..." value={search}
@@ -118,7 +118,7 @@ const AdminTestimonies = () => {
         <div className="flex gap-2">
           {(['all', 'Pending', 'Approved', 'Rejected'] as const).map(f => (
             <button key={f} onClick={() => setFilterStatus(f)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
+              className={`px-4 py-2 rounded-lg text-xs font-bold   transition-colors ${
                 filterStatus === f ? 'bg-plum text-on-accent' : `${t.btnGhost} ${t.subtext}`
               }`}>
               {f}
@@ -149,7 +149,7 @@ const AdminTestimonies = () => {
                     }`}>
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <span className="font-bold text-sm">{tt.name}</span>
-                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_COLORS[tt.status] ?? 'bg-subtle text-muted'}`}>
+                      <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_COLORS[tt.status] ?? 'bg-subtle text-muted'}`}>
                         {tt.status}
                       </span>
                     </div>
@@ -188,7 +188,7 @@ const AdminTestimonies = () => {
               <div>
                 <h2 className="font-bold text-lg">{selected.name}</h2>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${STATUS_COLORS[selected.status]}`}>
+                  <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${STATUS_COLORS[selected.status]}`}>
                     {selected.status}
                   </span>
                   <span className={`text-xs ${t.subtext}`}>
@@ -203,7 +203,7 @@ const AdminTestimonies = () => {
 
             <div className="flex-1 overflow-y-auto px-8 py-6">
               <div className={`rounded-lg p-5 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>Testimony</p>
+                <p className={`text-xs   mb-3 ${t.subtext}`}>Testimony</p>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.content}</p>
               </div>
             </div>
@@ -211,25 +211,25 @@ const AdminTestimonies = () => {
             <div className={`px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
               {selected.status !== 'Approved' && (
                 <button onClick={() => updateStatus(selected.id, 'Approved')} disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 text-on-accent">
+                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold transition-colors disabled:opacity-50 text-on-accent">
                   {isUpdating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                   Approve
                 </button>
               )}
               {selected.status !== 'Rejected' && (
                 <button onClick={() => updateStatus(selected.id, 'Rejected')} disabled={isUpdating}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors disabled:opacity-50 hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
                   Reject
                 </button>
               )}
               {selected.status !== 'Pending' && (
                 <button onClick={() => updateStatus(selected.id, 'Pending')} disabled={isUpdating}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${t.btnGhost} ${t.subtext}`}>
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors disabled:opacity-50 ${t.btnGhost} ${t.subtext}`}>
                   Set Pending
                 </button>
               )}
               <button onClick={() => setDeleteTarget(selected)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ml-auto hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors ml-auto hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
                 <Trash2 className="w-4 h-4" /> Delete
               </button>
             </div>

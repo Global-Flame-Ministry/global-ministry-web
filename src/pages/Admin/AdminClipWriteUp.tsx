@@ -111,7 +111,7 @@ const AdminClipWriteUp: React.FC = () => {
       <div className={`rounded-lg border ${border} bg-surface p-6 `}>
         <Link
           to="/admin/hero-slides"
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-muted hover:text-plum transition-colors mb-6"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-plum transition-colors mb-6"
         >
           ← Back to clips
         </Link>
@@ -152,7 +152,7 @@ const AdminClipWriteUp: React.FC = () => {
                 type="button"
                 onClick={save}
                 disabled={isSaving || isUploading}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-plum px-6 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-plum px-6 py-3 text-sm font-semibold tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSaving ? 'Saving…' : 'Save write-up'}
               </button>

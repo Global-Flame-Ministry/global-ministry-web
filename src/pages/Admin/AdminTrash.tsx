@@ -88,10 +88,10 @@ export default function AdminTrash() {
   };
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
-      <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between gap-3`}>
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Recently deleted</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Recently deleted</h1>
           <p className={`text-sm mt-1 ${t.subtext}`}>Restore anything deleted by mistake. Delete forever also removes its files.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -105,7 +105,7 @@ export default function AdminTrash() {
         </div>
       </div>
 
-      <div className="px-4 sm:px-8 py-6 space-y-2">
+      <div className="space-y-2">
         {isLoading ? (
           [0, 1, 2].map(i => <div key={i} className={`h-16 rounded-lg animate-pulse ${t.skeleton}`} />)
         ) : items.length === 0 ? (

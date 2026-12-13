@@ -241,12 +241,12 @@ const AdminBlog: React.FC = () => {
   const featureToggleDisabled = !isCurrentlyFeatured && !!featureBlockReason;
 
   return (
-    <div className={`min-h-screen ${style.bg}`}>
-      <div className={`rounded-lg border ${style.border} bg-surface p-6 `}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto w-full max-w-6xl">
+      <div>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
           <div>
-            <h1 className="text-3xl font-bold text-ink">Blog Posts</h1>
-            <p className="text-sm text-muted">Manage published articles, drafts, and structured blog content.</p>
+            <h1 className="text-2xl sm:text-[1.75rem]">Blog</h1>
+            <p className="mt-1.5 text-[0.9375rem] text-muted">Published articles and drafts.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={fetchPosts}
@@ -254,7 +254,7 @@ const AdminBlog: React.FC = () => {
               <RefreshCw className="h-4 w-4" /> Refresh
             </button>
             <button type="button" onClick={() => loadEditor()}
-              className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-on-accent transition hover:bg-plum-hover">
+              className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-3 text-sm font-semibold tracking-[0.15em] text-on-accent transition hover:bg-plum-hover">
               <Plus className="h-4 w-4" /> New Post
             </button>
           </div>
@@ -294,7 +294,7 @@ const AdminBlog: React.FC = () => {
                           <span>{post.title}</span>
                           {!!post.isFeaturedOnHero && (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-plum-tint px-2 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-plum"
+                              className="inline-flex items-center gap-1 rounded-full bg-plum-tint px-2 py-0.5 text-xs font-bold text-plum"
                               title="Featured in the home hero"
                             >
                               <Star className="h-3 w-3" /> Hero
@@ -304,7 +304,7 @@ const AdminBlog: React.FC = () => {
                       </td>
                       <td className="px-4 py-4 text-body">{post.department}</td>
                       <td className="px-4 py-4">
-                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] ${post.isPublished ? 'bg-success-tint text-success' : 'bg-subtle text-body'}`}>
+                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold   ${post.isPublished ? 'bg-success-tint text-success' : 'bg-subtle text-body'}`}>
                           {post.isPublished ? 'Published' : 'Draft'}
                         </span>
                       </td>
@@ -535,7 +535,7 @@ const AdminBlog: React.FC = () => {
                     Cancel
                   </button>
                   <button type="button" onClick={savePost} disabled={isSaving || isUploading}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-plum px-4 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-60">
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-plum px-4 py-3 text-sm font-semibold tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-60">
                     {isUploading ? 'Uploading…' : isSaving ? 'Saving...' : editing ? 'Update Post' : 'Create Post'}
                   </button>
                 </div>

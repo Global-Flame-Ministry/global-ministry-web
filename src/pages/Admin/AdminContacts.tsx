@@ -165,14 +165,13 @@ const AdminContacts: React.FC = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border}`}>
-        <div className="flex items-center justify-between">
+      <div className="mb-6 border-b border-line pb-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.08em] text-plum mb-1">Inbox</p>
-            <h1 className="text-2xl font-bold tracking-tight">Contact Messages</h1>
+            <h1 className="text-2xl sm:text-[1.75rem]">Messages</h1>
           </div>
           <div className="flex items-center gap-3">
             <span className={`text-sm ${t.subtext}`}>
@@ -181,15 +180,15 @@ const AdminContacts: React.FC = () => {
             {filterStatus !== '4' && (
               <button
                 onClick={() => setFilterStatus('4')}
-                className={`text-xs font-bold uppercase tracking-[0.08em] px-3 py-1.5 rounded-lg transition-colors ${t.btnGhost}`}
+                className={`text-xs font-bold   px-3 py-1.5 rounded-lg transition-colors ${t.btnGhost}`}
               >
-                📦 View Archive
+                View archive
               </button>
             )}
             {filterStatus === '4' && (
               <button
                 onClick={() => setFilterStatus('')}
-                className="text-xs font-bold uppercase tracking-[0.08em] px-3 py-1.5 rounded-lg bg-plum-tint text-plum transition-colors"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-plum-tint text-plum transition-colors"
               >
                 ← Back to Inbox
               </button>
@@ -230,7 +229,7 @@ const AdminContacts: React.FC = () => {
 
         {/* List — full width on mobile, 2/5 on sm+ when detail is open */}
         <div className={`flex flex-col border-r ${t.border} transition-all duration-300 w-full
-          ${selected ? 'sm:w-2/5' : 'sm:w-full'}
+          ${selected ? 'sm:w-2/5' : 'sm:w-full lg:w-2/5'}
           ${selected ? 'hidden sm:flex' : 'flex'}`}>
           <div className="flex-1 overflow-y-auto">
             {isLoading ? (
@@ -273,10 +272,10 @@ const AdminContacts: React.FC = () => {
                     <p className={`text-xs truncate mb-2 ${t.subtext}`}>{contact.email}</p>
                     <p className={`text-xs truncate mb-3 ${t.mutedtext}`}>{contact.message}</p>
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full ${statusBadge(contact.status)}`}>
+                      <span className={`text-xs font-bold   px-2 py-0.5 rounded-full ${statusBadge(contact.status)}`}>
                         {contact.status}
                       </span>
-                      <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${typeBadge(contact.type)}`}>
+                      <span className={`text-xs font-semibold  tracking-wider px-2 py-0.5 rounded-full ${typeBadge(contact.type)}`}>
                         {contact.type}
                       </span>
                     </div>
@@ -313,10 +312,10 @@ const AdminContacts: React.FC = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-3 mb-1 flex-wrap">
                   <h2 className="text-lg font-bold truncate">{selected.fullName}</h2>
-                  <span className={`text-xs font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full ${statusBadge(selected.status)}`}>
+                  <span className={`text-xs font-bold   px-2 py-0.5 rounded-full ${statusBadge(selected.status)}`}>
                     {selected.status}
                   </span>
-                  <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${typeBadge(selected.type)}`}>
+                  <span className={`text-xs font-semibold  tracking-wider px-2 py-0.5 rounded-full ${typeBadge(selected.type)}`}>
                     {selected.type}
                   </span>
                 </div>
@@ -335,7 +334,7 @@ const AdminContacts: React.FC = () => {
             <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className={`rounded-lg p-4 border ${t.card}`}>
-                  <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>Email</p>
+                  <p className={`text-xs   mb-1 ${t.subtext}`}>Email</p>
                   <a href={`mailto:${selected.email}`}
                     className="text-sm text-plum hover:text-plum flex items-center gap-1.5 transition-colors">
                     <Mail className="w-3.5 h-3.5 shrink-0" />
@@ -344,7 +343,7 @@ const AdminContacts: React.FC = () => {
                   </a>
                 </div>
                 <div className={`rounded-lg p-4 border ${t.card}`}>
-                  <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>Phone</p>
+                  <p className={`text-xs   mb-1 ${t.subtext}`}>Phone</p>
                   {selected.phoneNumber ? (
                     <a href={`tel:${selected.phoneNumber}`}
                       className="text-sm text-plum hover:text-plum flex items-center gap-1.5 transition-colors">
@@ -360,13 +359,13 @@ const AdminContacts: React.FC = () => {
               <div className={`rounded-lg p-5 border ${t.card}`}>
                 <div className="flex items-center gap-2 mb-3">
                   <MessageSquare className={`w-4 h-4 ${t.subtext}`} />
-                  <p className={`text-xs uppercase tracking-[0.08em] ${t.subtext}`}>Message</p>
+                  <p className={`text-xs   ${t.subtext}`}>Message</p>
                 </div>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.message}</p>
               </div>
 
               <div className={`rounded-lg p-5 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>Status Workflow</p>
+                <p className={`text-xs   mb-3 ${t.subtext}`}>Status Workflow</p>
                 <div className="flex items-center gap-2 flex-wrap">
                   {['New', 'Read', 'Responded', 'Closed'].map((s, i, arr) => (
                     <React.Fragment key={s}>
@@ -385,17 +384,17 @@ const AdminContacts: React.FC = () => {
             <div className={`px-4 sm:px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
               {!!NEXT_STATUS[selected.status] && (
                 <button onClick={advanceStatus} disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-hover disabled:opacity-50 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
+                  className="flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-hover disabled:opacity-50 rounded-lg text-sm font-bold transition-colors text-on-accent">
                   {!!isUpdating && <RefreshCw className="w-4 h-4 animate-spin" />}
                   {NEXT_STATUS[selected.status].label}
                 </button>
               )}
               <a href={`mailto:${selected.email}?subject=Re: Your message to Global Flame Ministries`}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ${t.btnGhost}`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors ${t.btnGhost}`}>
                 <Mail className="w-4 h-4" /> Reply via Email
               </a>
               <button onClick={() => setShowDeleteConfirm(true)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ml-auto ${t.subtext} hover:bg-danger-tint hover:text-danger`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors ml-auto ${t.subtext} hover:bg-danger-tint hover:text-danger`}>
                 <Trash2 className="w-4 h-4" /> Delete
               </button>
             </div>
@@ -428,11 +427,11 @@ const AdminContacts: React.FC = () => {
             </p>
             <div className="flex gap-3">
               <button onClick={() => setShowDeleteConfirm(false)}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ${t.btnGhost}`}>
+                className={`flex-1 py-2.5 rounded-lg text-sm font-bold   transition-colors ${t.btnGhost}`}>
                 Cancel
               </button>
               <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent flex items-center justify-center gap-2">
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold transition-colors text-on-accent flex items-center justify-center gap-2">
                 {!!isDeleting && <RefreshCw className="w-4 h-4 animate-spin" />}
                 Delete
               </button>

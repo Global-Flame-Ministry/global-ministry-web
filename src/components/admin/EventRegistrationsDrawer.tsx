@@ -31,7 +31,7 @@ export default function EventRegistrationsDrawer({ event, onClose }: { event: { 
       <aside className={`relative h-full w-full max-w-lg border-l flex flex-col ${t.panel}`}>
         <header className={`flex items-start justify-between gap-3 p-6 border-b ${t.row}`}>
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.08em] text-plum mb-1">Registrations</p>
+            <p className="text-xs font-bold text-plum mb-1">Registrations</p>
             <h2 className="text-lg font-bold truncate">{event.title}</h2>
             <p className={`text-sm ${t.subtext}`}>{rows === null ? 'Loading…' : `${rows.length} registered`}</p>
           </div>

@@ -16,7 +16,7 @@ type Item = { icon: ReactNode; label: string; route: string };
 const I = { size: 18, 'aria-hidden': true } as const;
 
 const NAV: { heading: string; items: Item[] }[] = [
-  { heading: 'Overview', items: [{ icon: <LayoutDashboard {...I} />, label: 'Analytics', route: '/admin' }] },
+  { heading: 'Overview', items: [{ icon: <LayoutDashboard {...I} />, label: 'Dashboard', route: '/admin' }] },
   {
     heading: 'People',
     items: [

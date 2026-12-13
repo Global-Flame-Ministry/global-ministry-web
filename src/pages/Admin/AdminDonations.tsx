@@ -113,12 +113,12 @@ const AdminDonations = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <div className="mx-auto w-full max-w-6xl">
 
       {/* Header */}
-      <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
         <div>
-          <h1 className="text-2xl font-bold">Donations</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Donations</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
@@ -129,7 +129,7 @@ const AdminDonations = () => {
       </div>
 
       {/* Read-only history (giving safety fix) */}
-      <div className="px-4 sm:px-8 pt-6">
+      <div className="mb-6">
         <p role="note" className="rounded-lg border border-warning bg-warning-tint px-4 py-3 text-sm text-warning">
           Historical records only. Online giving through the website (Paystack/Flutterwave) has been retired;
           new online giving will come through Squad once it is set up.
@@ -137,38 +137,38 @@ const AdminDonations = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="px-4 sm:px-8 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className={`border rounded-lg p-5 ${t.card}`}>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-success-tint rounded-lg">
               <TrendingUp className="w-4 h-4 text-success" />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>Total Received</span>
+            <span className={`text-xs font-bold   ${t.subtext}`}>Total Received</span>
           </div>
-          <p className="text-2xl font-semibold">₦{summary.totalAmountReceived.toLocaleString()}</p>
+          <p className="text-2xl font-semibold">₦{(summary.totalAmountReceived ?? 0).toLocaleString()}</p>
         </div>
         <div className={`border rounded-lg p-5 ${t.card}`}>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-plum-tint rounded-lg">
               <DollarSign className="w-4 h-4 text-plum" />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>Completed</span>
+            <span className={`text-xs font-bold   ${t.subtext}`}>Completed</span>
           </div>
-          <p className="text-2xl font-semibold">{summary.completedDonations}</p>
+          <p className="text-2xl font-semibold">{summary.completedDonations ?? 0}</p>
         </div>
         <div className={`border rounded-lg p-5 ${t.card}`}>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 bg-warning-tint rounded-lg">
               <Clock className="w-4 h-4 text-warning" />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>Pending</span>
+            <span className={`text-xs font-bold   ${t.subtext}`}>Pending</span>
           </div>
-          <p className="text-2xl font-semibold">{summary.pendingDonations}</p>
+          <p className="text-2xl font-semibold">{summary.pendingDonations ?? 0}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className={`px-4 sm:px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
+      <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
           <input
@@ -221,7 +221,7 @@ const AdminDonations = () => {
       </div>
 
       {/* List */}
-      <div className="px-4 sm:px-8 py-6">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
@@ -249,17 +249,17 @@ const AdminDonations = () => {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-0.5">
                           <p className="font-bold text-sm">{d.donorName}</p>
-                          <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(d.status)}`}>
+                          <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${statusBadge(d.status)}`}>
                             {d.status}
                           </span>
-                          <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-subtle text-muted">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-subtle text-muted">
                             {d.paymentMethod}
                           </span>
                         </div>
                         <p className={`text-xs truncate ${t.subtext}`}>{d.donorEmail}</p>
                       </div>
                       <p className={`font-semibold text-base sm:text-lg shrink-0 text-ink`}>
-                        {d.currency} {d.amount.toLocaleString()}
+                        {d.currency} {(d.amount ?? 0).toLocaleString()}
                       </p>
                     </div>
                     <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs mt-1.5 ${t.mutedtext}`}>

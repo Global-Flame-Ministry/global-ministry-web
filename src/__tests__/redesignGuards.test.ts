@@ -31,6 +31,12 @@ const redesigned = import.meta.glob(
     '../pages/{UserDashboard,NotFoundPage}.tsx',
     '../components/account/*.tsx',
     '../components/AdminLayout.tsx',
+    '../pages/Admin/*.tsx',
+    // Bulk email's preview copies the email the API really sends (BulkEmailService.cs), old colours
+    // included, so it stays faithful until that template is restyled on the backend.
+    '!../pages/Admin/AdminBulkEmail.tsx',
+    '../components/admin/*.tsx',
+    '../components/{AdminSelect,ImageUpload,AudioUpload,ContentBlockEditor,YouTubeLinkInput}.tsx',
     '../components/auth/*.tsx',
   ],
   { query: '?raw', import: 'default', eager: true },
