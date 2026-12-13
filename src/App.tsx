@@ -1,87 +1,87 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import AdminRoute from './components/guards/AdminRoute';
-import AdminLayout from './components/AdminLayout';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import TopProgressBar from './components/TopProgressBar';
-import BookStore from './pages/BookStore';
-import ConfirmEmailChange from './pages/auth/ConfirmEmailChange';
-
-// MINISTRY PAGES 
 import Home              from './pages/Home';
-import Sermons           from './pages/Sermons';
-import SermonDetail      from './pages/SermonDetail';
-import SeriesDetail      from './pages/SeriesDetail';
-import Clips             from './pages/Clips';
-import ClipDetail        from './pages/ClipDetail';
-import Events            from './pages/Events';
-import EventDetails      from './pages/EventDetails';
-import Ministries        from './pages/Ministries';
-import Give              from './pages/Give';
-import Announcements     from './pages/AnnouncementsPage';
-import Contact           from './pages/Contact';
-import PrayerRequestPage from './pages/PrayerRequestPage';
-import MinistryDetail    from './pages/MinistryDetail';
-import CounsellingPage   from './pages/CounsellingPage';
-import PlanYourVisit from './pages/PlanYourVisit';
 
-// ABOUT PAGES 
-import About from './pages/About';
-import OurStory    from './pages/OurStory';
-import OurMission  from './pages/OurMission';
-import SeniorPastor from './pages/SeniorPastor';
-import CoPastor    from './pages/CoPastor';
-import CoreBeliefs from './pages/CoreBeliefs';
+// CQ-001: every page except Home is its own chunk, loaded when first visited.
 
-// AUTH PAGES 
-import LoginPage          from './pages/auth/LoginPage';
-import RegisterPage       from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage  from './pages/auth/ResetPasswordPage';
-import ResendConfirmPage  from './pages/auth/ResendConfirmPage';
-import ConfirmEmailPage  from './pages/auth/ConfirmEmailPage';
+// Public pages (Home is eager: it is the landing page)
+const BookStore = lazy(() => import('./pages/BookStore'));
+const Sermons = lazy(() => import('./pages/Sermons'));
+const SermonDetail = lazy(() => import('./pages/SermonDetail'));
+const SeriesDetail = lazy(() => import('./pages/SeriesDetail'));
+const Clips = lazy(() => import('./pages/Clips'));
+const ClipDetail = lazy(() => import('./pages/ClipDetail'));
+const Events = lazy(() => import('./pages/Events'));
+const EventDetails = lazy(() => import('./pages/EventDetails'));
+const Ministries = lazy(() => import('./pages/Ministries'));
+const Give = lazy(() => import('./pages/Give'));
+const Announcements = lazy(() => import('./pages/AnnouncementsPage'));
+const Contact = lazy(() => import('./pages/Contact'));
+const PrayerRequestPage = lazy(() => import('./pages/PrayerRequestPage'));
+const MinistryDetail = lazy(() => import('./pages/MinistryDetail'));
+const CounsellingPage = lazy(() => import('./pages/CounsellingPage'));
+const PlanYourVisit = lazy(() => import('./pages/PlanYourVisit'));
+const About = lazy(() => import('./pages/About'));
+const OurStory = lazy(() => import('./pages/OurStory'));
+const OurMission = lazy(() => import('./pages/OurMission'));
+const SeniorPastor = lazy(() => import('./pages/SeniorPastor'));
+const CoPastor = lazy(() => import('./pages/CoPastor'));
+const CoreBeliefs = lazy(() => import('./pages/CoreBeliefs'));
+const BlogPage = lazy(() => import('./pages/BlogPage'));
+const BlogPostDetail = lazy(() => import('./pages/BlogPostDetail'));
 
-// PROTECTED PAGES 
-import UserDashboard from './pages/UserDashboard';
+// Sign-in and account pages
+const ConfirmEmailChange = lazy(() => import('./pages/auth/ConfirmEmailChange'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const ResendConfirmPage = lazy(() => import('./pages/auth/ResendConfirmPage'));
+const ConfirmEmailPage = lazy(() => import('./pages/auth/ConfirmEmailPage'));
 
-// ADMIN PAGES 
-import Admin               from './pages/Admin/Admin';
-import AdminContacts       from './pages/Admin/AdminContacts';
-import AdminAnnouncements  from './pages/Admin/AdminAnnouncements';
-import AdminHeroSlides     from './pages/Admin/AdminHeroSlides';
-import AdminClipWriteUp    from './pages/Admin/AdminClipWriteUp';
-import AdminEvents         from './pages/Admin/AdminEvents';
-import AdminSermons        from './pages/Admin/AdminSermons';
-import AdminPrayerRequests from './pages/Admin/AdminPrayerRequests';
-import AdminTestimonies    from './pages/Admin/AdminTestimonies';
-import AdminUsers          from './pages/Admin/AdminUsers';
-import AdminBooks          from './pages/Admin/AdminBooks';
-import AdminDonations      from './pages/Admin/AdminDonations';
-import AdminTrash          from './pages/Admin/AdminTrash';
-import AdminBulkEmail      from './pages/Admin/AdminBulkEmail';
-import AdminMinistries     from './pages/Admin/AdminMinistries';
-import AdminCounselling    from './pages/Admin/AdminCounselling';
-import AdminBlog           from './pages/Admin/AdminBlog';
-import BlogPage            from './pages/BlogPage';
-import BlogPostDetail      from './pages/BlogPostDetail';
+// Member dashboard
+const UserDashboard = lazy(() => import('./pages/UserDashboard'));
 
-// Add these imports at the top of your existing App.tsx
-import YouthLayout            from './components/Youth/YouthLayout';
-import YouthHomePage          from './pages/Youth/YouthHomePage';
-import YouthAboutPage         from './pages/Youth/YouthAboutPage';
-import YouthServicesPage      from './pages/Youth/YouthServicesPage';
-import YouthActivitiesPage    from './pages/Youth/YouthActivitiesPage';
-import YouthTeamPage          from './pages/Youth/YouthTeamPage';
-import YouthBlogPage          from './pages/Youth/YouthBlogPage';
-import YouthReviewPage        from './pages/Youth/YouthReviewPage';
-import YouthContactPage       from './pages/Youth/YouthContactPage';
-import YouthEventsPage        from './pages/Youth/YouthEventsPage';
-import YouthAnnouncementsPage from './pages/Youth/YouthAnnouncementsPage';
-import JoinYouthPage          from './pages/Youth/JoinYouthPage';
+// Admin (only admins download this code)
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
+const Admin = lazy(() => import('./pages/Admin/Admin'));
+const AdminContacts = lazy(() => import('./pages/Admin/AdminContacts'));
+const AdminAnnouncements = lazy(() => import('./pages/Admin/AdminAnnouncements'));
+const AdminHeroSlides = lazy(() => import('./pages/Admin/AdminHeroSlides'));
+const AdminClipWriteUp = lazy(() => import('./pages/Admin/AdminClipWriteUp'));
+const AdminEvents = lazy(() => import('./pages/Admin/AdminEvents'));
+const AdminSermons = lazy(() => import('./pages/Admin/AdminSermons'));
+const AdminPrayerRequests = lazy(() => import('./pages/Admin/AdminPrayerRequests'));
+const AdminTestimonies = lazy(() => import('./pages/Admin/AdminTestimonies'));
+const AdminUsers = lazy(() => import('./pages/Admin/AdminUsers'));
+const AdminBooks = lazy(() => import('./pages/Admin/AdminBooks'));
+const AdminDonations = lazy(() => import('./pages/Admin/AdminDonations'));
+const AdminTrash = lazy(() => import('./pages/Admin/AdminTrash'));
+const AdminBulkEmail = lazy(() => import('./pages/Admin/AdminBulkEmail'));
+const AdminMinistries = lazy(() => import('./pages/Admin/AdminMinistries'));
+const AdminCounselling = lazy(() => import('./pages/Admin/AdminCounselling'));
+const AdminBlog = lazy(() => import('./pages/Admin/AdminBlog'));
+
+// Youth community
+const YouthLayout = lazy(() => import('./components/Youth/YouthLayout'));
+const YouthHomePage = lazy(() => import('./pages/Youth/YouthHomePage'));
+const YouthAboutPage = lazy(() => import('./pages/Youth/YouthAboutPage'));
+const YouthServicesPage = lazy(() => import('./pages/Youth/YouthServicesPage'));
+const YouthActivitiesPage = lazy(() => import('./pages/Youth/YouthActivitiesPage'));
+const YouthTeamPage = lazy(() => import('./pages/Youth/YouthTeamPage'));
+const YouthBlogPage = lazy(() => import('./pages/Youth/YouthBlogPage'));
+const YouthReviewPage = lazy(() => import('./pages/Youth/YouthReviewPage'));
+const YouthContactPage = lazy(() => import('./pages/Youth/YouthContactPage'));
+const YouthEventsPage = lazy(() => import('./pages/Youth/YouthEventsPage'));
+const YouthAnnouncementsPage = lazy(() => import('./pages/Youth/YouthAnnouncementsPage'));
+const JoinYouthPage = lazy(() => import('./pages/Youth/JoinYouthPage'));
 
 //  SCROLL TO TOP 
 const ScrollToTop = () => {
@@ -122,6 +122,9 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
+// Shown for the moment a page's code is loading; keeps the page height so nothing jumps.
+const RouteFallback = () => <div className="min-h-screen" aria-busy="true" />;
+
 // 404 
 function NotFoundPage() {
   return (
@@ -152,6 +155,8 @@ const App: React.FC = () => {
         />
 
         <div className="flex flex-col min-h-screen">
+          {/* CQ-001: pages load on demand, so admin, dashboard and auth code no longer ship to every visitor. */}
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
 
             {/* ── YOUTH COMMUNITY ROUTES ────────────────────────────────── */}
@@ -292,6 +297,7 @@ const App: React.FC = () => {
             <Route path="*" element={<NotFoundPage />} />
 
           </Routes>
+          </Suspense>
         </div>
       </AuthProvider>
     </Router>
