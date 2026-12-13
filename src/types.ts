@@ -405,6 +405,8 @@ export interface BlogDepartmentDto {
 
 export interface DonationStatsDto {
   grandTotal: number;
+  completedCount: number;
+  pendingCount: number;
   byType: DonationGroupDto[];
   byMethod: DonationGroupDto[];
   byCurrency: DonationGroupDto[];
@@ -523,9 +525,6 @@ export interface DashboardStatsDto {
   totalSermons: number;
   publishedSermons: number;
   draftSermons: number;
-  totalAmountReceived: number;
-  completedDonations: number;
-  pendingDonations: number;
   totalBooks: number;
   publishedBooks: number;
   draftBooks: number;

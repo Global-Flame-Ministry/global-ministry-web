@@ -81,12 +81,13 @@ const AdminDonations = () => {
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const res = await adminApi.getDashboardStats();
+        // The donations' own stats (the dashboard no longer reports donations, ADM-002).
+        const res = await adminApi.getDonationStats();
         if (res.data.isSuccess && res.data.data) {
           setSummary({
-            totalAmountReceived: res.data.data.totalAmountReceived,
-            completedDonations:  res.data.data.completedDonations,
-            pendingDonations:    res.data.data.pendingDonations,
+            totalAmountReceived: res.data.data.grandTotal,
+            completedDonations:  res.data.data.completedCount,
+            pendingDonations:    res.data.data.pendingCount,
           });
         }
       } catch { /* silent */ }

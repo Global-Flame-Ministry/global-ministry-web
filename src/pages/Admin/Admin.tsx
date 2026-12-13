@@ -6,7 +6,7 @@ import {
 } from "recharts";
 import {
   Home, Users, MessageSquare, HeartHandshake, Sparkles,
-  TrendingUp, Heart, Library, RefreshCw, WifiOff, ServerCrash, ShieldAlert
+  TrendingUp, Library, RefreshCw, WifiOff, ServerCrash, ShieldAlert
 } from "lucide-react";
 import { adminApi } from "../../api/adminApi";
 import type { DashboardStatsDto } from "../../types";
@@ -148,12 +148,11 @@ export default function AdminDashboard() {
 
   // ── STAT CARD ──────────────────────────────────────────────
   const StatCard = ({
-    icon: Icon, title, value, growth,
+    icon: Icon, title, value,
   }: {
     icon: React.ComponentType<{ className: string; size: number }>;
     title: string;
     value: number | undefined;
-    growth: string;
   }) => (
     <div className={`border rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition ${t.card}`}>
       <div className="flex justify-between items-center">
@@ -164,10 +163,6 @@ export default function AdminDashboard() {
           ) : (
             <h2 className="text-2xl font-bold mt-1">{value ?? 0}</h2>
           )}
-          <div className="flex items-center gap-1 text-green-500 text-xs mt-1">
-            <TrendingUp size={14} />
-            <span className="truncate">{growth}</span>
-          </div>
         </div>
         <div className={`p-3 rounded-xl shrink-0 ${isDark ? 'bg-indigo-500/10' : 'bg-indigo-50'}`}>
           <Icon className="text-indigo-500" size={22} />
@@ -259,48 +254,15 @@ export default function AdminDashboard() {
 
       {/* ── KPI CARDS ─────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-4 sm:mb-6">
-        <StatCard icon={Users}         title="Total Users"       value={stats?.totalUsers}         growth="+12% this month"  />
-        <StatCard icon={MessageSquare} title="Contacts"          value={stats?.totalContacts}       growth="+8% engagement"   />
-        <StatCard icon={HeartHandshake} title="Prayer Requests"  value={stats?.totalPrayerRequests} growth="+5% increase"     />
-        <StatCard icon={Sparkles}      title="Testimonies"       value={stats?.totalTestimonies}    growth="+18% growth"      />
+        {/* ADM-002: real counts only (the "+12% this month" style badges were made up). */}
+        <StatCard icon={Users}         title="Total Users"       value={stats?.totalUsers}         />
+        <StatCard icon={MessageSquare} title="Contacts"          value={stats?.totalContacts}       />
+        <StatCard icon={HeartHandshake} title="Prayer Requests"  value={stats?.totalPrayerRequests} />
+        <StatCard icon={Sparkles}      title="Testimonies"       value={stats?.totalTestimonies}    />
       </div>
 
-      {/* ── DONATIONS + BOOKS ─────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
-
-        {/* DONATIONS */}
-        <div className={`border rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition ${t.card}`}>
-          <div className="flex justify-between items-start mb-4">
-            <div className="flex-1 min-w-0 pr-3">
-              <p className={`text-sm ${t.subtext}`}>Donations</p>
-              {isLoading ? (
-                <div className={`h-8 w-32 animate-pulse rounded mt-1 ${t.skeleton}`} />
-              ) : (
-                <h2 className="text-xl sm:text-2xl font-bold mt-1 break-all">
-                  ₦{(stats?.totalAmountReceived ?? 0).toLocaleString()}
-                </h2>
-              )}
-              <div className="flex items-center gap-1 text-green-500 text-xs mt-1">
-                <TrendingUp size={14} /> Total amount received
-              </div>
-            </div>
-            <div className={`p-3 rounded-xl shrink-0 ${isDark ? 'bg-pink-500/10' : 'bg-pink-50'}`}>
-              <Heart className="text-pink-500" size={22} />
-            </div>
-          </div>
-          {!isLoading && stats && (
-            <div className="grid grid-cols-2 gap-2 text-center text-xs mt-2">
-              <div className={`rounded-xl p-2 ${isDark ? 'bg-green-500/10 text-green-400' : 'bg-green-50 text-green-700'}`}>
-                <p className="text-lg font-bold">{stats.completedDonations}</p>
-                <p className={t.subtext}>Completed</p>
-              </div>
-              <div className={`rounded-xl p-2 ${isDark ? 'bg-amber-500/10 text-amber-400' : 'bg-amber-50 text-amber-600'}`}>
-                <p className="text-lg font-bold">{stats.pendingDonations}</p>
-                <p className={t.subtext}>Pending</p>
-              </div>
-            </div>
-          )}
-        </div>
+      {/* ── BOOKS ── (donation stats removed until the Squad integration, FIX_PLAN Group 3) */}
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 mb-6 sm:mb-8">
 
         {/* BOOKS */}
         <div className={`border rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition ${t.card}`}>
@@ -384,7 +346,6 @@ export default function AdminDashboard() {
           <SideStat icon={MessageSquare}  label="Contacts"        value={stats?.totalContacts}       color="text-indigo-500" />
           <SideStat icon={HeartHandshake} label="Prayer Requests" value={stats?.totalPrayerRequests} color="text-pink-500"   />
           <SideStat icon={Sparkles}       label="Testimonies"     value={stats?.totalTestimonies}    color="text-yellow-500" />
-          <SideStat icon={Heart}          label="Donations"       value={stats?.completedDonations}  color="text-rose-500"   />
           <SideStat icon={Library}        label="Books"           value={stats?.totalBooks}          color="text-violet-500" />
 
           {!isLoading && stats && (
@@ -402,16 +363,6 @@ export default function AdminDashboard() {
               ))}
             </div>
           )}
-
-          <div className={`rounded-xl p-3 sm:p-4 mt-auto ${isDark ? 'bg-fuchsia-500/10' : 'bg-indigo-50'}`}>
-            <p className={`font-semibold text-sm ${isDark ? 'text-fuchsia-400' : 'text-indigo-700'}`}>
-              Platform Insight
-            </p>
-            <p className={`text-sm mt-2 ${t.subtext}`}>
-              Community engagement is growing steadily. Prayer requests and
-              testimonies indicate increasing participation this week.
-            </p>
-          </div>
         </div>
       </div>
     </div>
