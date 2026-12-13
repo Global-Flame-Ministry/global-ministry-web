@@ -35,6 +35,13 @@ const emptyForm = (): SendBulkEmailDto => ({
 });
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
+/** The sent email's colours (BulkEmailService.cs on the API, from the site's design tokens). */
+const EMAIL = {
+  page: '#f3f1ee', card: '#ffffff', line: '#e7e5e4', night: '#1a1517', onNight: '#f5f2ef', onNightMuted: '#b8b0aa',
+  gold: '#c9973f', ink: '#1c1917', body: '#44403c', muted: '#6f6964', plum: '#5a2a55',
+  fonts: "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+} as const;
+
 const AdminBulkEmail = () => {
 
   // ── THEME ──────────────────────────────────────────────────────────────────
@@ -225,7 +232,6 @@ const AdminBulkEmail = () => {
   };
 
   const totalPages = Math.ceil(totalCount / pageSize);
-  const modalBg    = 'white';
 
   // ── RENDER ─────────────────────────────────────────────────────────────────
   return (
@@ -440,8 +446,7 @@ const AdminBulkEmail = () => {
 
             {/* Modal header */}
             <div
-              className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10`}
-              style={{ background: modalBg }}
+              className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10 bg-surface`}
             >
               <h3 className="font-bold text-lg flex items-center gap-2">
                 <Mail className="w-5 h-5 text-plum" /> Compose Email
@@ -473,16 +478,13 @@ const AdminBulkEmail = () => {
                   Send To *
                 </label>
                 <div
-                  className="relative flex rounded-lg p-1"
-                  style={{ background: '#f1f5f9' }}
+                  className="relative flex rounded-lg bg-subtle p-1"
                 >
                   <div
-                    className="absolute top-1 bottom-1 rounded-lg transition-all duration-300"
+                    className="absolute top-1 bottom-1 rounded-lg border border-line bg-surface transition-all duration-300 motion-reduce:transition-none"
                     style={{
                       width:       `calc(${100 / TARGET_GROUPS.length}% - 4px)`,
                       transform:   `translateX(calc(${TARGET_GROUPS.indexOf(form.targetGroup as TargetGroup) * 100}% + ${TARGET_GROUPS.indexOf(form.targetGroup as TargetGroup) * 4}px))`,
-                      background:  'white',
-                      border:      `1px solid #e2e8f0`,
                     }}
                   />
                   {TARGET_GROUPS.map(group => (
@@ -580,8 +582,7 @@ const AdminBulkEmail = () => {
 
             {/* Modal footer */}
             <div
-              className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}
-              style={{ background: modalBg }}
+              className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}
             >
               <button onClick={() => setShowCompose(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>
                 Cancel
@@ -640,7 +641,7 @@ const AdminBulkEmail = () => {
 
             <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border}`}>
               <h3 className="font-bold text-lg flex items-center gap-2">
-                <Mail className="w-5 h-5 text-plum" /> Email Preview
+                <Mail className="w-5 h-5 text-plum" /> Email preview
               </h3>
               <button onClick={() => setPreviewOpen(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
                 <X className="w-4 h-4" />
@@ -649,55 +650,59 @@ const AdminBulkEmail = () => {
 
             <div className="p-6 max-h-[70vh] overflow-y-auto space-y-4">
 
-              {/* Simulated email card */}
-              <div className="rounded-lg overflow-hidden border border-line bg-surface">
-
-                {/* Email header — matches actual sent email */}
-                <div style={{ background: 'linear-gradient(135deg,#a21caf,#7c3aed)', padding: '24px 32px', textAlign: 'center' }}>
-                  <img
-                    src="https://res.cloudinary.com/dveeb0yop/image/upload/v1777117674/flames_hmyf0q.jpg"
-                    alt="GFM Logo"
-                    style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', display: 'block', margin: '0 auto 10px', border: '2px solid rgba(255,255,255,0.3)' }}
-                    onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                  <p style={{ color: 'white', margin: 0, fontSize: 18, fontWeight: 'bold', letterSpacing: 1 }}>
-                    GLOBAL FLAME MINISTRY
-                  </p>
-                  <p style={{ color: 'rgba(255,255,255,0.8)', margin: '4px 0 0', fontSize: 9 }}>
-                    Raising a people of power who will manifest the kingdom...
-                  </p>
-                </div>
-
-                {/* Subject bar */}
-                <div style={{ background: '#faf5ff', padding: '16px 32px', borderBottom: '2px solid #e9d5ff' }}>
-                  <h2 style={{ color: '#7c3aed', margin: 0, fontSize: 16 }}>
-                    {form.subject || 'No Subject'}
-                  </h2>
-                </div>
-
-                {/* Optional image */}
-                {!!form.imageUrl && (
-                  <img
-                    src={form.imageUrl}
-                    alt="Email Image"
-                    style={{ width: '100%', maxHeight: 280, objectFit: 'cover', display: 'block' }}
-                    onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                )}
-
-                {/* Body */}
-                <div style={{ padding: '28px 32px', color: '#374151', fontSize: 14, lineHeight: 1.7 }}>
-                  <p style={{ margin: '0 0 12px' }}>Dear <strong>[Recipient Name]</strong>,</p>
-                  <div style={{ whiteSpace: 'pre-wrap' }}>
-                    {form.htmlBody || 'No content'}
+              {/* Simulated email: same layout and colours as BulkEmailService.BuildHtmlTemplate on the API.
+                  Fixed light colours on purpose, because that is how the email arrives. */}
+              <div style={{ background: EMAIL.page, padding: 16, borderRadius: 8, fontFamily: EMAIL.fonts }}>
+                <div style={{ background: EMAIL.card, border: `1px solid ${EMAIL.line}`, borderRadius: 12, overflow: 'hidden' }}>
+                  <div style={{ background: EMAIL.night, padding: '20px 28px', display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <img
+                      src="https://res.cloudinary.com/dveeb0yop/image/upload/v1777117674/flames_hmyf0q.jpg"
+                      alt=""
+                      style={{ width: 36, height: 36, borderRadius: 8, display: 'block' }}
+                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                    />
+                    <div>
+                      <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: EMAIL.onNight }}>Global Flame Ministry</p>
+                      <p style={{ margin: '2px 0 0', fontSize: 12, color: EMAIL.onNightMuted }}>Raising a people of power who will manifest the kingdom</p>
+                    </div>
                   </div>
-                </div>
+                  <div style={{ height: 3, background: EMAIL.gold }} />
 
-                {/* Footer */}
-                <div style={{ background: '#f9fafb', padding: '16px 32px', textAlign: 'center', borderTop: '1px solid #e5e7eb' }}>
-                  <p style={{ color: '#9ca3af', fontSize: 11, margin: 0 }}>
-                    You are receiving this email because you are a registered member of Global Flame Ministry.
-                  </p>
+                  <div style={{ padding: '28px 28px 16px' }}>
+                    <p style={{ margin: 0, fontSize: 22, lineHeight: 1.3, fontWeight: 600, color: EMAIL.ink }}>
+                      {form.subject || '(No subject yet)'}
+                    </p>
+                  </div>
+
+                  {!!form.imageUrl && (
+                    <div style={{ padding: '0 28px 8px' }}>
+                      <img
+                        src={form.imageUrl}
+                        alt=""
+                        style={{ width: '100%', display: 'block', borderRadius: 8 }}
+                        onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                      />
+                    </div>
+                  )}
+
+                  <div style={{ padding: '12px 28px 4px', fontSize: 15, lineHeight: 1.6, color: EMAIL.body }}>
+                    <p style={{ margin: '0 0 14px' }}>Dear [First name],</p>
+                    {(form.htmlBody.trim() ? form.htmlBody.trim().split(/\n[ \t]*\n+/) : ['(No message yet)']).map((para, i) => (
+                      <p key={i} style={{ margin: '0 0 14px', whiteSpace: 'pre-line' }}>{para.trim()}</p>
+                    ))}
+                    <p style={{ margin: '20px 0 0' }}>With love,<br /><span style={{ color: EMAIL.ink, fontWeight: 600 }}>Global Flame Ministry</span></p>
+                  </div>
+
+                  <div style={{ padding: '22px 28px 28px' }}>
+                    <span style={{ display: 'inline-block', background: EMAIL.plum, color: EMAIL.card, padding: '10px 18px', borderRadius: 8, fontSize: 14, fontWeight: 600 }}>
+                      Visit our website
+                    </span>
+                  </div>
+
+                  <div style={{ padding: '16px 28px 22px', borderTop: `1px solid ${EMAIL.line}`, fontSize: 12, lineHeight: 1.5, color: EMAIL.muted }}>
+                    <p style={{ margin: '0 0 4px' }}>You are receiving this email because you are a registered member of Global Flame Ministry.</p>
+                    <p style={{ margin: 0 }}>© {new Date().getFullYear()} Global Flame Ministry · globalflameministry.org</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -707,7 +712,7 @@ const AdminBulkEmail = () => {
                 onClick={() => setPreviewOpen(false)}
                 className="px-4 py-2 rounded-lg bg-plum hover:bg-plum-hover text-on-accent text-sm font-bold"
               >
-                Close Preview
+                Close preview
               </button>
             </div>
           </div>
