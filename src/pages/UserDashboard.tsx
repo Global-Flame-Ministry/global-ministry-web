@@ -23,9 +23,9 @@ import { cn } from '../components/ui/cn';
 type Tab = 'profile' | 'registrations' | 'giving' | 'prayers';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'profile', label: 'Profile' },
-  { key: 'registrations', label: 'Event registrations' },
+  { key: 'registrations', label: 'Events' },
   { key: 'giving', label: 'Giving' },
-  { key: 'prayers', label: 'Prayer requests' },
+  { key: 'prayers', label: 'Prayers' },
 ];
 const isTab = (v: string | null): v is Tab => TABS.some((t) => t.key === v);
 
