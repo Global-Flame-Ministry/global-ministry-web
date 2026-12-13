@@ -8,6 +8,7 @@ import type { MinistryResponseDto, CreateMinistryDto, UpdateMinistryDto } from '
 import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const emptyForm = (): CreateMinistryDto => ({
   name: '', shortDescription: '', description: '', coverImageUrl: '',
@@ -452,20 +453,8 @@ const AdminMinistries = () => {
                 />
               </div>
 
-              <div
-                className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}
-              >
-                <div className={`w-11 h-6 rounded-full transition-colors
-                  ${form.isPublished ? 'bg-plum' : 'bg-subtle'}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform
-                    ${form.isPublished ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                  <Star className="w-4 h-4 text-plum" />
-                  {form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}
-                </span>
-              </div>
+              <Switch checked={form.isPublished} onToggle={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}><Star className="w-4 h-4 text-plum" />
+                  {form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}</Switch>
             </div>
 
             <div

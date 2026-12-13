@@ -12,6 +12,7 @@ import type { AnnouncementDto } from '../../types';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const MODULES    = ['Ministry', 'Youth'];
 const CATEGORIES = ['General', 'Service', 'Event', 'Outreach', 'Finance', 'Prayer'];
@@ -33,7 +34,7 @@ const AdminAnnouncements = () => {
     modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
-    toggle:     'bg-subtle',
+    toggle:     'bg-control',
     skeleton:   'bg-subtle',
   };
 
@@ -271,13 +272,7 @@ const AdminAnnouncements = () => {
                   </select>
                 </div>
               </div>
-              <label className="flex items-center gap-3 cursor-pointer">
-                <div onClick={() => setForm(f => ({ ...f, isPublished: !f.isPublished }))}
-                  className={`w-11 h-6 rounded-full transition-colors ${form.isPublished ? 'bg-plum' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isPublished ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Publish immediately</span>
-              </label>
+              <Switch checked={form.isPublished} onToggle={() => setForm(f => ({ ...f, isPublished: !f.isPublished }))}>Publish immediately</Switch>
             </div>
             <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end`}>
               <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>

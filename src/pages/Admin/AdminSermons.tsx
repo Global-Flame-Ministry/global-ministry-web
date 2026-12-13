@@ -12,6 +12,7 @@ import AudioUpload from '../../components/AudioUpload';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toDateInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const emptyForm = (): CreateSermonDto => ({
   title: '', speaker: '', series: '', theme: '', description: '',
@@ -34,7 +35,7 @@ const AdminSermons = () => {
     modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
-    toggle:     'bg-subtle',
+    toggle:     'bg-control',
     skeleton:   'bg-subtle',
   };
 
@@ -500,34 +501,10 @@ const AdminSermons = () => {
                   </select>
                 </div>
                 <div className="pb-1">
-                  <div
-                    className="flex items-center gap-3 cursor-pointer"
-                    onClick={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}
-                  >
-                    <div className={`w-11 h-6 rounded-full transition-colors
-                      ${form.isPublished ? 'bg-plum' : t.toggle}`}>
-                      <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform
-                        ${form.isPublished ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                    </div>
-                    <span className={`text-sm ${t.subtext}`}>
-                      {form.isPublished ? 'Published' : 'Draft'}
-                    </span>
-                  </div>
+                  <Switch checked={form.isPublished} onToggle={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}>{form.isPublished ? 'Published' : 'Draft'}</Switch>
                 </div>
                 <div className="pb-1">
-                  <div
-                    className="flex items-center gap-3 cursor-pointer"
-                    onClick={() => setForm(p => ({ ...p, isFeatured: !p.isFeatured }))}
-                  >
-                    <div className={`w-11 h-6 rounded-full transition-colors
-                      ${form.isFeatured ? 'bg-warning' : t.toggle}`}>
-                      <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform
-                        ${form.isFeatured ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                    </div>
-                    <span className={`text-sm ${t.subtext}`}>
-                      Featured on Home
-                    </span>
-                  </div>
+                  <Switch checked={form.isFeatured} onToggle={() => setForm(p => ({ ...p, isFeatured: !p.isFeatured }))} tone="warning">Featured on Home</Switch>
                 </div>
               </div>
 

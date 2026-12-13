@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const emptyForm = (): CreateBookDto => ({
   title: '', author: '', description: '', coverImageUrl: '',
@@ -31,7 +32,7 @@ const AdminBooks = () => {
     modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
-    toggle:     'bg-subtle',
+    toggle:     'bg-control',
     skeleton:   'bg-subtle',
   };
 
@@ -323,25 +324,9 @@ const AdminBooks = () => {
                   className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
               </div>
 
-              <div className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, isFeatured: !p.isFeatured }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeatured ? 'bg-plum' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isFeatured ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                  <Star className="w-4 h-4 text-plum" /> Featured book
-                </span>
-              </div>
+              <Switch checked={form.isFeatured} onToggle={() => setForm(p => ({ ...p, isFeatured: !p.isFeatured }))}><Star className="w-4 h-4 text-plum" /> Featured book</Switch>
 
-              <div className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.isPublished ? 'bg-plum' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isPublished ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>
-                  {form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}
-                </span>
-              </div>
+              <Switch checked={form.isPublished} onToggle={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}>{form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}</Switch>
             </div>
 
             <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}

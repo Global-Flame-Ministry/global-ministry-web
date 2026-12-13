@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
 import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';
+import { Switch } from '../../components/ui/Switch';
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const TARGET_GROUPS = ['All', 'Ministry', 'Youth', 'Custom'] as const;
@@ -558,22 +559,8 @@ const AdminBulkEmail = () => {
 
               {/* Schedule toggle */}
               <div>
-                <div
-                  className="flex items-center gap-3 cursor-pointer"
-                  onClick={() => setIsScheduled(p => !p)}
-                >
-                  <div className={`w-11 h-6 rounded-full transition-colors ${
-                    isScheduled ? 'bg-plum' : 'bg-subtle'
-                  }`}>
-                    <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${
-                      isScheduled ? 'translate-x-5' : 'translate-x-0.5'
-                    }`} />
-                  </div>
-                  <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Calendar className="w-4 h-4 text-plum" />
-                    Schedule for later
-                  </span>
-                </div>
+                <Switch checked={isScheduled} onToggle={() => setIsScheduled(p => !p)}><Calendar className="w-4 h-4 text-plum" />
+                    Schedule for later</Switch>
                 {!!isScheduled && (
                   <div className="mt-3">
                     <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>

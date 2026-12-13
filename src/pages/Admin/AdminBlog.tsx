@@ -254,7 +254,7 @@ const AdminBlog: React.FC = () => {
               <RefreshCw className="h-4 w-4" /> Refresh
             </button>
             <button type="button" onClick={() => loadEditor()}
-              className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-3 text-sm font-semibold tracking-[0.15em] text-on-accent transition hover:bg-plum-hover">
+              className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-3 text-sm font-semibold text-on-accent transition hover:bg-plum-hover">
               <Plus className="h-4 w-4" /> New Post
             </button>
           </div>
@@ -535,7 +535,7 @@ const AdminBlog: React.FC = () => {
                     Cancel
                   </button>
                   <button type="button" onClick={savePost} disabled={isSaving || isUploading}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-plum px-4 py-3 text-sm font-semibold tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-60">
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-plum px-4 py-3 text-sm font-semibold text-on-accent transition hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-60">
                     {isUploading ? 'Uploading…' : isSaving ? 'Saving...' : editing ? 'Update Post' : 'Create Post'}
                   </button>
                 </div>

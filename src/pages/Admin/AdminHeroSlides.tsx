@@ -13,6 +13,7 @@ import { HERO_ROTATION_MS } from '../../components/HeroCarousel';
 import { getPosterUrl } from '../../utils/media';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const MAX_FEATURED_CLIPS = 3;
 
@@ -54,7 +55,7 @@ const AdminHeroSlides = () => {
     modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
-    toggle:     'bg-subtle',
+    toggle:     'bg-control',
     skeleton:   'bg-subtle',
   };
 
@@ -590,30 +591,13 @@ const AdminHeroSlides = () => {
                 </div>
               )}
 
-              <label className="flex items-center gap-3 cursor-pointer">
-                <div onClick={() => setForm(f => ({ ...f, isActive: !f.isActive }))}
-                  className={`w-11 h-6 rounded-full transition-colors ${form.isActive ? 'bg-plum' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isActive ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Show on homepage</span>
-              </label>
+              <Switch checked={form.isActive} onToggle={() => setForm(f => ({ ...f, isActive: !f.isActive }))}>Show on homepage</Switch>
 
               {form.mediaType === 'Video' && (
                 <div className="space-y-1">
-                  <div
-                    onClick={() => {
-                      if (featureToggleDisabled) return;
-                      setForm(f => ({ ...f, isFeatured: !f.isFeatured }));
-                    }}
-                    className={`flex items-center gap-3 ${featureToggleDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                  >
-                    <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeatured ? 'bg-warning' : t.toggle}`}>
-                      <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isFeatured ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                    </div>
-                    <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                      <Star className="w-4 h-4 text-warning" /> Feature on home page
-                    </span>
-                  </div>
+                  <Switch checked={form.isFeatured} disabled={featureToggleDisabled}
+                    onToggle={() => setForm(f => ({ ...f, isFeatured: !f.isFeatured }))} tone="warning">
+                    <Star className="w-4 h-4 text-warning" /> Feature on home page</Switch>
                   {featureToggleDisabled ? (
                     <div className={`text-xs pl-14 space-y-1 ${t.label}`}>
                       <p>Maximum of 3 featured clips. Unfeature one first.</p>

@@ -152,7 +152,7 @@ const AdminClipWriteUp: React.FC = () => {
                 type="button"
                 onClick={save}
                 disabled={isSaving || isUploading}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-plum px-6 py-3 text-sm font-semibold tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-plum px-6 py-3 text-sm font-semibold text-on-accent transition hover:bg-plum-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSaving ? 'Saving…' : 'Save write-up'}
               </button>

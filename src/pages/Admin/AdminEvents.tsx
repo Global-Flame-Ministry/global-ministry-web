@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const MODULES = ['Ministry', 'Youth'];
 
@@ -42,7 +43,7 @@ const AdminEvents = () => {
     modal:      'bg-surface border-line text-ink',
     modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
     label:      'text-body',
-    toggle:     'bg-subtle',
+    toggle:     'bg-control',
     skeleton:   'bg-subtle',
   };
 
@@ -370,21 +371,9 @@ const AdminEvents = () => {
                 <p className={`text-xs mt-1 ${t.label}`}>Link this event to a ministry so it appears on that ministry's page.</p>
               </div>
 
-              <div className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, acceptsRegistrations: !p.acceptsRegistrations }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsRegistrations ? 'bg-plum' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.acceptsRegistrations ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Accepts registrations</span>
-              </div>
+              <Switch checked={form.acceptsRegistrations} onToggle={() => setForm(p => ({ ...p, acceptsRegistrations: !p.acceptsRegistrations }))}>Accepts registrations</Switch>
 
-              <div className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, acceptsDonations: !p.acceptsDonations }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsDonations ? 'bg-plum' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.acceptsDonations ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Accepts donations</span>
-              </div>
+              <Switch checked={form.acceptsDonations} onToggle={() => setForm(p => ({ ...p, acceptsDonations: !p.acceptsDonations }))}>Accepts donations</Switch>
 
               {!!form.acceptsDonations && (
                   <input type="text" value={form.donationLabel}
@@ -442,27 +431,12 @@ const AdminEvents = () => {
               </div>
 
               <div className="space-y-1">
-                <div className="flex items-center gap-3 cursor-pointer"
-                  onClick={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}>
-                  <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeaturedOnHome ? 'bg-plum' : t.toggle}`}>
-                    <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isFeaturedOnHome ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                  </div>
-                  <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Star className="w-4 h-4 text-warning" /> Feature on home page
-                  </span>
-                </div>
+                <Switch checked={!!form.isFeaturedOnHome} onToggle={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}><Star className="w-4 h-4 text-warning" /> Feature on home page</Switch>
                 <p className={`text-xs pl-14 ${t.label}`}>Appears in the home hero until the event ends</p>
               </div>
 
               {!!editing && (
-                <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsCancelledForm(v => !v)}>
-                  <div className={`w-11 h-6 rounded-full transition-colors ${isCancelledForm ? 'bg-danger' : t.toggle}`}>
-                    <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${isCancelledForm ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                  </div>
-                  <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Ban className="w-4 h-4 text-danger" /> Mark as cancelled
-                  </span>
-                </div>
+                <Switch checked={isCancelledForm} onToggle={() => setIsCancelledForm(v => !v)} tone="danger"><Ban className="w-4 h-4 text-danger" /> Mark as cancelled</Switch>
               )}
             </div>
 
