@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { contactApi } from '../api/contactApi';
 import { getErrorMessage } from '../utils/apiError';
+import { serviceTimes } from '../utils/serviceTimes';
 
 const TOPIC_OPTIONS = [
   { label: 'General Inquiry', value: 'General' },
@@ -257,9 +258,9 @@ const Contact: React.FC = () => {
                     Zarmaganda, Diye<br />
                     Off Rayfield Road, Jos, Plateau State, Nigeria.
                   </p>
-                  <p className="text-sm text-fuchsia-600 mt-2">
-                    Weekends at 9am, 11am, & 6pm
-                  </p>
+                  <ul className="text-sm text-fuchsia-600 mt-2 space-y-0.5">
+                    {serviceTimes().map(t => <li key={t}>{t}</li>)}
+                  </ul>
                 </div>
               </div>
 
