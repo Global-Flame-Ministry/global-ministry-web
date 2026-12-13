@@ -50,7 +50,7 @@ const ACCENTS: Array<[string, string, string]> = [
 
 const sampleSermon: SermonDto = {
   id: 1, slug: 'sample', title: 'The Royal Priesthood', speaker: 'Apostle Danjuma Musa', series: 'Royal Priesthood International Conference',
-  description: '', speakerImageUrl: null, imageUrl: null, videoUrl: 'https://www.youtube.com/watch?v=2Pju0LecOJ0', audioUrl: null,
+  description: '', speakerImageUrl: null, imageUrl: null, videoUrl: 'https://www.youtube.com/watch?v=QBquuAKzGyk', audioUrl: null,
   sermonDate: '2026-05-09', isPublished: true, isFeatured: true, category: 'Conference', createdOn: '2026-05-09',
 };
 const sampleEvent: EventDto = {

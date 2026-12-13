@@ -38,7 +38,7 @@ export function VideoFacade({ url, title, poster, className }: Props) {
           className="group absolute inset-0 size-full"
           aria-label={`Play video: ${title}`}
         >
-          <img src={thumb} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" decoding="async" />
+          <img src={thumb} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
           <span className="absolute inset-0 bg-night/25 transition-colors group-hover:bg-night/15" aria-hidden="true" />
           <span
             className="absolute left-1/2 top-1/2 inline-flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-night transition-transform group-hover:scale-105 sm:size-20"

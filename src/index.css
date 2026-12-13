@@ -172,9 +172,12 @@
   animation: fadeUp 0.6s ease-out;
 }
 
-img, video, iframe {
-  max-width: 100%;
-  height: auto;
+/* In the base layer so utilities (h-full, size-full) can override it. */
+@layer base {
+  img, video, iframe {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 .table-responsive {

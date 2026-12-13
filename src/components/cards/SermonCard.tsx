@@ -26,6 +26,7 @@ export function SermonThumb({ sermon, width, className, priority }: { sermon: Se
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           className="absolute inset-0 size-full object-cover"
+          onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
         />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-sm text-muted">Global Flame Ministry</span>

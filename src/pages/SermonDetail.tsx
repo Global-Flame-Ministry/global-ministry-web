@@ -6,6 +6,7 @@ import TestimonyModal from '../components/TestimonyModal';
 import { sermonMeta } from '../seo/meta';
 import { seriesPath } from '../utils/series';
 import { isYouTubeUrl } from '../utils/youtube';
+import { cldUrl } from '../utils/cloudinary';
 import { CATEGORY_LABEL } from '../content/church';
 import { sermonDetailQuery, seriesSermonsQuery } from '../queries/public';
 import { Container, Section } from '../components/ui/Layout';
@@ -148,7 +149,7 @@ const SermonDetail: React.FC = () => {
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <article className="lg:col-span-8">
               {sermon.videoUrl && isYouTubeUrl(sermon.videoUrl) ? (
-                <VideoFacade url={sermon.videoUrl} title={sermon.title} />
+                <VideoFacade url={sermon.videoUrl} title={sermon.title} poster={cldUrl(sermon.imageUrl, { width: 1280, height: 720, crop: 'fill' })} />
               ) : (
                 <SermonThumb sermon={sermon} width={880} priority className="rounded-lg" />
               )}
