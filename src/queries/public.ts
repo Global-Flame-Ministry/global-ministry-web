@@ -1,5 +1,9 @@
 import { sermonApi } from '../api/sermonApi';
 import { eventApi } from '../api/eventApi';
+import { blogApi } from '../api/blogApi';
+import { bookApi } from '../api/bookApi';
+import { announcementApi } from '../api/announcementApi';
+import { heroApi } from '../api/heroApi';
 import type { EventDto, PagedResult, SermonDto } from '../types';
 
 /**
@@ -108,4 +112,38 @@ export const featuredEventQuery = () => ({
 export const eventDetailQuery = (slug: string) => ({
   queryKey: ['events', 'detail', slug] as const,
   queryFn: () => eventApi.getBySlug(slug).then((r) => (r.data.isSuccess ? r.data.data ?? null : null)),
+});
+
+// ── Home previews: the newest few of each area, each linking to its full page. ──
+
+export const latestPostsQuery = (count = 3) => ({
+  queryKey: ['blog', 'latest', count] as const,
+  queryFn: () => blogApi.getPublishedPosts({ pageNumber: 1, pageSize: count }).then((r) => r.data.data?.items ?? []),
+});
+
+export const latestBooksQuery = (count = 3) => ({
+  queryKey: ['books', 'latest', count] as const,
+  queryFn: () => bookApi.getPublished({ pageNumber: 1, pageSize: count }).then((r) => r.data.data?.items ?? []),
+});
+
+export const latestAnnouncementsQuery = (count = 3) => ({
+  queryKey: ['announcements', 'latest', count] as const,
+  queryFn: () =>
+    announcementApi.getAll({ pageNumber: 1, pageSize: count }).then((r) => (r.data.data?.items ?? []).filter((a) => a.isPublished !== false)),
+});
+
+/** Featured clips first (in their set order), then the rest, newest first. */
+export const latestClipsQuery = (count = 3) => ({
+  queryKey: ['clips', 'latest', count] as const,
+  queryFn: () =>
+    heroApi.getClips().then((r) =>
+      (r.data.data ?? [])
+        .filter((c) => c.isActive !== false)
+        .sort((a, b) =>
+          Number(b.isFeatured) - Number(a.isFeatured) ||
+          (a.isFeatured ? a.featuredOrder - b.featuredOrder : 0) ||
+          new Date(b.createdOn).getTime() - new Date(a.createdOn).getTime(),
+        )
+        .slice(0, count),
+    ),
 });

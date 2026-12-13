@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
+import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ResponsiveImage from '../components/ResponsiveImage';
@@ -9,7 +9,15 @@ import { serviceList } from '../utils/serviceTimes';
 import { readChurchContact } from '../config/giving';
 import { CHURCH } from '../seo/site';
 import { BELIEFS, LEADERS, MANDATE, NEXT_STEPS, STORY, TAGLINE } from '../content/church';
-import { featuredEventQuery, latestSermonsQuery } from '../queries/public';
+import {
+  featuredEventQuery,
+  latestAnnouncementsQuery,
+  latestBooksQuery,
+  latestClipsQuery,
+  latestPostsQuery,
+  latestSermonsQuery,
+  upcomingEventsQuery,
+} from '../queries/public';
 import { Container, Eyebrow, Section, SectionHeading } from '../components/ui/Layout';
 import { ArrowLink, LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -17,7 +25,9 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
 import { Photo } from '../components/ui/Photo';
 import { SermonCard, SermonCardSkeleton } from '../components/cards/SermonCard';
-import { Flyer } from '../components/cards/EventCard';
+import { EventRow, EventRowSkeleton, Flyer } from '../components/cards/EventCard';
+import { AnnouncementCard, BlogCard, BookCard, ClipCard, PreviewCardSkeleton } from '../components/cards/PreviewCards';
+import type { EventDto } from '../types';
 import { eventPath, eventWhen } from '../utils/eventFormat';
 
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Global+Flame+Ministry,+Zarmaganda,+Diye,+off+Rayfield+Road,+Jos';
@@ -90,31 +100,108 @@ function ServiceStrip() {
   );
 }
 
-function FeaturedEvent() {
-  const { data: event, isLoading } = useQuery(featuredEventQuery());
-  if (isLoading || !event) return null; // Nothing announced: the service times above are the invitation.
+/** "See all …" button under each Home preview: one obvious way to the full page. */
+function SeeAll({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <div className="mt-8">
+      <LinkButton to={to} variant="secondary">{children}</LinkButton>
+    </div>
+  );
+}
+
+function FeaturedEventCard({ event }: { event: EventDto }) {
   const canRegister = event.acceptsRegistrations && event.canRegister !== false;
   return (
-    <Section space="sm" aria-labelledby="featured-title" className="pb-0 lg:pb-0">
+    <Card padding="none" className="grid overflow-hidden sm:grid-cols-[minmax(0,14rem)_1fr] lg:grid-cols-[minmax(0,18rem)_1fr]">
+      <div className="bg-subtle p-4 sm:p-5">
+        <Flyer event={event} width={320} className="mx-auto max-w-[14rem] sm:max-w-none" />
+      </div>
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-plum">{event.ministryName || 'Church-wide'}</p>
+        <h3 className="mt-2 text-2xl sm:text-[2rem] sm:leading-tight">{event.title}</h3>
+        {!!event.conferenceTheme && <p className="mt-2 text-lg text-body">{event.conferenceTheme}</p>}
+        <p className="mt-3 text-[0.9375rem] text-muted">
+          <time dateTime={event.startDate}>{eventWhen(event)}</time>
+          {!!event.location && <><span aria-hidden="true"> · </span>{event.location}</>}
+        </p>
+        <div className="mt-6">
+          <LinkButton to={eventPath(event)}>{canRegister ? 'Register free' : 'See details'}</LinkButton>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** The pinned (or next) event as a large card, then up to three more as rows. */
+function ComingUp() {
+  const featured = useQuery(featuredEventQuery());
+  const upcoming = useQuery(upcomingEventsQuery());
+  const loading = featured.isLoading || upcoming.isLoading;
+  const lead = featured.data ?? null;
+  const rest = (upcoming.data ?? []).filter((e) => e.id !== lead?.id).slice(0, 3);
+  return (
+    <Section space="sm" aria-labelledby="events-title">
       <Container>
-        <Card padding="none" className="grid overflow-hidden sm:grid-cols-[minmax(0,14rem)_1fr] lg:grid-cols-[minmax(0,18rem)_1fr]">
-          <div className="bg-subtle p-4 sm:p-5">
-            <Flyer event={event} width={320} className="mx-auto max-w-[14rem] sm:max-w-none" />
+        <SectionHeading id="events-title" title="Coming up" lead="Conferences, gatherings and special services." />
+        {loading ? (
+          <LoadingRegion label="Loading events" className="space-y-3">
+            {[0, 1, 2].map((i) => <EventRowSkeleton key={i} />)}
+          </LoadingRegion>
+        ) : !lead && !rest.length ? (
+          <Card padding="lg">
+            <p className="font-semibold text-ink">No special events on the calendar right now.</p>
+            <p className="mt-1 text-body">Our weekly services run as usual. New conferences and gatherings appear here first.</p>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {!!lead && <FeaturedEventCard event={lead} />}
+            {rest.length > 0 && (
+              <ul className="space-y-3">
+                {rest.map((e) => <li key={e.id}><EventRow event={e} /></li>)}
+              </ul>
+            )}
           </div>
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-            <Eyebrow>{event.ministryName ? `${event.ministryName}` : 'Coming up'}</Eyebrow>
-            <h2 id="featured-title" className="mt-2 text-2xl sm:text-[2rem] sm:leading-tight">{event.title}</h2>
-            {!!event.conferenceTheme && <p className="mt-2 text-lg text-body">{event.conferenceTheme}</p>}
-            <p className="mt-3 text-[0.9375rem] text-muted">
-              <time dateTime={event.startDate}>{eventWhen(event)}</time>
-              {!!event.location && <><span aria-hidden="true"> · </span>{event.location}</>}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <LinkButton to={eventPath(event)}>{canRegister ? 'Register free' : 'See details'}</LinkButton>
-              <LinkButton to="/events" variant="secondary">All events</LinkButton>
-            </div>
-          </div>
-        </Card>
+        )}
+        <SeeAll to="/events">See all events</SeeAll>
+      </Container>
+    </Section>
+  );
+}
+
+type PreviewProps<T> = {
+  id: string;
+  title: string;
+  lead?: string;
+  query: { queryKey: QueryKey; queryFn: () => Promise<T[]> };
+  render: (item: T) => ReactNode;
+  itemKey: (item: T) => string | number;
+  seeAll: { to: string; label: string };
+  tone?: 'canvas' | 'surface';
+  media?: boolean;
+  cols?: string;
+};
+
+/**
+ * Up to three of the newest items in an area, with a button to its full page. Hidden until there
+ * is something to show (and if the request fails), so Home never shows an empty box.
+ */
+function HomePreview<T>({ id, title, lead, query, render, itemKey, seeAll, tone = 'canvas', media = true, cols = 'md:grid-cols-3' }: PreviewProps<T>) {
+  const { data, isLoading } = useQuery(query);
+  if (!isLoading && !data?.length) return null;
+  return (
+    <Section tone={tone} aria-labelledby={id} className="border-t border-line">
+      <Container>
+        <SectionHeading id={id} title={title} lead={lead} />
+        {isLoading ? (
+          <LoadingRegion label={`Loading ${title.toLowerCase()}`} className={`grid gap-4 ${cols} lg:gap-6`}>
+            {[0, 1, 2].map((i) => <PreviewCardSkeleton key={i} media={media} />)}
+          </LoadingRegion>
+        ) : (
+          <ul className={`grid gap-4 ${cols} lg:gap-6`}>
+            {data!.map((item) => <li key={itemKey(item)}>{render(item)}</li>)}
+          </ul>
+        )}
+        <SeeAll to={seeAll.to}>{seeAll.label}</SeeAll>
       </Container>
     </Section>
   );
@@ -162,7 +249,6 @@ function LatestMessages() {
           id="messages-title"
           title="The Word, for this season"
           lead="Recent messages from Power Service, Morning Glory and our conferences."
-          action={<ArrowLink to="/sermons">Browse all messages</ArrowLink>}
         />
         {isLoading ? (
           <LoadingRegion label="Loading messages" className="grid gap-4 md:grid-cols-3">
@@ -187,6 +273,7 @@ function LatestMessages() {
             ))}
           </ul>
         )}
+        <SeeAll to="/sermons">See all messages</SeeAll>
       </Container>
     </Section>
   );
@@ -228,7 +315,7 @@ function Story() {
 
 function Beliefs() {
   return (
-    <Section tone="surface" aria-labelledby="beliefs-title">
+    <Section aria-labelledby="beliefs-title" className="border-t border-line">
       <Container className="grid gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <h2 id="beliefs-title" className="text-2xl sm:text-[2.25rem] sm:leading-[1.15]">Built on an unshakeable foundation</h2>
@@ -267,9 +354,9 @@ function Ministries() {
     },
   ];
   return (
-    <Section aria-labelledby="ministries-title">
+    <Section tone="surface" aria-labelledby="ministries-title">
       <Container>
-        <SectionHeading id="ministries-title" title="Find your place to belong" action={<ArrowLink to="/ministries">All ministries</ArrowLink>} />
+        <SectionHeading id="ministries-title" title="Find your place to belong" />
         <ul className="grid gap-6 md:grid-cols-2">
           {items.map((m) => (
             <li key={m.title}>
@@ -281,6 +368,7 @@ function Ministries() {
             </li>
           ))}
         </ul>
+        <SeeAll to="/ministries">See all ministries</SeeAll>
       </Container>
     </Section>
   );
@@ -340,12 +428,50 @@ const Home: React.FC = () => (
     <SEO page="/" />
     <Hero />
     <ServiceStrip />
-    <FeaturedEvent />
+    <ComingUp />
     <NextSteps />
     <LatestMessages />
+    <HomePreview
+      id="clips-title"
+      title="Short clips"
+      lead="A minute of the Word for your day."
+      query={latestClipsQuery(3)}
+      itemKey={(c) => c.id}
+      render={(c) => <ClipCard clip={c} />}
+      seeAll={{ to: '/clips', label: 'See all clips' }}
+    />
     <Story />
     <Beliefs />
     <Ministries />
+    <HomePreview
+      id="blog-title"
+      title="From the blog"
+      lead="Conference reports, teachings and stories from the family."
+      query={latestPostsQuery(3)}
+      itemKey={(p) => p.id}
+      render={(p) => <BlogCard post={p} />}
+      seeAll={{ to: '/blog', label: 'See all posts' }}
+    />
+    <HomePreview
+      id="announcements-title"
+      title="Announcements"
+      query={latestAnnouncementsQuery(3)}
+      itemKey={(a) => a.id}
+      render={(a) => <AnnouncementCard item={a} />}
+      seeAll={{ to: '/announcements', label: 'See all announcements' }}
+      tone="surface"
+      media={false}
+    />
+    <HomePreview
+      id="books-title"
+      title="Books"
+      lead="Teaching from our pastors, to read at home."
+      query={latestBooksQuery(3)}
+      itemKey={(b) => b.id}
+      render={(b) => <BookCard book={b} />}
+      seeAll={{ to: '/books', label: 'See all books' }}
+      cols="grid-cols-2 md:grid-cols-3 lg:max-w-4xl"
+    />
     <GiveAndVisit />
   </>
 );
