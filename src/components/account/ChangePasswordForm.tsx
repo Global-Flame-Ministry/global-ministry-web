@@ -71,7 +71,7 @@ export default function ChangePasswordForm() {
           error ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-fuchsia-500'
         }`}
       />
-      {error && (
+      {!!error && (
         <p id={`${id}-error`} className="mt-1 text-xs text-red-600">
           {error}
         </p>

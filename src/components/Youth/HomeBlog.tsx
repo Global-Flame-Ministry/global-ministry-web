@@ -275,7 +275,7 @@ const BlogPage: FC = () => {
                     <div className="lg:col-span-2 space-y-12">
                         
                         {/* Current Filter Display */}
-                        {isFilterActive && (
+                        {!!isFilterActive && (
                             <div className="p-4 bg-fuchsia-100 rounded-lg flex items-center justify-between text-fuchsia-800">
                                 <span className="font-medium">
                                     {currentFilterLabel}
@@ -284,16 +284,14 @@ const BlogPage: FC = () => {
                                     Clear Filters <X className="w-4 h-4 ml-1" />
                                 </button>
                             </div>
-                        )}
+                          )}
 
                         {/* Title and Featured Post */}
                         <h2 className="text-3xl font-bold text-gray-900 border-b pb-4 border-fuchsia-100">
                             {postsToDisplay.length === 0 ? "No Articles Found" : "Featured Article"}
                         </h2>
                         
-                        {featuredPost && (
-                            <PostCard post={featuredPost} isFeatured={true} />
-                        )}
+                        {!!featuredPost && <PostCard post={featuredPost} isFeatured={true} />}
 
                         {/* Post Grid */}
                         <h2 className="text-3xl font-bold text-gray-900 border-b pb-4 border-fuchsia-100 mt-12">

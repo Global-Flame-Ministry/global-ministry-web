@@ -87,9 +87,9 @@ const MinistryRow: React.FC<{
           {ministry.shortDescription}
         </p>
 
-        {ministry.leaderName && (
+        {!!ministry.leaderName && (
           <div className="flex items-center gap-3 mb-8">
-            {ministry.leaderImageUrl && (
+            {!!ministry.leaderImageUrl && (
               <img
                 src={ministry.leaderImageUrl}
                 alt={ministry.leaderName}
@@ -103,9 +103,7 @@ const MinistryRow: React.FC<{
                 tracking-widest">
                 {ministry.leaderName}
               </p>
-              {ministry.leaderTitle && (
-                <p className="text-xs text-slate-400">{ministry.leaderTitle}</p>
-              )}
+              {!!ministry.leaderTitle && <p className="text-xs text-slate-400">{ministry.leaderTitle}</p>}
             </div>
           </div>
         )}
@@ -224,7 +222,7 @@ const Ministries: React.FC = () => {
       </section>
 
       {/* ── LOADING ───────────────────────────────────────────────────── */}
-      {isLoading && (
+      {!!isLoading && (
         <div className="flex items-center justify-center py-40">
           <Loader className="animate-spin text-fuchsia-600 w-8 h-8" />
         </div>

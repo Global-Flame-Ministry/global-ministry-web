@@ -76,7 +76,7 @@ const SeriesDetail: React.FC = () => {
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#1a1c20] tracking-tight" style={{ fontFamily: "'Playfair Display', serif" }}>
               {conferenceTitle}
             </h1>
-            {seriesTheme && (
+            {!!seriesTheme && (
               <p className="text-[#712ae2] font-serif text-xl italic font-bold" style={{ fontFamily: "'Playfair Display', serif" }}>
                 {seriesTheme}
               </p>
@@ -91,14 +91,14 @@ const SeriesDetail: React.FC = () => {
       {/* ─── MESSAGE GRID ─── */}
       <main className="bg-[#f9f9ff] text-[#1a1c20] flex-1 pb-24 px-4 sm:px-8 max-w-[1280px] mx-auto w-full">
         {/* Loading */}
-        {isLoading && (
+        {!!isLoading && (
           <div className="flex items-center justify-center py-40">
             <Loader className="animate-spin text-fuchsia-600 w-8 h-8" />
           </div>
         )}
 
         {/* Not found */}
-        {!isLoading && !matchedSeries && seriesSlug && (
+        {!isLoading && !matchedSeries && !!seriesSlug && (
           <div className="py-24 text-center">
             <p className="font-serif text-xl text-gray-400 italic">Series not found.</p>
             <Link to="/sermons" className="mt-4 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#5b0064] hover:text-[#712ae2] transition-colors">Browse all series</Link>
@@ -106,7 +106,7 @@ const SeriesDetail: React.FC = () => {
         )}
 
         {/* Empty */}
-        {!isLoading && matchedSeries && allFetched.length === 0 && (
+        {!isLoading && !!matchedSeries && allFetched.length === 0 && (
           <div className="py-24 text-center">
             <p className="font-serif text-xl text-gray-400 italic">No messages in this series yet.</p>
             <Link to="/sermons" className="mt-4 inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#5b0064] hover:text-[#712ae2] transition-colors">Browse all series</Link>
@@ -173,7 +173,7 @@ const SeriesDetail: React.FC = () => {
         )}
 
         {/* Load More */}
-        {hasMore && (
+        {!!hasMore && (
           <div className="mt-16 flex justify-center">
             <button onClick={() => setVisibleCount(p => p + 6)} className="bg-[#5b0064] text-white px-12 py-4 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg hover:shadow-[#5b0064]/40 hover:scale-105 active:scale-95 transition-all">
               Load More Messages

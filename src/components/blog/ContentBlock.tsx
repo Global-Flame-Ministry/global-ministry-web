@@ -32,7 +32,7 @@ const ContentBlock: React.FC<{ block: BlogBlockDto }> = ({ block }) => {
       return (
         <blockquote className="my-8 bg-purple-50 border-l-4 border-[#5b0064] p-6 rounded-r-2xl">
           <p className="text-xl italic text-gray-800 mb-2 break-words">{`"${quote}"`}</p>
-          {author && <p className="text-sm font-semibold text-gray-700">{author}</p>}
+          {!!author && <p className="text-sm font-semibold text-gray-700">{author}</p>}
         </blockquote>
       );
     }

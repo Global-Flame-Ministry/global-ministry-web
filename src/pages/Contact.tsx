@@ -125,7 +125,7 @@ const Contact: React.FC = () => {
                       errors.firstName ? 'border-red-400' : 'border-slate-300'
                     }`}
                   />
-                  {errors.firstName && (
+                  {!!errors.firstName && (
                     <p className="text-red-500 text-xs mt-1">
                       {errors.firstName.message}
                     </p>
@@ -143,7 +143,7 @@ const Contact: React.FC = () => {
                       errors.lastName ? 'border-red-400' : 'border-slate-300'
                     }`}
                   />
-                  {errors.lastName && (
+                  {!!errors.lastName && (
                     <p className="text-red-500 text-xs mt-1">
                       {errors.lastName.message}
                     </p>
@@ -164,7 +164,7 @@ const Contact: React.FC = () => {
                     errors.email ? 'border-red-400' : 'border-slate-300'
                   }`}
                 />
-                {errors.email && (
+                {!!errors.email && (
                   <p className="text-red-500 text-xs mt-1">
                     {errors.email.message}
                   </p>
@@ -215,7 +215,7 @@ const Contact: React.FC = () => {
                     errors.message ? 'border-red-400' : 'border-slate-300'
                   }`}
                 />
-                {errors.message && (
+                {!!errors.message && (
                   <p className="text-red-500 text-xs mt-1">
                     {errors.message.message}
                   </p>

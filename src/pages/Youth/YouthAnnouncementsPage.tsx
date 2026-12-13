@@ -13,7 +13,7 @@ const AnnouncementCard = ({ item }: { item: AnnouncementDto }) => {
                     hover:shadow-xl transition-shadow duration-300">
       <div className="p-6">
         {/* Category badge */}
-        {item.category && (
+        {!!item.category && (
           <span className="inline-flex items-center px-3 py-1 rounded-full
                            text-xs font-semibold bg-fuchsia-100 text-fuchsia-700 mb-3">
             <Tag className="w-3 h-3 mr-1" />
@@ -127,7 +127,7 @@ const YouthAnnouncementsPage = () => {
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
 
-          {error && (
+          {!!error && (
             <div className="text-center py-12">
               <p className="text-red-500 text-lg">{error}</p>
             </div>
@@ -149,13 +149,13 @@ const YouthAnnouncementsPage = () => {
             {announcements.map(item => (
               <AnnouncementCard key={item.id} item={item} />
             ))}
-            {loading && [...Array(PAGE_SIZE)].map((_, i) => (
+            {!!loading && [...Array(PAGE_SIZE)].map((_, i) => (
               <SkeletonCard key={i} />
             ))}
           </div>
 
           {/* Load more */}
-          {hasMore && !loading && (
+          {!!hasMore && !loading && (
             <div className="text-center mt-12">
               <button
                 onClick={() => setPage(p => p + 1)}

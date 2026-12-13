@@ -293,7 +293,7 @@ const AdminSermons = () => {
                   </div>
 
                   {/* Speaker avatar */}
-                  {sermon.speakerImageUrl && (
+                  {!!sermon.speakerImageUrl && (
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden
                       border-2 border-fuchsia-500/30 shrink-0 hidden sm:block">
                       <img
@@ -317,7 +317,7 @@ const AdminSermons = () => {
                           }`}>
                             {sermon.isPublished ? 'Published' : 'Draft'}
                           </span>
-                          {sermon.isFeatured && (
+                          {!!sermon.isFeatured && (
                             <span className="text-[10px] font-bold uppercase px-2 py-0.5 
                               rounded-full bg-amber-500/20 text-amber-600">
                               Featured
@@ -376,12 +376,12 @@ const AdminSermons = () => {
 
                     {/* Media indicators */}
                     <div className="flex items-center gap-3 mt-1.5">
-                      {sermon.videoUrl && (
+                      {!!sermon.videoUrl && (
                         <span className={`flex items-center gap-1 text-[10px] font-bold ${t.mutedtext}`}>
                           <Play className="w-3 h-3" /> Video
                         </span>
                       )}
-                      {sermon.audioUrl && (
+                      {!!sermon.audioUrl && (
                         <span className={`flex items-center gap-1 text-[10px] font-bold ${t.mutedtext}`}>
                           <Music className="w-3 h-3" /> Audio
                         </span>
@@ -420,7 +420,7 @@ const AdminSermons = () => {
       </div>
 
       {/* ── CREATE / EDIT MODAL ── */}
-      {showForm && (
+      {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
           <div className={`relative rounded-t-2xl sm:rounded-2xl w-full sm:max-w-2xl shadow-2xl
@@ -583,7 +583,7 @@ const AdminSermons = () => {
 
               {/* Sermon audio is YouTube-only for now: new sermons have no audio field,
                   existing audio can be kept or removed. */}
-              {editing?.audioUrl && (
+              {!!editing?.audioUrl && (
                 <AudioUpload
                   value={form.audioUrl || ''}
                   onChange={url => setForm(p => ({ ...p, audioUrl: url || undefined }))}
@@ -591,7 +591,7 @@ const AdminSermons = () => {
                 />
               )}
 
-              {form.audioUrl && (
+              {!!form.audioUrl && (
                 <div className={`p-4 rounded-xl border ${t.border} space-y-3`}>
                   <p className={`text-xs font-bold uppercase tracking-widest ${t.subtext}`}>
                     Audio Preview
@@ -627,7 +627,7 @@ const AdminSermons = () => {
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500
                   disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2"
               >
-                {isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update Sermon' : 'Create Sermon'}
               </button>
             </div>
@@ -636,7 +636,7 @@ const AdminSermons = () => {
       )}
 
       {/* Delete Confirm */}
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
@@ -659,7 +659,7 @@ const AdminSermons = () => {
                   disabled:opacity-50 text-sm font-bold text-white
                   flex items-center justify-center gap-2"
               >
-                {isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Delete
               </button>
             </div>

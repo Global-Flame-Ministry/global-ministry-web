@@ -83,12 +83,12 @@ const JoinYouthPage = () => {
           <h1 className="text-2xl font-extrabold mb-1">
             Join the Global Flame Youth Community
           </h1>
-          {isPrefilled && !nameOrEmailChanged && (
+          {!!isPrefilled && !nameOrEmailChanged && (
             <p className="text-fuchsia-200 text-sm mt-2">
               Your Ministry info has been pre-filled. Just confirm and join!
             </p>
           )}
-          {nameOrEmailChanged && (
+          {!!nameOrEmailChanged && (
             <p className="text-yellow-300 text-sm mt-2">
               ⚠️ You changed your details — we'll send a verification email
               to confirm your new identity.
@@ -113,10 +113,10 @@ const JoinYouthPage = () => {
                     ${isPrefilled && !edited.firstName
                       ? 'bg-fuchsia-50 border-fuchsia-200 text-gray-600'
                       : 'border-gray-300 bg-white'}`} />
-                {isPrefilled && !edited.firstName && (
-                  <Lock className="absolute right-3 top-1/2 -translate-y-1/2
+                {!!isPrefilled && !edited.firstName && (
+                                   <Lock className="absolute right-3 top-1/2 -translate-y-1/2
                                    w-4 h-4 text-fuchsia-400" />
-                )}
+                                 )}
               </div>
             </div>
             <div>
@@ -133,10 +133,10 @@ const JoinYouthPage = () => {
                     ${isPrefilled && !edited.lastName
                       ? 'bg-fuchsia-50 border-fuchsia-200 text-gray-600'
                       : 'border-gray-300 bg-white'}`} />
-                {isPrefilled && !edited.lastName && (
-                  <Lock className="absolute right-3 top-1/2 -translate-y-1/2
+                {!!isPrefilled && !edited.lastName && (
+                                   <Lock className="absolute right-3 top-1/2 -translate-y-1/2
                                    w-4 h-4 text-fuchsia-400" />
-                )}
+                                 )}
               </div>
             </div>
           </div>
@@ -155,12 +155,12 @@ const JoinYouthPage = () => {
                   ${isPrefilled && !edited.email
                     ? 'bg-fuchsia-50 border-fuchsia-200 text-gray-600'
                     : 'border-gray-300 bg-white'}`} />
-              {isPrefilled && !edited.email && (
-                <Lock className="absolute right-3 top-1/2 -translate-y-1/2
+              {!!isPrefilled && !edited.email && (
+                                 <Lock className="absolute right-3 top-1/2 -translate-y-1/2
                                  w-4 h-4 text-fuchsia-400" />
-              )}
+                               )}
             </div>
-            {isPrefilled && !edited.email && (
+            {!!isPrefilled && !edited.email && (
               <p className="text-xs text-gray-400 mt-1">
                 Edit this field only if you want to use a different email.
               </p>

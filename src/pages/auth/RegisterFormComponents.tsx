@@ -23,7 +23,7 @@ export const FormInput = ({ label, icon, register, error, placeholder, type = 't
           ${error ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50/50'}`}
       />
     </div>
-    {error && (
+    {!!error && (
       <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
         <span>⚠</span> {error}
       </p>
@@ -60,7 +60,7 @@ export const PasswordField = ({ label, register, error, show, toggle }: {
         {show ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
       </button>
     </div>
-    {error && (
+    {!!error && (
       <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
         <span>⚠</span> {error}
       </p>

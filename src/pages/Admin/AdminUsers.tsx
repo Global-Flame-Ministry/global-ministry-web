@@ -157,7 +157,7 @@ const AdminUsers = () => {
         </div>
 
         {/* Detail panel — overlays full screen on mobile, side panel on sm+ */}
-        {selected && (
+        {!!selected && (
           <div
             className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10"
             style={{ background: isDark ? '#0d0d0d' : '#f8fafc' }}
@@ -192,7 +192,7 @@ const AdminUsers = () => {
                 <div key={item.label} className={`rounded-xl p-4 border ${t.card}`}>
                   <p className={`text-xs uppercase tracking-widest mb-1 ${t.subtext}`}>{item.label}</p>
                   <p className="text-sm font-medium flex items-center gap-2">
-                    {item.icon && <span className={t.subtext}>{item.icon}</span>}
+                    {!!item.icon && <span className={t.subtext}>{item.icon}</span>}
                     {item.value}
                   </p>
                 </div>
@@ -232,7 +232,7 @@ const AdminUsers = () => {
       </div>
 
       {/* Delete Confirm */}
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>

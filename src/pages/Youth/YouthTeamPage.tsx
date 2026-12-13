@@ -331,13 +331,11 @@ const YouthTeamPage: FC = () => {
         </div>
       </section>
 
-      {isModalOpen && (
-        <VolunteerModal onClose={() => setIsModalOpen(false)}
+      {!!isModalOpen && (
+          <VolunteerModal onClose={() => setIsModalOpen(false)}
           onSuccess={() => setIsSuccessOpen(true)} />
-      )}
-      {isSuccessOpen && (
-        <SuccessModal onClose={() => setIsSuccessOpen(false)} />
-      )}
+        )}
+      {!!isSuccessOpen && <SuccessModal onClose={() => setIsSuccessOpen(false)} />}
     </div>
   );
 };

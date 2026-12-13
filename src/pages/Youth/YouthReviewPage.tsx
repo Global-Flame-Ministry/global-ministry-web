@@ -179,9 +179,7 @@ const ReviewModal: FC<{ isOpen: boolean; onClose: () => void }> = ({
                                resize-none focus:border-fuchsia-500
                                focus:ring-2 focus:ring-fuchsia-200" />
                 </div>
-                {error && (
-                  <p className="text-red-500 text-sm">{error}</p>
-                )}
+                {!!error && <p className="text-red-500 text-sm">{error}</p>}
                 <button type="submit" disabled={loading}
                   className="w-full py-3 bg-purple-700 text-white
                              font-extrabold rounded-xl shadow-lg

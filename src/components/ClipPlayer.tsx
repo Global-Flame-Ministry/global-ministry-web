@@ -513,7 +513,7 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
           className="block h-full w-full cursor-pointer bg-transparent object-contain"
         />
 
-      {showSkeleton && status !== 'error' && (
+      {!!showSkeleton && status !== 'error' && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#191922]">
           <Loader className="h-8 w-8 animate-spin text-white/60" />
         </div>
@@ -561,13 +561,13 @@ const ClipVideoPlayer: React.FC<ClipPlayerProps> = ({
         </div>
       )}
 
-      {message && (
+      {!!message && (
         <div className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center px-4">
           <span className="rounded-full bg-black/75 px-3 py-1 text-[11px] text-white/90">{message}</span>
         </div>
       )}
 
-      {pseudoFullscreen && (
+      {!!pseudoFullscreen && (
         <button
           type="button"
           onClick={toggleFullscreen}

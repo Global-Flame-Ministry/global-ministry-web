@@ -485,7 +485,7 @@ const PrayerRequestPage: React.FC = () => {
                 )}
 
                 {/* Hidden file input */}
-                {isAuthenticated && (
+                {!!isAuthenticated && (
                   <input
                     ref={fileInputRef}
                     type="file"

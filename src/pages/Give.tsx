@@ -83,7 +83,7 @@ export default function GivePage() {
 
           <div className={`grid gap-6 mb-6 ${bank ? 'md:grid-cols-2' : ''}`}>
             {/* ── Bank transfer (only when configured) ── */}
-            {bank && (
+            {!!bank && (
               <section aria-labelledby="bank-heading" className="rounded-2xl bg-white border border-[#e2e2e8] p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Landmark className="w-5 h-5 text-[#5b0064]" aria-hidden="true" />
@@ -149,7 +149,7 @@ export default function GivePage() {
                   <Phone className="w-4 h-4 text-[#5b0064]" aria-hidden="true" /> {contact.phoneDisplay}
                 </a>
               </li>
-              {contact.whatsappHref && (
+              {!!contact.whatsappHref && (
                 <li>
                   <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f3f3f8] text-[#1a1c20] font-semibold hover:bg-[#ece6f5] transition-colors">
                     <MessageCircle className="w-4 h-4 text-[#5b0064]" aria-hidden="true" /> WhatsApp

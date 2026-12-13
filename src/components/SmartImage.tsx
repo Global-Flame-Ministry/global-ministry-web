@@ -95,18 +95,18 @@ const ArticleImage: React.FC<CommonProps & { caption?: string }> = ({
         className="relative flex w-full justify-center"
         style={{ maxWidth: naturalMaxWidth }}
       >
-        {showSkeleton && (
+        {!!showSkeleton && (
           <div
             className={`w-full max-w-full rounded-2xl border border-[#d5c0d1]/40 bg-[#f3f3f9] ${
               !src || failed ? 'flex items-center justify-center' : 'animate-pulse'
             }`}
             style={{ aspectRatio: skeletonRatio, maxHeight: '70vh' }}
           >
-            {(!src || failed) && <ImageIcon className="h-10 w-10 text-[#b57edc]" aria-hidden />}
+            {!!(!src || failed) && <ImageIcon className="h-10 w-10 text-[#b57edc]" aria-hidden />}
           </div>
         )}
 
-        {src && !failed && (
+        {!!src && !failed && (
           <img
             src={src}
             alt={alt}
@@ -122,7 +122,7 @@ const ArticleImage: React.FC<CommonProps & { caption?: string }> = ({
         )}
       </div>
 
-      {caption && (
+      {!!caption && (
         <figcaption className="mt-2 max-w-2xl text-center text-xs text-[#837280]">
           {caption}
         </figcaption>
@@ -154,14 +154,11 @@ const FittedImage: React.FC<CommonProps & { ratio: number; rounded: string }> = 
       className={`relative overflow-hidden bg-[#f3f3f9] ${rounded} ${className ?? ''}`}
       style={{ aspectRatio: `${ratio}` }}
     >
-      {(!src || failed) && <Placeholder />}
+      {!!(!src || failed) && <Placeholder />}
 
-      {src && !failed && !loaded && (
-        <div className="absolute inset-0 animate-pulse bg-[#f3f3f9]" aria-hidden />
-      )}
+      {!!src && !failed && !loaded && <div className="absolute inset-0 animate-pulse bg-[#f3f3f9]" aria-hidden />}
 
-      {showBlurLayer && (
-        <>
+      {!!showBlurLayer && <>
           <img
             src={src ?? undefined}
             alt=""
@@ -169,10 +166,9 @@ const FittedImage: React.FC<CommonProps & { ratio: number; rounded: string }> = 
             className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
           />
           <div aria-hidden className="absolute inset-0 bg-black/20" />
-        </>
-      )}
+        </>}
 
-      {src && !failed && (
+      {!!src && !failed && (
         <img
           src={src}
           alt={alt}

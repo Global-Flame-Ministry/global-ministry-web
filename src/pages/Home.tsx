@@ -299,7 +299,7 @@ const Home: React.FC = () => {
 
   return (
     <div className="bg-white selection:bg-fuchsia-100 font-['Inter'] overflow-x-hidden max-w-full">
-      {navigating && (
+      {!!navigating && (
         <div className="fixed inset-0 z-[9999] bg-white/90 backdrop-blur-sm flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-12 h-12 text-fuchsia-600 animate-spin" />
@@ -845,12 +845,12 @@ const Home: React.FC = () => {
                       <h3 className="text-xl font-serif text-white group-hover:text-fuchsia-400 transition-colors">
                         {event.title}
                       </h3>
-                      {event.description && (
+                      {!!event.description && (
                         <p className="mt-2 text-gray-400 text-sm line-clamp-2">
                           {event.description}
                         </p>
                       )}
-                      {dateStr && (
+                      {!!dateStr && (
                         <p className="mt-3 text-sm text-gray-500">
                           {new Date(dateStr).toLocaleDateString('en-US', {
                             month: 'long', day: 'numeric', year: 'numeric',
@@ -986,7 +986,7 @@ const Home: React.FC = () => {
       />
 
       {/* ── PLAN YOUR VISIT MODAL ────────────────────────────────────── */}
-      {showVisitModal && (
+      {!!showVisitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs px-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative overflow-hidden border border-slate-100 animate-fade-in">
             <button onClick={closeVisitModal} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-bold text-lg">

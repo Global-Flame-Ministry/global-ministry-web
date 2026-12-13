@@ -314,7 +314,7 @@ const AdminBlog: React.FC = () => {
                       <td className="px-4 py-4 text-slate-800">
                         <div className="flex items-center gap-2">
                           <span>{post.title}</span>
-                          {post.isFeaturedOnHero && (
+                          {!!post.isFeaturedOnHero && (
                             <span
                               className="inline-flex items-center gap-1 rounded-full bg-fuchsia-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-fuchsia-700"
                               title="Featured in the home hero"
@@ -371,7 +371,7 @@ const AdminBlog: React.FC = () => {
         </div>
       </div>
 
-      {showEditor && (
+      {!!showEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/50 px-4 py-6">
           <div className="relative w-full max-w-5xl flex flex-col bg-white rounded-3xl shadow-2xl max-h-[90vh]">
             <div className="flex-shrink-0 sticky top-0 z-10 border-b border-slate-200 bg-white px-6 py-4">
@@ -433,7 +433,7 @@ const AdminBlog: React.FC = () => {
               </label>
 
               {/* Theme Scripture — only shown when conferenceTheme has a value */}
-              {form.conferenceTheme && (
+              {!!form.conferenceTheme && (
                 <label className="space-y-2 text-sm text-slate-700 block">
                   Anchor Scripture
                   <input
@@ -543,7 +543,7 @@ const AdminBlog: React.FC = () => {
                       <span className="mt-0.5 block text-xs text-slate-500">
                         Shows the cover photo, title and excerpt in the hero. Maximum 2 at a time.
                       </span>
-                      {featureToggleDisabled && featureBlockReason && (
+                      {!!featureToggleDisabled && !!featureBlockReason && (
                         <span className="mt-1 block text-xs font-medium text-amber-600">
                           {featureBlockReason}
                         </span>
@@ -567,7 +567,7 @@ const AdminBlog: React.FC = () => {
         </div>
       )}
 
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
             <h3 className="text-xl font-bold text-[#111827]">Delete post?</h3>

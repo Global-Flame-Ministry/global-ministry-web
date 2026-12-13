@@ -247,7 +247,7 @@ const PlanYourVisit: React.FC = () => {
               </div>
 
               {/* Step 2 — Form (appears after location selected) */}
-              {locationType && (
+              {!!locationType && (
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 md:p-8
                   animate-[fadeIn_0.4s_ease-out]">
 
@@ -420,7 +420,7 @@ const PlanYourVisit: React.FC = () => {
           )}
 
           {/* Success State */}
-          {submitted && (
+          {!!submitted && (
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-10 text-center
               animate-[fadeIn_0.4s_ease-out]">
               <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-5">

@@ -25,12 +25,12 @@ const EventModal: FC<{ event: EventDto; onClose: () => void }> = ({
           <X className="w-6 h-6" />
         </button>
       </div>
-      {event.imageUrl && (
-        <img src={event.imageUrl} alt={event.title} loading="lazy"
+      {!!event.imageUrl && (
+          <img src={event.imageUrl} alt={event.title} loading="lazy"
           className="w-full h-64 object-cover" />
-      )}
+        )}
       <div className="p-6 space-y-6">
-        {event.description && (
+        {!!event.description && (
           <p className="text-gray-700 text-lg leading-relaxed">
             {event.description}
           </p>
@@ -67,12 +67,12 @@ const EventModal: FC<{ event: EventDto; onClose: () => void }> = ({
             </div>
           </div>
         </div>
-        {event.isCancelled && (
+        {!!event.isCancelled && (
           <p className="text-red-600 font-semibold text-center">
             ⚠️ This event has been cancelled.
           </p>
         )}
-        {event.acceptsRegistrations && !event.isCancelled && (
+        {!!event.acceptsRegistrations && !event.isCancelled && (
           <Link to={`/events/${event.id}`}
             className="inline-flex items-center justify-center w-full px-6 py-3
                        bg-fuchsia-600 text-white font-bold rounded-lg
@@ -104,14 +104,14 @@ const EventCard: FC<{
           <Calendar className="w-12 h-12 text-fuchsia-300" />
         </div>
       )}
-      {isNew && (
+      {!!isNew && (
         <span className="absolute top-3 left-3 bg-fuchsia-600 text-white
                          text-xs font-bold px-3 py-1 rounded-full
                          flex items-center shadow-md">
           <Sparkles className="w-3 h-3 mr-1" /> New
         </span>
       )}
-      {event.isCancelled && (
+      {!!event.isCancelled && (
         <span className="absolute top-3 right-3 bg-red-500 text-white
                          text-xs font-bold px-3 py-1 rounded-full">
           Cancelled
@@ -119,7 +119,7 @@ const EventCard: FC<{
       )}
       <div className="p-6 flex flex-col grow">
         <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
-        {event.description && (
+        {!!event.description && (
           <p className="text-gray-600 text-sm mb-4 grow line-clamp-2">
             {event.description}
           </p>
@@ -258,9 +258,7 @@ const YouthActivitiesPage: FC = () => {
             </p>
           </div>
 
-          {error && (
-            <p className="text-center text-red-500 mb-8">{error}</p>
-          )}
+          {!!error && <p className="text-center text-red-500 mb-8">{error}</p>}
 
           {loading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -322,9 +320,7 @@ const YouthActivitiesPage: FC = () => {
         </div>
       </section>
 
-      {selected && (
-        <EventModal event={selected} onClose={() => setSelected(null)} />
-      )}
+      {!!selected && <EventModal event={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 };

@@ -171,7 +171,7 @@ const getEmbedUrl = (url: string): string => {
                 >
                   {activeSermon.series}
                 </Link>
-                {activeSermon.theme && (
+                {!!activeSermon.theme && (
                   <span className="text-[#712ae2] text-[10px] font-bold italic tracking-[0.1em]">
                     {activeSermon.theme}
                   </span>
@@ -219,7 +219,7 @@ const getEmbedUrl = (url: string): string => {
             </div>
 
             {/* Description */}
-            {activeSermon.description && (
+            {!!activeSermon.description && (
               <article className="max-w-none">
                 <p className="text-lg text-[#51424f] leading-relaxed">
                   {activeSermon.description}

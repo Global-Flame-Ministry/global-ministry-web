@@ -366,7 +366,7 @@ const Navbar: React.FC = () => {
                 border-slate-200 pl-5 ml-2">
                 {isAuthenticated ? (
                   <>
-                    {isAdmin && (
+                    {!!isAdmin && (
                       <Link to="/admin"
                         className="flex items-center gap-1.5 text-[10px]
                           font-black uppercase tracking-widest text-fuchsia-600
@@ -594,7 +594,7 @@ const Navbar: React.FC = () => {
         </nav>
       </div>
 
-      {navigatingToGive && (
+      {!!navigatingToGive && (
         <div className="fixed inset-0 z-[70] bg-white flex items-center justify-center">
           <div className="w-12 h-12 border-[3px] border-[#5b0064] border-t-transparent rounded-full animate-spin" />
         </div>
@@ -649,7 +649,7 @@ const Navbar: React.FC = () => {
             {isAuthenticated ? (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {isAdmin && (
+                  {!!isAdmin && (
                     <Link to="/admin" onClick={() => setMobileOpen(false)}
                       className="flex items-center gap-1 text-[10px]
                         font-black uppercase tracking-widest text-fuchsia-600">
@@ -816,7 +816,7 @@ const Navbar: React.FC = () => {
                             group-hover:text-fuchsia-600 transition-colors">
                             {link.label}
                           </span>
-                          {requiresAuth && !isAuthenticated && (
+                          {!!requiresAuth && !isAuthenticated && (
                             <span className="text-[9px] font-black uppercase
                               tracking-widest px-1 py-0.5 bg-fuchsia-100
                               text-fuchsia-500 rounded ml-auto">

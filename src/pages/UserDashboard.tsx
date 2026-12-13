@@ -290,7 +290,7 @@ const UserDashboard: React.FC = () => {
                   {r}
                 </span>
               ))}
-              {profile?.emailConfirmed && (
+              {!!profile?.emailConfirmed && (
                 <span className="text-[10px] font-black uppercase
                   tracking-widest px-3 py-1 bg-emerald-500/20
                   text-emerald-400 rounded-full flex items-center gap-1">
@@ -303,7 +303,7 @@ const UserDashboard: React.FC = () => {
       </div>
 
       {/* ── PROFILE PICTURE UPLOAD MODAL ─────────────────────────── */}
-      {showPicInput && (
+      {!!showPicInput && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center
             bg-black/60 backdrop-blur-sm px-4"
@@ -440,14 +440,14 @@ const UserDashboard: React.FC = () => {
       {/* ── TAB CONTENT ──────────────────────────────────────────── */}
       <div className="max-w-4xl mx-auto px-6 py-12">
 
-        {isLoadingTab && activeTab !== 'profile' && (
+        {!!isLoadingTab && activeTab !== 'profile' && (
           <div className="flex items-center justify-center py-24">
             <Loader className="w-6 h-6 text-fuchsia-600 animate-spin" />
           </div>
         )}
 
         {/* ── PROFILE TAB ──────────────────────────────────────── */}
-        {activeTab === 'profile' && profile && (
+        {activeTab === 'profile' && !!profile && (
           <div className="space-y-6">
             <Section title="Personal Information">
               <div className="bg-white border border-slate-200 rounded-2xl
@@ -591,7 +591,7 @@ const UserDashboard: React.FC = () => {
                           <span className="text-sm text-slate-900 font-medium
                             flex items-center gap-2">
                             {profile.email}
-                            {profile.emailConfirmed && (
+                            {!!profile.emailConfirmed && (
                               <span className="text-[9px] font-black uppercase
                                 tracking-widest text-emerald-600
                                 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -617,7 +617,7 @@ const UserDashboard: React.FC = () => {
                     </div>
 
                     {/* Email change panel */}
-                    {showEmailChange && (
+                    {!!showEmailChange && (
                       <div className="mt-4 p-5 bg-slate-50 rounded-xl
                         border border-slate-200">
                         {emailChangeSent ? (
@@ -721,7 +721,7 @@ const UserDashboard: React.FC = () => {
                   </div>
 
                   {/* Module */}
-                  {profile.module && (
+                  {!!profile.module && (
                     <div className="flex items-center px-6 py-4">
                       <span className="w-36 text-xs font-bold uppercase
                         tracking-widest text-slate-400 shrink-0">
@@ -748,7 +748,7 @@ const UserDashboard: React.FC = () => {
             </Section>
 
             {/* Admin link */}
-            {profile.roles?.includes('Admin') && (
+            {!!profile.roles?.includes('Admin') && (
               <div className="p-6 bg-fuchsia-50 border border-fuchsia-200
                 rounded-2xl flex items-center justify-between">
                 <div>
@@ -771,7 +771,7 @@ const UserDashboard: React.FC = () => {
         )}
 
         {/* ── REGISTRATIONS TAB ────────────────────────────────── */}
-        {activeTab === 'profile' && profile && <ChangePasswordForm />}
+        {activeTab === 'profile' && !!profile && <ChangePasswordForm />}
 
         {activeTab === 'registrations' && !isLoadingTab && (
           <Section
@@ -796,7 +796,7 @@ const UserDashboard: React.FC = () => {
                 {registrations.map(reg => (
                   <div key={reg.id} className="bg-white border border-slate-200
                     rounded-2xl overflow-hidden flex flex-col md:flex-row">
-                    {reg.eventImageUrl && (
+                    {!!reg.eventImageUrl && (
                       <div className="md:w-48 h-32 md:h-auto overflow-hidden
                         bg-slate-100 shrink-0">
                         <img
@@ -936,12 +936,10 @@ const UserDashboard: React.FC = () => {
                           <span>{d.paymentMethod}</span>
                           <span>·</span>
                           <span>{formatDateTime(d.createdAt)}</span>
-                          {d.eventTitle && (
-                            <>
+                          {!!d.eventTitle && <>
                               <span>·</span>
                               <span>For: {d.eventTitle}</span>
-                            </>
-                          )}
+                            </>}
                         </div>
                         <p className="text-[10px] font-mono text-slate-300
                           mt-1 truncate max-w-xs">

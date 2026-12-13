@@ -201,7 +201,7 @@ const SermonPlayer: React.FC = () => {
             </div>
 
             {/* Description */}
-            {sermon.description && (
+            {!!sermon.description && (
               <article className="max-w-none">
                 <p className="text-lg text-[#51424f] leading-relaxed">
                   {sermon.description}
@@ -210,7 +210,7 @@ const SermonPlayer: React.FC = () => {
             )}
 
             {/* Audio Section */}
-            {sermon.audioUrl && (
+            {!!sermon.audioUrl && (
               <section className="p-8 rounded-2xl bg-[#f3f3f9] border border-[#d5c0d1]/10 shadow-[0_4px_24px_-6px_rgba(91,0,100,0.2),0_10px_15px_-3px_rgba(113,42,226,0.1)]">
                 <div className="flex items-center gap-4 mb-6">
                   <div className="w-12 h-12 rounded-xl bg-[#ffb95f]/20 flex items-center justify-center">

@@ -109,13 +109,13 @@ const EventCard: React.FC<{
           <MapPin className="w-4 h-4 text-fuchsia-500" />
           {event.location}
         </div>
-        {event.description && (
+        {!!event.description && (
           <p className="text-gray-600 text-sm leading-relaxed mb-6 line-clamp-3">
             {event.description}
           </p>
         )}
         <div className="flex gap-3">
-          {event.acceptsRegistrations && (
+          {!!event.acceptsRegistrations && (
             <button onClick={(e) => { e.stopPropagation(); onRegister(event); }}
               className="px-6 py-2.5 bg-gray-900 text-white text-xs font-bold uppercase tracking-widest
                 rounded-lg hover:bg-fuchsia-600 transition-all">
@@ -230,7 +230,7 @@ const EventCard: React.FC<{
           </h2>
         </div>
 
-        {isLoadingUpcoming && (
+        {!!isLoadingUpcoming && (
           <div className="flex flex-col gap-16">
             {[1, 2].map(i => (
               <div key={i} className="animate-pulse flex flex-col md:flex-row
@@ -317,7 +317,7 @@ const EventCard: React.FC<{
                     <div className="flex items-center gap-2 text-gray-400 text-sm">
                       <MapPin className="w-4 h-4" /> {event.location}
                     </div>
-                    {event.isCancelled && (
+                    {!!event.isCancelled && (
                       <span className="inline-block mt-3 bg-red-100 text-red-600
                         text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
                         Was Cancelled
@@ -351,7 +351,7 @@ const EventCard: React.FC<{
       )}
 
       {/* ── REGISTRATION MODAL ── */}
-      {selectedEvent && (
+      {!!selectedEvent && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"

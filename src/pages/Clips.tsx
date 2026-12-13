@@ -58,15 +58,15 @@ const ClipModal: React.FC<{ clip: HeroSlide; onClose: () => void }> = ({ clip, o
         </button>
         <div className="rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/10">
           <ClipPlayer src={clip.url} title={clip.title} />
-          {(clip.title || clip.subtitle || (clip.hasWriteUp && clip.slug)) && (
+          {!!(clip.title || clip.subtitle || (clip.hasWriteUp && clip.slug)) && (
             <div className="px-6 py-4 bg-[#111]">
-              {clip.title && (
+              {!!clip.title && (
                 <h3 className="font-serif text-lg text-white" style={{ fontFamily: "'Playfair Display', serif" }}>
                   {clip.title}
                 </h3>
               )}
-              {clip.subtitle && <p className="text-sm text-white/60 mt-1">{clip.subtitle}</p>}
-              {clip.hasWriteUp && clip.slug && (
+              {!!clip.subtitle && <p className="text-sm text-white/60 mt-1">{clip.subtitle}</p>}
+              {!!clip.hasWriteUp && !!clip.slug && (
                 <Link
                   to={`/clips/${clip.slug}`}
                   onClick={onClose}
@@ -121,13 +121,13 @@ const Clips: React.FC = () => {
 
       {/* ─── GRID ─── */}
       <section className="bg-[#f9f9ff] flex-1 max-w-[1280px] mx-auto w-full px-4 sm:px-8 pt-12 pb-32">
-        {isLoading && (
+        {!!isLoading && (
           <div className="flex items-center justify-center py-40">
             <Loader className="animate-spin text-fuchsia-600 w-8 h-8" />
           </div>
         )}
 
-        {!isLoading && isError && (
+        {!isLoading && !!isError && (
           <div className="flex flex-col items-center justify-center py-40 text-center">
             <AlertCircle className="w-10 h-10 text-red-400 mb-4" />
             <p className="font-serif text-xl text-gray-500 italic" style={{ fontFamily: "'Playfair Display', serif" }}>
@@ -175,10 +175,8 @@ const Clips: React.FC = () => {
                   >
                     {clip.title || 'Untitled clip'}
                   </h3>
-                  {clip.subtitle && (
-                    <p className="text-sm text-[#51424f] mt-1 line-clamp-2">{clip.subtitle}</p>
-                  )}
-                  {clip.slug && (
+                  {!!clip.subtitle && <p className="text-sm text-[#51424f] mt-1 line-clamp-2">{clip.subtitle}</p>}
+                  {!!clip.slug && (
                     <div className="mt-4">
                       <Link
                         to={`/clips/${clip.slug}`}
@@ -196,7 +194,7 @@ const Clips: React.FC = () => {
         )}
       </section>
 
-      {activeClip && <ClipModal clip={activeClip} onClose={() => setActiveClip(null)} />}
+      {!!activeClip && <ClipModal clip={activeClip} onClose={() => setActiveClip(null)} />}
     </>
   );
 };

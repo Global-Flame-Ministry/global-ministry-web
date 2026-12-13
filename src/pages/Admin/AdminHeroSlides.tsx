@@ -395,23 +395,23 @@ const AdminHeroSlides = () => {
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 flex-shrink-0">
                       Order {s.displayOrder}
                     </span>
-                    {s.mediaType === 'Video' && s.isFeatured && (
+                    {s.mediaType === 'Video' && !!s.isFeatured && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 flex-shrink-0 flex items-center gap-1">
                         <Star className="w-2.5 h-2.5 fill-current" /> Featured
                       </span>
                     )}
-                    {s.mediaType === 'Video' && s.hasWriteUp && (
+                    {s.mediaType === 'Video' && !!s.hasWriteUp && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-600 flex-shrink-0 flex items-center gap-1">
                         <FileText className="w-2.5 h-2.5" /> Write-up
                       </span>
                     )}
                   </div>
-                  {s.subtitle && <p className={`text-xs truncate mb-1 ${t.subtext}`}>{s.subtitle}</p>}
+                  {!!s.subtitle && <p className={`text-xs truncate mb-1 ${t.subtext}`}>{s.subtitle}</p>}
                   <div className="flex items-center gap-3">
                     <span className={`text-[10px] ${t.mutedtext}`}>
                       {new Date(s.createdOn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
-                    {s.targetUrl && <span className={`text-[10px] ${t.mutedtext} truncate`}>→ {s.targetUrl}</span>}
+                    {!!s.targetUrl && <span className={`text-[10px] ${t.mutedtext} truncate`}>→ {s.targetUrl}</span>}
                   </div>
                 </div>
 
@@ -438,7 +438,7 @@ const AdminHeroSlides = () => {
         )}
       </div>
 
-      {showForm && (
+      {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleBackdropClick} />
           <div className={`relative flex flex-col w-full max-w-lg max-h-[90vh] rounded-2xl shadow-2xl border overflow-hidden ${t.modal}`}>
@@ -638,7 +638,7 @@ const AdminHeroSlides = () => {
             </div>
 
             {/* Fixed footer */}
-            {saveError && (
+            {!!saveError && (
               <div className="px-6 pb-3 shrink-0">
                 <p className="text-xs text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
                   {saveError}
@@ -652,7 +652,7 @@ const AdminHeroSlides = () => {
               </button>
               <button onClick={handleSave} disabled={isBusy || !form.url}
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold transition-colors text-white flex items-center gap-2">
-                {isBusy && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isBusy && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {isUploading ? 'Uploading…' : isSaving ? 'Saving…' : editing ? 'Update' : 'Create'}
               </button>
             </div>
@@ -660,7 +660,7 @@ const AdminHeroSlides = () => {
         </div>
       )}
 
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center border ${t.modal}`}>

@@ -247,7 +247,7 @@ const AdminEvents = () => {
           <div className="space-y-2">
             {events.map(e => (
               <div key={e.id} className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${t.row}`}>
-                {e.imageUrl && (
+                {!!e.imageUrl && (
                   <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0">
                     <img src={e.imageUrl} alt={e.title} className="w-full h-full object-cover" />
                   </div>
@@ -255,16 +255,14 @@ const AdminEvents = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{e.title}</p>
-                    {e.isCancelled && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-500">Cancelled</span>
-                    )}
-                    {e.isFeaturedOnHome && (
+                    {!!e.isCancelled && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-500">Cancelled</span>}
+                    {!!e.isFeaturedOnHome && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 flex items-center gap-1">
                         <Star className="w-2.5 h-2.5" />Featured
                       </span>
                     )}
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600">{e.module}</span>
-                    {e.ministryName && (
+                    {!!e.ministryName && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 flex items-center gap-1">
                         <Building2 className="w-2.5 h-2.5" />{e.ministryName}
                       </span>
@@ -301,7 +299,7 @@ const AdminEvents = () => {
         )}
       </div>
 
-      {showForm && (
+      {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
           <div className={`relative rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
@@ -383,12 +381,12 @@ const AdminEvents = () => {
                 <span className={`text-sm ${t.subtext}`}>Accepts donations</span>
               </div>
 
-              {form.acceptsDonations && (
-                <input type="text" value={form.donationLabel}
+              {!!form.acceptsDonations && (
+                  <input type="text" value={form.donationLabel}
                   onChange={e => setForm(p => ({ ...p, donationLabel: e.target.value }))}
                   placeholder="Donation button label (optional)"
                   className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
-              )}
+                )}
 
               <div className={`rounded-xl border p-4 space-y-4 ${t.border}`}>
                 <div className={isDark ? 'bg-white/5 -m-4 mb-0 p-4 rounded-t-xl' : 'bg-slate-50 -m-4 mb-0 p-4 rounded-t-xl'}>
@@ -420,16 +418,14 @@ const AdminEvents = () => {
                     className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
                 </div>
 
-                {(form.conferenceTheme || form.anchorScripture) && (
+                {!!(form.conferenceTheme || form.anchorScripture) && (
                   <div className="rounded-lg bg-gradient-to-t from-black/90 to-black/40 p-4 text-white">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-fuchsia-300 mb-2">Hero Preview</p>
-                    {form.conferenceTheme && (
-                      <p className="font-serif italic text-sm mb-1">Theme: {form.conferenceTheme}</p>
-                    )}
-                    {form.anchorScripture && (
+                    {!!form.conferenceTheme && <p className="font-serif italic text-sm mb-1">Theme: {form.conferenceTheme}</p>}
+                    {!!form.anchorScripture && (
                       <blockquote className="border-l-2 border-fuchsia-400/60 pl-3">
                         <p className="text-xs text-white/85 italic line-clamp-3">&ldquo;{form.anchorScripture}&rdquo;</p>
-                        {form.anchorScriptureReference && (
+                        {!!form.anchorScriptureReference && (
                           <cite className="not-italic block mt-1 text-[10px] font-bold uppercase tracking-widest text-fuchsia-300">
                             {form.anchorScriptureReference}
                           </cite>
@@ -453,7 +449,7 @@ const AdminEvents = () => {
                 <p className={`text-xs pl-14 ${t.label}`}>Appears in the home hero until the event ends</p>
               </div>
 
-              {editing && (
+              {!!editing && (
                 <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsCancelledForm(v => !v)}>
                   <div className={`w-11 h-6 rounded-full transition-colors ${isCancelledForm ? 'bg-red-600' : t.toggle}`}>
                     <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${isCancelledForm ? 'translate-x-5' : 'translate-x-0.5'}`} />
@@ -470,7 +466,7 @@ const AdminEvents = () => {
               <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleSave} disabled={isSaving}
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2">
-                {isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update Event' : 'Create Event'}
               </button>
             </div>
@@ -478,7 +474,7 @@ const AdminEvents = () => {
         </div>
       )}
 
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
@@ -489,7 +485,7 @@ const AdminEvents = () => {
               <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleDelete} disabled={isDeleting}
                 className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2">
-                {isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Delete
               </button>
             </div>

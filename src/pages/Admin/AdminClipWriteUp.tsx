@@ -124,7 +124,7 @@ const AdminClipWriteUp: React.FC = () => {
               <h1 className="text-2xl font-bold text-[#111827] mb-1">{clip.title || 'Untitled clip'}</h1>
               <p className="text-sm text-slate-500 mb-4">Write-up for the public clip page.</p>
               <ClipPlayer src={clip.url} title={clip.title} />
-              {clip.slug && (
+              {!!clip.slug && (
                 <p className="mt-3 text-xs text-slate-500">
                   Public URL:{' '}
                   <a

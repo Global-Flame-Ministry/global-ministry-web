@@ -164,7 +164,7 @@ const Sermons: React.FC = () => {
         </div>
 
         {/* Loading */}
-        {isLoading && (
+        {!!isLoading && (
           <div className="flex items-center justify-center py-40">
             <Loader className="animate-spin text-fuchsia-600 w-8 h-8" />
           </div>
@@ -205,7 +205,7 @@ const Sermons: React.FC = () => {
                     <h3 className="font-serif text-xl text-[#1a1c20] mb-1 leading-tight group-hover:text-[#5b0064] transition-colors" style={{ fontFamily: "'Playfair Display', serif" }}>
                       {group.firstSermonTitle}
                     </h3>
-                    {group.theme && (
+                    {!!group.theme && (
                       <p className="text-[#712ae2] text-sm italic font-bold font-serif mb-6" style={{ fontFamily: "'Playfair Display', serif" }}>
                         {group.theme}
                       </p>
@@ -226,7 +226,7 @@ const Sermons: React.FC = () => {
                 <p className="font-serif text-xl text-gray-400 italic">
                   {searchQuery ? 'No matching series found.' : 'No series available yet.'}
                 </p>
-                {searchQuery && (
+                {!!searchQuery && (
                   <button onClick={() => setSearchQuery('')} className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5b0064] hover:text-[#712ae2] transition-colors">
                     Clear Search
                   </button>
@@ -237,7 +237,7 @@ const Sermons: React.FC = () => {
         )}
 
         {/* Load More */}
-        {hasMore && (
+        {!!hasMore && (
           <div className="mt-20 text-center">
             <button
               onClick={() => setVisibleCount(p => p + 6)}

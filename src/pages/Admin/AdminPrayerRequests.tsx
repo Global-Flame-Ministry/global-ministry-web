@@ -226,7 +226,7 @@ const AdminPrayerRequests = () => {
         </div>
 
         {/* Detail Panel — overlays full screen on mobile, side panel on sm+ */}
-        {selected && (
+        {!!selected && (
           <div
             className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10"
             style={{ background: isDark ? '#0d0d0d' : '#f8fafc' }}
@@ -296,7 +296,7 @@ const AdminPrayerRequests = () => {
       </div>
 
       {/* Hard Delete Confirm Modal */}
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>

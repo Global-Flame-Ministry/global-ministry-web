@@ -50,7 +50,7 @@ const YouthEventCard: React.FC<{
   return (
     <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden
       hover:shadow-lg transition-all duration-300 group">
-      {event.imageUrl && (
+      {!!event.imageUrl && (
         <div className="relative h-48 overflow-hidden">
           <img
             src={event.imageUrl}
@@ -77,7 +77,7 @@ const YouthEventCard: React.FC<{
           group-hover:text-fuchsia-600 transition-colors">
           {event.title}
         </h4>
-        {event.description && (
+        {!!event.description && (
           <p className="text-slate-500 text-sm leading-relaxed mb-4 line-clamp-2">
             {event.description}
           </p>
@@ -92,7 +92,7 @@ const YouthEventCard: React.FC<{
             {event.location}
           </div>
         </div>
-        {event.acceptsRegistrations && !event.isCancelled && (
+        {!!event.acceptsRegistrations && !event.isCancelled && (
           <button
             onClick={() => onRegister(event)}
             className="mt-4 w-full py-2.5 text-[10px] font-black uppercase
@@ -102,7 +102,7 @@ const YouthEventCard: React.FC<{
             Register
           </button>
         )}
-        {event.isCancelled && (
+        {!!event.isCancelled && (
           <span className="mt-4 inline-block text-[10px] font-black uppercase
             tracking-widest px-3 py-1 bg-red-100 text-red-600 rounded-full">
             Cancelled
@@ -460,7 +460,7 @@ const YouthPage: React.FC = () => {
 
       {/* ── REGISTRATION MODAL ───────────────────────────────────── */}
       
-      {selectedEvent && (
+      {!!selectedEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
             className="absolute inset-0 bg-black/80 backdrop-blur-sm"

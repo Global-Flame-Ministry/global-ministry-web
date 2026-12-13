@@ -186,7 +186,7 @@ const AdminCounselling = () => {
                   {selected.email}
                 </a>
               </div>
-              {selected.phoneNumber && (
+              {!!selected.phoneNumber && (
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                   <span className={t.subtext}>Phone</span>
                   <span className="font-medium">{selected.phoneNumber}</span>
@@ -214,7 +214,7 @@ const AdminCounselling = () => {
           </div>
 
           {/* Assignment Info */}
-          {selected.assignedTo && (
+          {!!selected.assignedTo && (
             <div className={`rounded-xl p-4 sm:p-5 border ${t.card}`}>
               <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>
                 Assigned To
@@ -404,7 +404,7 @@ const AdminCounselling = () => {
         </div>
 
         {/* DETAIL — full screen on mobile when selected, side panel on desktop */}
-        {selected && (
+        {!!selected && (
           <div className={`
             flex-1 flex flex-col overflow-hidden
             ${selected ? 'flex' : 'hidden lg:flex'}
@@ -425,7 +425,7 @@ const AdminCounselling = () => {
       </div>
 
       {/* ── ASSIGN MODAL ─────────────────────────────────── */}
-      {showAssign && (
+      {!!showAssign && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"

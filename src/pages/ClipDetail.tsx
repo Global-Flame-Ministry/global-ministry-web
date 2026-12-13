@@ -84,7 +84,7 @@ const ClipDetail: React.FC = () => {
         <ClipPlayer src={clip.url} title={clip.title} />
 
         <header className="mt-8 mb-10">
-          {clip.title && (
+          {!!clip.title && (
             <h1
               className="text-3xl sm:text-4xl font-bold text-[#1a1c20] leading-tight break-words"
               style={{ fontFamily: "'Playfair Display', serif" }}
@@ -92,12 +92,10 @@ const ClipDetail: React.FC = () => {
               {clip.title}
             </h1>
           )}
-          {clip.subtitle && (
-            <p className="text-lg text-[#51424f] mt-3 leading-relaxed break-words">{clip.subtitle}</p>
-          )}
+          {!!clip.subtitle && <p className="text-lg text-[#51424f] mt-3 leading-relaxed break-words">{clip.subtitle}</p>}
         </header>
 
-        {clip.contentBlocks && clip.contentBlocks.length > 0 && (
+        {!!clip.contentBlocks && clip.contentBlocks.length > 0 && (
           <article className="mb-12">
             {clip.contentBlocks
               .slice()
@@ -162,9 +160,7 @@ const ClipDetail: React.FC = () => {
                       >
                         {c.title || 'Untitled clip'}
                       </h3>
-                      {c.subtitle && (
-                        <p className="text-sm text-[#51424f] mt-1 line-clamp-2">{c.subtitle}</p>
-                      )}
+                      {!!c.subtitle && <p className="text-sm text-[#51424f] mt-1 line-clamp-2">{c.subtitle}</p>}
                       <span className="inline-flex items-center gap-1.5 mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[#712ae2] group-hover:text-[#5b0064] transition-colors">
                         {c.hasWriteUp ? 'Watch and read' : 'Watch'}
                         <span aria-hidden>→</span>

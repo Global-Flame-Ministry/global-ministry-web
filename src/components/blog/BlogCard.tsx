@@ -35,7 +35,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center gap-2">
-          {post.department && (
+          {!!post.department && (
             <span className="inline-flex items-center rounded-full bg-[#f3f3f9] px-3 py-1
               text-[10px] font-bold uppercase tracking-widest text-[#5b0064]">
               {post.department}

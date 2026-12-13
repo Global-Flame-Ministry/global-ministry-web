@@ -102,7 +102,7 @@ const YouthHeader = () => {
       </div>
 
       {/* Mobile drawer */}
-      {isOpen && (
+      {!!isOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex justify-start">
           <div className="bg-white w-[75%] max-w-xs h-full shadow-lg
                           flex flex-col relative">

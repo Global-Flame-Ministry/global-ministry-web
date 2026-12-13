@@ -185,7 +185,7 @@ const AdminTestimonies = () => {
         </div>
 
         {/* Detail */}
-        {selected && (
+        {!!selected && (
           <div className="flex-1 flex flex-col overflow-hidden">
             <div className={`px-8 py-5 border-b ${t.border} flex items-center justify-between`}>
               <div>
@@ -241,7 +241,7 @@ const AdminTestimonies = () => {
       </div>
 
       {/* Delete confirm */}
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>

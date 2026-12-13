@@ -214,7 +214,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* ── ERROR BANNER ──────────────────────────────────── */}
-      {error && (() => {
+      {!!error && (() => {
         const cfg = errorConfig[error.type];
         const Icon = cfg.icon;
         return (
@@ -234,7 +234,7 @@ export default function AdminDashboard() {
                 {error.message}
               </p>
             </div>
-            {cfg.action && (
+            {!!cfg.action && (
               <button
                 onClick={cfg.action.onClick}
                 className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5
@@ -282,7 +282,7 @@ export default function AdminDashboard() {
               <Library className="text-violet-500" size={22} />
             </div>
           </div>
-          {!isLoading && stats && (
+          {!isLoading && !!stats && (
             <div className="grid grid-cols-3 gap-2 text-center text-xs mt-2">
               {[
                 { label: 'Published', value: stats.publishedBooks },
@@ -348,7 +348,7 @@ export default function AdminDashboard() {
           <SideStat icon={Sparkles}       label="Testimonies"     value={stats?.totalTestimonies}    color="text-yellow-500" />
           <SideStat icon={Library}        label="Books"           value={stats?.totalBooks}          color="text-violet-500" />
 
-          {!isLoading && stats && (
+          {!isLoading && !!stats && (
             <div className="grid grid-cols-2 gap-2 text-center text-xs mt-1">
               {[
                 { label: 'Events',          value: stats.totalEvents           },

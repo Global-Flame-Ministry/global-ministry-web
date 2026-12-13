@@ -232,7 +232,7 @@ const AdminBooks = () => {
                     }`}>
                       {book.isPublished ? 'Published' : 'Draft'}
                     </span>
-                    {book.isFeatured && (
+                    {!!book.isFeatured && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 flex items-center gap-1">
                         <Star className="w-2.5 h-2.5" /> Featured
                       </span>
@@ -245,9 +245,7 @@ const AdminBooks = () => {
                     <span className={`text-[10px] ${t.mutedtext}`}>{formatDate(book.createdOn)}</span>
                   </div>
 
-                  {book.description && (
-                    <p className={`text-xs mt-1 line-clamp-1 ${t.mutedtext}`}>{book.description}</p>
-                  )}
+                  {!!book.description && <p className={`text-xs mt-1 line-clamp-1 ${t.mutedtext}`}>{book.description}</p>}
                 </div>
               </div>
             ))}
@@ -267,7 +265,7 @@ const AdminBooks = () => {
         )}
       </div>
 
-      {showForm && (
+      {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
           <div className={`relative rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
@@ -356,7 +354,7 @@ const AdminBooks = () => {
               <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleSave} disabled={isSaving}
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2">
-                {isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update Book' : 'Create Book'}
               </button>
             </div>
@@ -364,7 +362,7 @@ const AdminBooks = () => {
         </div>
       )}
 
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
@@ -375,7 +373,7 @@ const AdminBooks = () => {
               <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleDelete} disabled={isDeleting}
                 className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2">
-                {isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Delete
               </button>
             </div>

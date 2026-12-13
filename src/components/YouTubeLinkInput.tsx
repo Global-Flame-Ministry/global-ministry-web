@@ -23,9 +23,7 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
 
   return (
     <div className="space-y-2">
-      {label && (
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
-      )}
+      {!!label && <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-500" aria-hidden="true" />
@@ -41,7 +39,7 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
               text-slate-800 dark:text-slate-100 ${invalid ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'}`}
           />
         </div>
-        {current && (
+        {!!current && (
           <button
             type="button"
             onClick={() => onChange(null)}
@@ -52,13 +50,13 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
           </button>
         )}
       </div>
-      {invalid && <p className="text-xs text-red-500">Paste a YouTube link (youtube.com or youtu.be).</p>}
-      {isLegacy && (
+      {!!invalid && <p className="text-xs text-red-500">Paste a YouTube link (youtube.com or youtu.be).</p>}
+      {!!isLegacy && (
         <p className="text-xs text-amber-600">
           This is an older uploaded video. It keeps working, but new videos must be YouTube links.
         </p>
       )}
-      {thumb && (
+      {!!thumb && (
         <img
           src={thumb}
           alt="YouTube preview"

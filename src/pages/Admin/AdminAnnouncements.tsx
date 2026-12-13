@@ -234,7 +234,7 @@ const AdminAnnouncements = () => {
         )}
       </div>
 
-      {showForm && (
+      {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
           <div className={`relative rounded-2xl w-full max-w-lg shadow-2xl border ${t.modal}`}>
@@ -260,7 +260,7 @@ const AdminAnnouncements = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
-                    Module {editing && <span className="normal-case font-normal opacity-50">(cannot change)</span>}
+                    Module {!!editing && <span className="normal-case font-normal opacity-50">(cannot change)</span>}
                   </label>
                   <select value={form.module} onChange={e => setForm(f => ({ ...f, module: e.target.value }))}
                     disabled={!!editing}
@@ -288,7 +288,7 @@ const AdminAnnouncements = () => {
               <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleSave} disabled={isSaving}
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-sm font-bold transition-colors text-white flex items-center gap-2">
-                {isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update' : 'Create'}
               </button>
             </div>
@@ -296,7 +296,7 @@ const AdminAnnouncements = () => {
         </div>
       )}
 
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center border ${t.modal}`}>

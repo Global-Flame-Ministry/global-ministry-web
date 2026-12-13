@@ -107,7 +107,7 @@ const ForgotPasswordPage = () => {
                     }`}
                   />
                 </div>
-                {errors.email && (
+                {!!errors.email && (
                   <p className="text-xs text-red-500 mt-1">
                     {errors.email.message}
                   </p>

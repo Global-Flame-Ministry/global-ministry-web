@@ -305,10 +305,10 @@ const AdminMinistries = () => {
                     <p className={`text-xs ${t.subtext} line-clamp-2`}>
                       {ministry.shortDescription}
                     </p>
-                    {ministry.leaderName && (
+                    {!!ministry.leaderName && (
                       <p className={`text-xs mt-1 ${t.mutedtext}`}>
                         Lead: {ministry.leaderName}
-                        {ministry.leaderTitle && ` · ${ministry.leaderTitle}`}
+                        {!!ministry.leaderTitle && ` · ${ministry.leaderTitle}`}
                       </p>
                     )}
                   </div>
@@ -344,7 +344,7 @@ const AdminMinistries = () => {
       </div>
 
       {/* ── CREATE / EDIT MODAL ── */}
-      {showForm && (
+      {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
           <div className={`relative rounded-t-2xl sm:rounded-2xl w-full sm:max-w-2xl shadow-2xl
@@ -494,7 +494,7 @@ const AdminMinistries = () => {
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500
                   disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2"
               >
-                {isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update Ministry' : 'Create Ministry'}
               </button>
             </div>
@@ -503,7 +503,7 @@ const AdminMinistries = () => {
       )}
 
       {/* Delete Confirm */}
-      {deleteTarget && (
+      {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -530,7 +530,7 @@ const AdminMinistries = () => {
                   disabled:opacity-50 text-sm font-bold text-white
                   flex items-center justify-center gap-2"
               >
-                {isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Delete
               </button>
             </div>

@@ -346,7 +346,7 @@ const AdminBulkEmail = () => {
                       {email.targetGroup}
                     </span>
                     {/* Image indicator */}
-                    {email.imageUrl && (
+                    {!!email.imageUrl && (
                       <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex items-center gap-1 ${
                         isDark ? 'bg-blue-500/10 text-blue-400' : 'bg-blue-50 text-blue-500'
                       }`}>
@@ -392,14 +392,12 @@ const AdminBulkEmail = () => {
                           : formatDate(email.createdOn)
                       }
                     </span>
-                    {email.createdByName && (
-                      <>
+                    {!!email.createdByName && <>
                         <span className={t.mutedtext}>·</span>
                         <span>by {email.createdByName}</span>
-                      </>
-                    )}
+                      </>}
                   </div>
-                  {email.errorMessage && (
+                  {!!email.errorMessage && (
                     <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" /> {email.errorMessage}
                     </p>
@@ -444,7 +442,7 @@ const AdminBulkEmail = () => {
       </div>
 
       {/* ── COMPOSE MODAL ───────────────────────────────────────────────── */}
-      {showCompose && (
+      {!!showCompose && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowCompose(false)} />
           <div className={`relative rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
@@ -586,7 +584,7 @@ const AdminBulkEmail = () => {
                     Schedule for later
                   </span>
                 </div>
-                {isScheduled && (
+                {!!isScheduled && (
                   <div className="mt-3">
                     <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
                       Send Date & Time *
@@ -620,7 +618,7 @@ const AdminBulkEmail = () => {
                 className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500
                   disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2"
               >
-                {isSending && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isSending && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {isScheduled
                   ? <><Clock className="w-3.5 h-3.5" /> Schedule Email</>
                   : <><Send className="w-3.5 h-3.5" /> Send Now</>
@@ -632,7 +630,7 @@ const AdminBulkEmail = () => {
       )}
 
       {/* ── CANCEL CONFIRM MODAL ────────────────────────────────────────── */}
-      {cancelTarget && (
+      {!!cancelTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setCancelTarget(null)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
@@ -650,7 +648,7 @@ const AdminBulkEmail = () => {
                 disabled={isCancelling}
                 className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2"
               >
-                {isCancelling && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {!!isCancelling && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Cancel Email
               </button>
             </div>
@@ -659,7 +657,7 @@ const AdminBulkEmail = () => {
       )}
 
       {/* ── PREVIEW MODAL ───────────────────────────────────────────────── */}
-      {previewOpen && (
+      {!!previewOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setPreviewOpen(false)} />
           <div className={`relative rounded-2xl w-full max-w-2xl shadow-2xl border ${t.modal}`}>
@@ -702,7 +700,7 @@ const AdminBulkEmail = () => {
                 </div>
 
                 {/* Optional image */}
-                {form.imageUrl && (
+                {!!form.imageUrl && (
                   <img
                     src={form.imageUrl}
                     alt="Email Image"

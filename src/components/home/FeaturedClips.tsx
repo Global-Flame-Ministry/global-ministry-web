@@ -103,26 +103,22 @@ const FeaturedClips: React.FC = () => {
           </div>
 
           <div className={`min-w-0 ${isPortrait ? 'text-center lg:text-left' : 'text-center mx-auto max-w-3xl'}`}>
-            {isPortrait && (
+            {!!isPortrait && (
               <p className="text-[10px] font-black uppercase tracking-[0.35em] text-[#712ae2] mb-3">
                 Short clip
               </p>
             )}
 
-            {hasMeta && (
-              <>
-                {current.title && (
+            {!!hasMeta && <>
+                {!!current.title && (
                   <h3 className="text-2xl sm:text-3xl font-serif font-medium text-slate-900 leading-snug">
                     {current.title}
                   </h3>
                 )}
-                {current.subtitle && (
-                  <p className="mt-3 text-slate-500 leading-relaxed">{current.subtitle}</p>
-                )}
-              </>
-            )}
+                {!!current.subtitle && <p className="mt-3 text-slate-500 leading-relaxed">{current.subtitle}</p>}
+              </>}
 
-            {current.slug && (
+            {!!current.slug && (
               <div className={`mt-6 flex ${isPortrait ? 'justify-center lg:justify-start' : 'justify-center'}`}>
                 <Link
                   to={`/clips/${current.slug}`}

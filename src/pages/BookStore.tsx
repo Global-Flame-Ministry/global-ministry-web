@@ -106,7 +106,7 @@ const BuyModal: React.FC<{ book: BookDto; onClose: () => void }> = ({ book, onCl
           <div className="flex flex-col justify-center">
             <h3 className="font-black text-lg leading-tight">{book.title}</h3>
             <p className="text-sm text-slate-400 mt-1">By {book.author}</p>
-            {book.price && (
+            {!!book.price && (
               <p className="text-fuchsia-600 font-bold mt-2">
                 {book.currency} {book.price.toLocaleString()}
               </p>
@@ -117,7 +117,7 @@ const BuyModal: React.FC<{ book: BookDto; onClose: () => void }> = ({ book, onCl
           Where would you like to purchase this book?
         </p>
         <div className="flex flex-col gap-3">
-          {hasAmazon && (
+          {!!hasAmazon && (
             <a href={book.amazonUrl!} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-between w-full px-5 py-4 bg-[#FF9900] hover:bg-[#e68a00] text-white rounded-2xl font-bold transition group">
               <span className="flex items-center gap-3">
@@ -126,7 +126,7 @@ const BuyModal: React.FC<{ book: BookDto; onClose: () => void }> = ({ book, onCl
               <ExternalLink size={16} className="opacity-70 group-hover:opacity-100 transition" />
             </a>
           )}
-          {hasSelar && (
+          {!!hasSelar && (
             <a href={book.selarUrl!} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-between w-full px-5 py-4 bg-fuchsia-600 hover:bg-fuchsia-500 text-white rounded-2xl font-bold transition group">
               <span className="flex items-center gap-3">
@@ -173,7 +173,7 @@ const BookCard: React.FC<{ book: BookDto; onSelect: (book: BookDto) => void }> =
                 <Library className="w-12 h-12 text-slate-400" />
               </div>
             )}
-            {book.isFeatured && (
+            {!!book.isFeatured && (
               <div className="absolute top-3 left-3 bg-fuchsia-600 text-white text-[9px] font-bold uppercase px-2 py-1 rounded-full">
                 Featured
               </div>
@@ -225,14 +225,14 @@ const Bookstore: React.FC = () => {
       </div>
 
       {/* Loading */}
-      {isLoading && (
+      {!!isLoading && (
         <div className="max-w-[1280px] mx-auto px-6 flex items-center justify-center py-24">
           <Loader size={32} className="animate-spin text-fuchsia-600" />
         </div>
       )}
 
       {/* Error */}
-      {error && !isLoading && (
+      {!!error && !isLoading && (
         <div className="max-w-[1280px] mx-auto px-6 mt-8">
           <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm">
             ⚠️ {error instanceof Error ? error.message : 'An unexpected error occurred'}
@@ -266,7 +266,7 @@ const Bookstore: React.FC = () => {
             </div>
 
             {/* Load More */}
-            {hasMore && (
+            {!!hasMore && (
               <div className="flex flex-col items-center mt-14 gap-3">
                 <button
                   onClick={() => setVisibleCount(prev => prev + increment)}
@@ -289,9 +289,7 @@ const Bookstore: React.FC = () => {
         </section>
       )}
 
-      {selectedBook && (
-        <BuyModal book={selectedBook} onClose={() => setSelectedBook(null)} />
-      )}
+      {!!selectedBook && <BuyModal book={selectedBook} onClose={() => setSelectedBook(null)} />}
     </div>
   );
 };

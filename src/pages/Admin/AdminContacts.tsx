@@ -305,7 +305,7 @@ const AdminContacts: React.FC = () => {
         </div>
 
         {/* Detail Panel — overlays full screen on mobile, side panel on sm+ */}
-        {selected && (
+        {!!selected && (
           <div
             className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10"
             style={{ background: isDark ? '#0d0d0d' : '#f8fafc' }}
@@ -384,10 +384,10 @@ const AdminContacts: React.FC = () => {
             </div>
 
             <div className={`px-4 sm:px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
-              {NEXT_STATUS[selected.status] && (
+              {!!NEXT_STATUS[selected.status] && (
                 <button onClick={advanceStatus} disabled={isUpdating}
                   className="flex items-center gap-2 px-5 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white">
-                  {isUpdating && <RefreshCw className="w-4 h-4 animate-spin" />}
+                  {!!isUpdating && <RefreshCw className="w-4 h-4 animate-spin" />}
                   {NEXT_STATUS[selected.status].label}
                 </button>
               )}
@@ -416,7 +416,7 @@ const AdminContacts: React.FC = () => {
       </div>
 
       {/* Delete Confirm Modal */}
-      {showDeleteConfirm && selected && (
+      {!!showDeleteConfirm && !!selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowDeleteConfirm(false)} />
           <div className={`relative rounded-2xl p-8 w-full max-w-sm shadow-2xl border ${t.modal}`}>
@@ -434,7 +434,7 @@ const AdminContacts: React.FC = () => {
               </button>
               <button onClick={handleDelete} disabled={isDeleting}
                 className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold uppercase tracking-widest transition-colors text-white flex items-center justify-center gap-2">
-                {isDeleting && <RefreshCw className="w-4 h-4 animate-spin" />}
+                {!!isDeleting && <RefreshCw className="w-4 h-4 animate-spin" />}
                 Delete
               </button>
             </div>

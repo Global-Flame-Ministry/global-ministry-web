@@ -52,7 +52,7 @@ const AdminLayoutInner: React.FC<{ children: React.ReactNode }> = ({ children })
     <div className={`flex h-screen overflow-hidden ${overlayBg}`}>
 
       {/* Mobile backdrop */}
-      {isOpen && (
+      {!!isOpen && (
         <div
           className="fixed inset-0 bg-black/60 z-30 lg:hidden"
           onClick={() => setIsOpen(false)}

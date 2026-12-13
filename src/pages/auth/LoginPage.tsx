@@ -130,13 +130,13 @@ const LoginPage = () => {
           </div>
 
           {/* Redirect Notice */}
-          {from && from !== '/' && (
+          {!!from && from !== '/' && (
             <div className="mb-5 px-4 py-3 bg-fuchsia-50 border border-fuchsia-100 rounded-xl text-sm text-fuchsia-700">
               Please sign in to continue.
             </div>
           )}
 
-          {unconfirmedEmail && (
+          {!!unconfirmedEmail && (
             <div role="alert" className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               <p className="font-medium">Please confirm your email address first.</p>
               <p className="mt-1">
@@ -174,7 +174,7 @@ const LoginPage = () => {
                     ${errors.email ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50/50'}`}
                 />
               </div>
-              {errors.email && (
+              {!!errors.email && (
                 <p className="text-xs text-red-500 mt-1.5 flex items-center gap-1">
                   <span>⚠</span> {errors.email.message}
                 </p>
@@ -212,7 +212,7 @@ const LoginPage = () => {
                   {showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
                 </button>
               </div>
-              {errors.password && (
+              {!!errors.password && (
                 <p className="text-xs text-red-500 mt-1.5 flex items-center gap-1">
                   <span>⚠</span> {errors.password.message}
                 </p>

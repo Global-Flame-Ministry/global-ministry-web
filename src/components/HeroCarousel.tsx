@@ -259,18 +259,18 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides, intervalMs = HERO_R
 
       {active.kind === 'event' ? (
         <>
-          {active.theme && (
+          {!!active.theme && (
             <p className={`${blockAlign} text-fuchsia-200 italic font-serif text-base sm:text-lg mb-3 line-clamp-2 max-w-2xl`}>
               Theme: {active.theme}
             </p>
           )}
 
-          {active.scripture && (
+          {!!active.scripture && (
             <blockquote className={`${blockAlign} border-l-2 border-fuchsia-400/60 pl-4 mb-4 max-w-2xl ${isPortrait ? 'text-center md:text-left border-l-0 md:border-l-2' : ''}`}>
               <p className="text-white/85 text-sm sm:text-base italic leading-relaxed line-clamp-3">
                 &ldquo;{active.scripture}&rdquo;
               </p>
-              {active.scriptureReference && (
+              {!!active.scriptureReference && (
                 <cite className="not-italic block mt-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-fuchsia-300">
                   {active.scriptureReference}
                 </cite>
@@ -278,15 +278,15 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides, intervalMs = HERO_R
             </blockquote>
           )}
 
-          {(active.dateText || active.location) && (
+          {!!(active.dateText || active.location) && (
             <p className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${rowAlign} text-white/75 text-xs sm:text-sm mb-5`}>
-              {active.dateText && (
+              {!!active.dateText && (
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays className="w-4 h-4 text-fuchsia-300" />
                   {active.dateText}
                 </span>
               )}
-              {active.location && (
+              {!!active.location && (
                 <span className="inline-flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-fuchsia-300" />
                   {active.location}
@@ -297,13 +297,13 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides, intervalMs = HERO_R
         </>
       ) : active.kind === 'blog' ? (
         <>
-          {active.description && (
+          {!!active.description && (
             <p className={`${blockAlign} text-white/80 text-base sm:text-lg font-light tracking-wide max-w-2xl mb-4 line-clamp-2`}>
               {active.description}
             </p>
           )}
 
-          {active.meta && (
+          {!!active.meta && (
             <p className={`flex items-center gap-2 ${rowAlign} text-white/70 text-xs sm:text-sm mb-5`}>
               <Clock className="w-4 h-4 text-fuchsia-300" />
               {active.meta}
@@ -318,16 +318,16 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides, intervalMs = HERO_R
         )
       )}
 
-      {showTiming && (
+      {!!showTiming && (
         <div className={`flex ${rowAlign} mb-5`}>
           <EventTimingBadge startsAt={active.eventStartsAt} endsAt={active.eventEndsAt} />
         </div>
       )}
 
-      {(primary || active.secondaryCta) && (
+      {!!(primary || active.secondaryCta) && (
         <div className={`flex flex-wrap items-center gap-3 ${rowAlign}`}>
-          {primary && <CtaButton cta={primary} variant="primary" />}
-          {active.secondaryCta && <CtaButton cta={active.secondaryCta} variant="secondary" />}
+          {!!primary && <CtaButton cta={primary} variant="primary" />}
+          {!!active.secondaryCta && <CtaButton cta={active.secondaryCta} variant="secondary" />}
         </div>
       )}
     </div>

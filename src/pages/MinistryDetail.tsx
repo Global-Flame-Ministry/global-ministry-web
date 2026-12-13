@@ -47,7 +47,7 @@ const EventCard: React.FC<{ event: EventDto }> = ({ event }) => {
   return (
     <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden
       hover:shadow-lg transition-all duration-300 group">
-      {event.imageUrl && (
+      {!!event.imageUrl && (
         <div className="relative h-44 sm:h-48 overflow-hidden">
           <img
             src={event.imageUrl}
@@ -73,7 +73,7 @@ const EventCard: React.FC<{ event: EventDto }> = ({ event }) => {
           group-hover:text-fuchsia-600 transition-colors">
           {event.title}
         </h4>
-        {event.description && (
+        {!!event.description && (
           <p className="text-slate-500 text-sm leading-relaxed mb-4 line-clamp-2">
             {event.description}
           </p>
@@ -88,9 +88,9 @@ const EventCard: React.FC<{ event: EventDto }> = ({ event }) => {
             {event.location}
           </div>
         </div>
-        {(event.acceptsRegistrations || event.acceptsDonations) && (
+        {!!(event.acceptsRegistrations || event.acceptsDonations) && (
           <div className="flex gap-2 mt-4">
-            {event.acceptsRegistrations && (
+            {!!event.acceptsRegistrations && (
               <Link
                 to="/events"
                 className="flex-1 text-center py-2 text-[10px] font-black uppercase
@@ -100,7 +100,7 @@ const EventCard: React.FC<{ event: EventDto }> = ({ event }) => {
                 Register
               </Link>
             )}
-            {event.acceptsDonations && (
+            {!!event.acceptsDonations && (
               <Link
                 to="/give"
                 className="flex items-center justify-center gap-1 px-3 py-2
@@ -399,10 +399,10 @@ const MinistryDetail: React.FC = () => {
               </p>
             </div>
 
-            {ministry.leaderName && (
+            {!!ministry.leaderName && (
               <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm
                 border border-white/20 rounded-2xl px-4 sm:px-5 py-3">
-                {ministry.leaderImageUrl && (
+                {!!ministry.leaderImageUrl && (
               <img
                 src={ministry.leaderImageUrl}
                 alt={ministry.leaderName}
@@ -410,12 +410,10 @@ const MinistryDetail: React.FC = () => {
                 className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover
                   object-top border-2 border-white/30"
               />
-                )}
+            )}
                 <div>
                   <p className="text-white font-bold text-sm">{ministry.leaderName}</p>
-                  {ministry.leaderTitle && (
-                    <p className="text-white/60 text-xs">{ministry.leaderTitle}</p>
-                  )}
+                  {!!ministry.leaderTitle && <p className="text-white/60 text-xs">{ministry.leaderTitle}</p>}
                 </div>
               </div>
             )}
@@ -429,7 +427,7 @@ const MinistryDetail: React.FC = () => {
 
           {/* Left — Description + Events + Dynamic Gateways */}
           <div className="lg:col-span-2 space-y-8">
-            {ministry.description && (
+            {!!ministry.description && (
               <div>
                 <h2 className="text-2xl font-serif font-bold text-slate-900 mb-4">
                   About This Department
@@ -504,8 +502,8 @@ const MinistryDetail: React.FC = () => {
             </div>
 
             {/* ── CONDITIONAL GATEWAYS BY SLUG ── */}
-            {isHouseOfOpera && <YouthCommunityGateway />}
-            {isRoyalPriesthood && renderRoyalPriesthoodGallery()}
+            {!!isHouseOfOpera && <YouthCommunityGateway />}
+            {!!isRoyalPriesthood && renderRoyalPriesthoodGallery()}
           </div>
 
           {/* Right — Sidebar */}
@@ -516,7 +514,7 @@ const MinistryDetail: React.FC = () => {
               <h3 className="text-xs font-black uppercase tracking-widest
                 text-slate-500 mb-4">Department Info</h3>
               <div className="space-y-4">
-                {ministry.leaderName && (
+                {!!ministry.leaderName && (
                   <div className="flex items-start gap-3">
                     <Users className="w-4 h-4 text-fuchsia-500 shrink-0 mt-0.5" />
                     <div>
@@ -526,9 +524,7 @@ const MinistryDetail: React.FC = () => {
                       <p className="text-sm font-semibold text-slate-900">
                         {ministry.leaderName}
                       </p>
-                      {ministry.leaderTitle && (
-                        <p className="text-xs text-slate-400">{ministry.leaderTitle}</p>
-                      )}
+                      {!!ministry.leaderTitle && <p className="text-xs text-slate-400">{ministry.leaderTitle}</p>}
                     </div>
                   </div>
                 )}
@@ -543,7 +539,7 @@ const MinistryDetail: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                {ministry.contactEmail && (
+                {!!ministry.contactEmail && (
                   <div className="flex items-start gap-3">
                     <Mail className="w-4 h-4 text-fuchsia-500 shrink-0 mt-0.5" />
                     <div>
@@ -564,7 +560,7 @@ const MinistryDetail: React.FC = () => {
             </div>
 
             {/* Youth Community sidebar teaser (House of Opera only) */}
-            {isHouseOfOpera && (
+            {!!isHouseOfOpera && (
               <div className="bg-gradient-to-br from-fuchsia-50 to-purple-50
                 border border-fuchsia-100 rounded-2xl p-5 sm:p-6">
                 <Sparkles className="w-6 h-6 text-fuchsia-400 mb-3" />

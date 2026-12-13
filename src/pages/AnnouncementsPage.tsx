@@ -162,7 +162,7 @@ const AnnouncementsPage: React.FC = () => {
                 focus:ring-2 focus:ring-fuchsia-500/50 focus:border-fuchsia-500/50
                 transition-all shadow-2xl"
             />
-            {searchQuery && (
+            {!!searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
@@ -244,7 +244,7 @@ const AnnouncementsPage: React.FC = () => {
             <div className="text-center py-32 bg-white rounded-3xl border border-slate-100 border-dashed">
               <Search className="w-16 h-16 text-slate-200 mx-auto mb-4" />
               <p className="text-slate-400 text-lg">No announcements found.</p>
-              {(searchQuery || selectedCategory) && (
+              {!!(searchQuery || selectedCategory) && (
                 <button
                   onClick={() => { setSearchQuery(''); setSelectedCategory(''); }}
                   className="mt-4 text-sm text-fuchsia-600 hover:underline font-semibold"
@@ -346,7 +346,7 @@ const AnnouncementsPage: React.FC = () => {
       </main>
 
       {/* ── DETAIL MODAL ────────────────────────────────────────────────────── */}
-      {selectedAnnouncement && (() => {
+      {!!selectedAnnouncement && (() => {
         return (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}

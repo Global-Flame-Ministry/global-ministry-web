@@ -270,7 +270,7 @@ const AdminDonations = () => {
                       <span>·</span>
                       <span>{formatDate(d.createdAt)}</span>
                     </div>
-                    {d.transactionReference && (
+                    {!!d.transactionReference && (
                       <p className={`text-[10px] mt-1 font-mono truncate ${t.mutedtext}`}>
                         {d.transactionReference}
                       </p>

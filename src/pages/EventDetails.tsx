@@ -136,7 +136,7 @@ export default function EventDetails() {
           </div>
         ) : event ? (
           <article>
-            {event.imageUrl && (
+            {!!event.imageUrl && (
               <SmartImage
                 src={event.imageUrl}
                 alt={event.title}
@@ -152,7 +152,7 @@ export default function EventDetails() {
               <span className="text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-fuchsia-100 text-fuchsia-700">
                 {event.module}
               </span>
-              {event.ministryName && (
+              {!!event.ministryName && (
                 <span className="text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full bg-blue-100 text-blue-700 flex items-center gap-1">
                   <Building2 className="w-3 h-3" /> {event.ministryName}
                 </span>
@@ -163,24 +163,22 @@ export default function EventDetails() {
               {event.title}
             </h1>
 
-            {(event.conferenceTheme || event.anchorScripture) && (
+            {!!(event.conferenceTheme || event.anchorScripture) && (
               <div className="mb-8 rounded-2xl bg-gradient-to-br from-fuchsia-50 to-white border border-fuchsia-100 p-6">
-                {event.conferenceTheme && (
-                  <>
+                {!!event.conferenceTheme && <>
                     <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-600 mb-2">
                       Conference Theme
                     </p>
                     <p className="text-xl md:text-2xl font-serif italic text-slate-900 mb-4">
                       {event.conferenceTheme}
                     </p>
-                  </>
-                )}
-                {event.anchorScripture && (
+                  </>}
+                {!!event.anchorScripture && (
                   <blockquote className="border-l-4 border-fuchsia-400 pl-5">
                     <p className="text-gray-700 italic leading-relaxed">
                       &ldquo;{event.anchorScripture}&rdquo;
                     </p>
-                    {event.anchorScriptureReference && (
+                    {!!event.anchorScriptureReference && (
                       <cite className="not-italic block mt-2 text-sm font-bold uppercase tracking-widest text-fuchsia-600">
                         {event.anchorScriptureReference}
                       </cite>
@@ -205,7 +203,7 @@ export default function EventDetails() {
               </div>
             </div>
 
-            {event.description && (
+            {!!event.description && (
               <div className="prose prose-gray max-w-none">
                 <p className="text-lg text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
                   {event.description}
@@ -214,7 +212,7 @@ export default function EventDetails() {
             )}
 
             <div id="register" className="mt-10 scroll-mt-24 flex flex-wrap gap-4">
-              {event.acceptsRegistrations && getEventStatus() !== 'Past' && event.isCancelled !== true && (
+              {!!event.acceptsRegistrations && getEventStatus() !== 'Past' && event.isCancelled !== true && (
                 <button
                   onClick={() => setShowRegModal(true)}
                   className="px-8 py-3 bg-gray-900 text-white font-bold uppercase tracking-widest text-sm rounded-lg hover:bg-fuchsia-600 transition-all"
@@ -237,7 +235,7 @@ export default function EventDetails() {
         ) : null}
       </main>
 
-      {showRegModal && event && (
+      {!!showRegModal && !!event && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowRegModal(false)} />
           <div className="relative bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl">

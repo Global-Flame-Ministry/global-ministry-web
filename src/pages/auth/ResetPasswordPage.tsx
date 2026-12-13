@@ -130,9 +130,7 @@ const ResetPasswordPage = () => {
                   {showPassword ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
                 </button>
               </div>
-              {errors.newPassword && (
-                <p className="text-red-500 text-sm mt-1">{errors.newPassword.message}</p>
-              )}
+              {!!errors.newPassword && <p className="text-red-500 text-sm mt-1">{errors.newPassword.message}</p>}
             </div>
 
             {/* Confirm Password */}
@@ -158,9 +156,7 @@ const ResetPasswordPage = () => {
                   {showConfirm ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
                 </button>
               </div>
-              {errors.confirmPassword && (
-                <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
-              )}
+              {!!errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>}
             </div>
 
             {/* Submit */}

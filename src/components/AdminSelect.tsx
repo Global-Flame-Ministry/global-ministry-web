@@ -14,7 +14,7 @@ const AdminSelect: React.FC<AdminSelectProps> = ({
 }) => {
   return (
     <div className="relative inline-flex items-center">
-      {icon && (
+      {!!icon && (
         <span className="absolute left-3 text-fuchsia-500 pointer-events-none
           z-10 flex items-center">
           {icon}

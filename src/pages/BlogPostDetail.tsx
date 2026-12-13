@@ -126,7 +126,7 @@ const BlogPostDetail: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-10">
           <article className="min-w-0">
             <div className="flex flex-wrap items-center gap-4 mb-6">
-              {post.department && <DepartmentBadge department={post.department} />}
+              {!!post.department && <DepartmentBadge department={post.department} />}
               <div className="flex items-center gap-2 text-[#51424f] text-sm">
                 <Calendar className="w-4 h-4" />
                 <span>{formattedDate}</span>
@@ -141,19 +141,19 @@ const BlogPostDetail: React.FC = () => {
               {post.title}
             </h1>
 
-            {(post.eventStartsAt || post.eventEndsAt) && (
+            {!!(post.eventStartsAt || post.eventEndsAt) && (
               <div className="mb-6">
                 <EventTimingBadge startsAt={post.eventStartsAt} endsAt={post.eventEndsAt} />
               </div>
             )}
 
-            {post.excerpt && (
+            {!!post.excerpt && (
               <p className="text-lg text-[#51424f] leading-relaxed mb-8 border-l-4 border-[#d5c0d1] pl-4 break-words">
                 {post.excerpt}
               </p>
             )}
 
-            {post.coverImageUrl && (
+            {!!post.coverImageUrl && (
               <SmartImage
                 src={post.coverImageUrl}
                 alt={post.title}
@@ -163,7 +163,7 @@ const BlogPostDetail: React.FC = () => {
               />
             )}
 
-            {post.videoUrl && (
+            {!!post.videoUrl && (
               <div className="w-full mb-10">
                 <ClipPlayer src={post.videoUrl} title={post.title} />
               </div>

@@ -146,7 +146,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
   return (
     <div className="space-y-2">
-      {label && (
+      {!!label && (
         <p className="text-[10px] font-black uppercase tracking-widest
           text-slate-500 dark:text-slate-400">
           {label}
@@ -192,7 +192,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               </button>
             )}
           </div>
-          {compact && (
+          {!!compact && (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -338,7 +338,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       )}
 
       {/* Inline error under the zone for compact/modal usage */}
-      {compact && state === 'error' && (
+      {!!compact && state === 'error' && (
         <p className="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {errorMsg}
         </p>

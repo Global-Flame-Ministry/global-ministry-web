@@ -144,7 +144,7 @@ const YouthBlogPage: FC = () => {
 
           {/* Main column */}
           <div className="lg:col-span-2 space-y-12">
-            {isFiltered && (
+            {!!isFiltered && (
               <div className="p-4 bg-fuchsia-100 rounded-lg flex items-center
                               justify-between text-fuchsia-800">
                 <span className="font-medium">
@@ -164,7 +164,7 @@ const YouthBlogPage: FC = () => {
                            border-fuchsia-100">
               {filtered.length === 0 ? 'No Articles Found' : 'Featured Article'}
             </h2>
-            {featured && <PostCard post={featured} isFeatured={true} />}
+            {!!featured && <PostCard post={featured} isFeatured={true} />}
 
             {gridPosts.length > 0 && (
               <>
