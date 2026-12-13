@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import TopProgressBar from './components/TopProgressBar';
 import Home              from './pages/Home';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // CQ-001: every page except Home is its own chunk, loaded when first visited.
 
@@ -122,6 +123,12 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
+// CQ-004: an error in one page shows a message instead of blanking the site; navigating away clears it.
+const RouteErrorBoundary = ({ children }: { children: React.ReactNode }) => {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+};
+
 // Shown for the moment a page's code is loading; keeps the page height so nothing jumps.
 const RouteFallback = () => <div className="min-h-screen" aria-busy="true" />;
 
@@ -156,6 +163,7 @@ const App: React.FC = () => {
 
         <div className="flex flex-col min-h-screen">
           {/* CQ-001: pages load on demand, so admin, dashboard and auth code no longer ship to every visitor. */}
+          <RouteErrorBoundary>
           <Suspense fallback={<RouteFallback />}>
           <Routes>
 
@@ -298,6 +306,7 @@ const App: React.FC = () => {
 
           </Routes>
           </Suspense>
+          </RouteErrorBoundary>
         </div>
       </AuthProvider>
     </Router>
