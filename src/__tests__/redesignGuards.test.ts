@@ -16,6 +16,7 @@ const redesigned = import.meta.glob(
     '../pages/SermonDetail.tsx',
     '../pages/Events.tsx',
     '../pages/EventDetails.tsx',
+    '../components/TopProgressBar.tsx',
   ],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;

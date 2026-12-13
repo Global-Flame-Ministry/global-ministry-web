@@ -27,12 +27,12 @@ function Hero() {
   return (
     <section className="on-night relative isolate overflow-hidden bg-night text-on-night" aria-labelledby="hero-title">
       <ResponsiveImage
-        image={responsive('cong.jpg')}
+        image={responsive('auditoruimout.jpg')}
         alt=""
         priority
         sizes="100vw"
         className="absolute inset-0 -z-10 size-full object-cover"
-        style={{ objectPosition: '50% 40%' }}
+        style={{ objectPosition: '35% 45%' }}
       />
       {/* Flat warm-black scrim so text passes contrast on any part of the photo. */}
       <div className="absolute inset-0 -z-10 bg-night/70" aria-hidden="true" />
