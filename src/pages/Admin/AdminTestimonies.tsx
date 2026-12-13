@@ -248,7 +248,7 @@ const AdminTestimonies = () => {
           <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
             <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Delete testimony?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>This cannot be undone.</p>
+            <p className={`text-sm mb-6 ${t.subtext}`}>It will move to Recently deleted, where you can restore it.</p>
             <div className="flex gap-3">
               <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleDelete} disabled={isDeleting}

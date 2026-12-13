@@ -61,6 +61,7 @@ import AdminTestimonies    from './pages/Admin/AdminTestimonies';
 import AdminUsers          from './pages/Admin/AdminUsers';
 import AdminBooks          from './pages/Admin/AdminBooks';
 import AdminDonations      from './pages/Admin/AdminDonations';
+import AdminTrash          from './pages/Admin/AdminTrash';
 import AdminBulkEmail      from './pages/Admin/AdminBulkEmail';
 import AdminMinistries     from './pages/Admin/AdminMinistries';
 import AdminCounselling    from './pages/Admin/AdminCounselling';
@@ -269,6 +270,8 @@ const App: React.FC = () => {
                 element={<AdminLayout><AdminUsers /></AdminLayout>} />
               <Route path="donations"
                 element={<AdminLayout><AdminDonations /></AdminLayout>} />
+              <Route path="trash"
+                element={<AdminLayout><AdminTrash /></AdminLayout>} />
               <Route path="books"
                 element={<AdminLayout><AdminBooks /></AdminLayout>} />
               <Route path="bulk-email"

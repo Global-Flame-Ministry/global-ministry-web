@@ -427,7 +427,7 @@ const AdminContacts: React.FC = () => {
             </div>
             <h3 className="text-lg font-bold text-center mb-2">Delete this message?</h3>
             <p className={`text-sm text-center mb-6 ${t.subtext}`}>
-              From <span className="font-bold">{selected.fullName}</span>. This cannot be undone.
+              From <span className="font-bold">{selected.fullName}</span>. It will move to Recently deleted, where you can restore it.
             </p>
             <div className="flex gap-3">
               <button onClick={() => setShowDeleteConfirm(false)}

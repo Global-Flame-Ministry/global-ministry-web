@@ -7,7 +7,7 @@ import {
   ChevronLeft, ChevronRight, HeartHandshake, LayoutGrid
 } from 'lucide-react';
 import { useAuth } from '../context/useAuthContext';
-import { Building2 } from 'lucide-react';
+import { Building2, Trash2 } from 'lucide-react';
 import { AdminThemeProvider, useAdminTheme } from '../context/AdminThemeContext';
 
 const NAV_ITEMS = [
@@ -26,6 +26,7 @@ const NAV_ITEMS = [
   { icon: <Mail size={18} />,            label: 'Bulk Email',        route: '/admin/bulk-email' },
   { icon: <BookOpen size={18} />,        label: 'Blog',              route: '/admin/blog' },
   { icon: <Building2 size={18} />,       label: 'Ministries',        route: '/admin/ministries' },
+  { icon: <Trash2 size={18} />,          label: 'Recently deleted',  route: '/admin/trash' },
 ];
 
 const AdminLayoutInner: React.FC<{ children: React.ReactNode }> = ({ children }) => {

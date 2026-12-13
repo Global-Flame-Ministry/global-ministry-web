@@ -553,7 +553,7 @@ const AdminBlog: React.FC = () => {
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
             <h3 className="text-xl font-bold text-[#111827]">Delete post?</h3>
             <p className="mt-3 text-slate-600">
-              This action cannot be undone. Are you sure you want to delete "{deleteTarget.title}"?
+              Delete "{deleteTarget.title}"? It will move to Recently deleted, where you can restore it.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setDeleteTarget(null)}

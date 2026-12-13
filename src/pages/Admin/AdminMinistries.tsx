@@ -513,7 +513,7 @@ const AdminMinistries = () => {
             <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Delete ministry?</h3>
             <p className={`text-sm mb-6 ${t.subtext}`}>
-              "{deleteTarget.name}" will be permanently deleted.
+              "{deleteTarget.name}" will move to Recently deleted, where you can restore it.
               All events linked to it will be unlinked.
             </p>
             <div className="flex gap-3">
