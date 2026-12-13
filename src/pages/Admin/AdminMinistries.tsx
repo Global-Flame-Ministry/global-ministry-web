@@ -414,7 +414,7 @@ const AdminMinistries = () => {
                     type="text"
                     value={form.leaderName}
                     onChange={e => setForm(p => ({ ...p, leaderName: e.target.value }))}
-                    placeholder="e.g. Apostle Faith Musa"
+                    placeholder="e.g. Pastor Faith Danjuma"
                     className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
                   />
                 </div>

@@ -47,3 +47,48 @@ export const CATEGORY_LABEL = {
   PowerService: 'Power Service',
   MorningGlory: 'Morning Glory',
 } as const;
+
+/** Milestones from the ministry's About page (typo "Recieved" corrected). */
+export const MILESTONES = [
+  { year: '1999', title: 'The divine mandate', body: 'A call to ignite global transformation, and the slogan “Raising a people who will manifest the Kingdom”.' },
+  { year: '2007', title: 'Registered and reaching out', body: 'Formal registration with the Corporate Affairs Commission (CAC/IT/NO 263303) and the first international outreach.' },
+  { year: 'Today', title: 'The flame continues', body: 'Impacting thousands across states, nations and continents.' },
+];
+
+export const MISSION =
+  'We envision a people who will be filled with the power of the Holy Ghost, impact lives and make heaven. We also spread the ' +
+  'love of Christ across nations, raising transformed lives through the Word of God, worship, discipleship and compassionate ' +
+  'outreach. We are committed to building a community where faith grows, hope is restored and purpose is discovered.';
+
+export const VISION =
+  'To be clothed in the power of the Holy Spirit and to take the gospel to the nations of the world. To see lives empowered ' +
+  'spiritually, families restored and communities transformed through the power of God’s presence. We envision a global ' +
+  'movement of believers walking in purpose, love and unwavering faith.';
+
+/** The nine convictions, word for word from /core-beliefs (dashes and capitals tidied). */
+export const ALL_BELIEFS = [
+  { title: 'The Holy Scripture', body: 'We believe the Bible is the inspired, infallible and authoritative Word of God. It is the supreme standard by which all human conduct, creeds and opinions shall be tried.' },
+  { title: 'Discipleship', body: 'We believe every believer is called to grow into the likeness of Christ through intentional discipleship: studying the Word, sitting under sound teaching, serving others and reproducing their faith in the lives of those around them. Disciples make disciples.' },
+  { title: 'The Trinity', body: 'We believe in one God, eternally existent in three persons: Father, Son and Holy Spirit. Each person is fully God, yet there is one God.' },
+  { title: 'The person of Jesus Christ', body: 'We believe in the deity of our Lord Jesus Christ, in His virgin birth, in His sinless life, in His miracles, in His atoning death, in His bodily resurrection, in His ascension to the right hand of the Father, and in His personal return in power and glory.' },
+  { title: 'Salvation by grace', body: 'We believe that for the salvation of lost and sinful people, regeneration by the Holy Spirit is absolutely essential. Salvation is by grace alone, through faith alone, in Christ alone.' },
+  { title: 'The Holy Spirit', body: 'We believe in the present ministry of the Holy Spirit, by whose indwelling the Christian is enabled to live a godly life and exercise gifts for the building up of the body of Christ.' },
+  { title: 'The resurrection', body: 'We believe in the resurrection of both the saved and the lost: they that are saved unto the resurrection of life, and they that are lost unto the resurrection of damnation.' },
+  { title: 'The spiritual unity of believers', body: 'We believe in the spiritual unity of believers in our Lord Jesus Christ. All who are born again are members of the body of Christ, regardless of denominational affiliation.' },
+  { title: 'Prayer', body: 'We believe in the power of prayer and its central role in the life of every believer and the corporate life of the church. Prayer is both a privilege and a responsibility.' },
+];
+
+/** The About pages, in reading order (PageNav uses this). */
+export const ABOUT_SERIES = [
+  { to: '/about', label: 'About us' },
+  { to: '/our-story', label: 'Our story' },
+  { to: '/our-mission', label: 'Our mission' },
+  { to: '/senior-pastor', label: 'Senior pastor' },
+  { to: '/co-pastor', label: 'Co-pastor' },
+  { to: '/core-beliefs', label: 'What we believe' },
+];
+
+export const aboutNeighbours = (path: string) => {
+  const i = ABOUT_SERIES.findIndex((p) => p.to === path);
+  return { prev: ABOUT_SERIES[i - 1], next: ABOUT_SERIES[i + 1] };
+};

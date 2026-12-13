@@ -15,7 +15,7 @@ export const STATIC_PAGES: Record<string, StaticPageSeo> = {
   '/blog': { title: 'Blog — Stories & Insights', description: 'Inspiring stories, spiritual insights, and community updates from Global Flame Ministry.' },
   '/books': { title: 'Books & Resources', description: 'Kingdom literature and recommended books from Global Flame Book Store.' },
   '/clips': { title: 'Short Clips', description: 'Watch short video clips from Global Flame Ministry — moments of worship, teaching, and life together.' },
-  '/co-pastor': { title: 'Co-Pastor', description: 'Meet Co-Pastor Faith Musa and learn about her leadership at Global Flame Ministry.' },
+  '/co-pastor': { title: 'Co-Pastor', description: 'Meet Pastor Faith Danjuma, Co-Pastor, and learn about her leadership at Global Flame Ministry.' },
   '/contact': { title: 'Contact Us', description: 'Get in touch with Global Flame Ministry. Find us at Zarmaganda, Diye, Off Rayfield Road, Jos, Plateau State, Nigeria.' },
   '/core-beliefs': { title: 'Core Beliefs', description: 'Explore the foundational beliefs that guide Global Flame Ministry.' },
   '/counselling': { title: 'Counselling', description: 'Get pastoral care and counselling from Global Flame Ministry. We are here to support you with prayer and guidance.' },
