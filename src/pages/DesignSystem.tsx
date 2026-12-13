@@ -12,7 +12,6 @@ import { Pagination } from '../components/ui/Pagination';
 import { DataTable, type Column } from '../components/ui/DataTable';
 import { notify } from '../components/ui/notify';
 import { Photo } from '../components/ui/Photo';
-import { cn } from '../components/ui/cn';
 import { SermonCard, SermonCardSkeleton } from '../components/cards/SermonCard';
 import { EventRow, EventRowSkeleton } from '../components/cards/EventCard';
 import { responsive } from '../utils/responsiveImage';
@@ -20,13 +19,8 @@ import type { EventDto, SermonDto } from '../types';
 
 /**
  * /design-system — dev only (see App.tsx). The tokens and every component in one page, so the look
- * can be judged and the plum chosen before pages are built. Sample data below is fake on purpose.
+ * can be judged before pages are built. Sample data below is fake on purpose.
  */
-
-const PLUMS = {
-  a: { name: 'Aubergine', hex: '#4A1D4F', hover: '#3A1640', note: 'Deeper and quieter. Closest to the brief.' },
-  b: { name: 'Mulberry', hex: '#5A2A55', hover: '#47213F', note: 'A touch lighter and warmer; reads more clearly as plum on phones.' },
-} as const;
 
 const NEUTRALS: Array<[string, string, string]> = [
   ['canvas', '#FAF9F7', 'Page background'],
@@ -40,6 +34,7 @@ const NEUTRALS: Array<[string, string, string]> = [
   ['ink', '#1C1917', 'Headings · 16.6:1'],
 ];
 const ACCENTS: Array<[string, string, string]> = [
+  ['plum', '#5A2A55', 'Primary actions, links (hover #47213F)'],
   ['gold', '#C9973F', 'Rare highlight, dark only'],
   ['night', '#1A1517', 'Hero scrim, footer'],
   ['night-2', '#241E20', 'Cards on dark'],
@@ -96,12 +91,11 @@ function Swatch({ name, hex, note, dark }: { name: string; hex: string; note: st
 }
 
 export default function DesignSystem() {
-  const [plum, setPlum] = useState<'a' | 'b'>('a');
   const [modal, setModal] = useState(false);
   const [page, setPage] = useState(3);
 
   return (
-    <div data-plum={plum} className="min-h-screen bg-canvas">
+    <div className="min-h-screen bg-canvas">
       <Helmet><title>Design system (dev only)</title><meta name="robots" content="noindex" /></Helmet>
       <Navbar />
       <Section space="sm" className="border-b border-line bg-surface">
@@ -116,43 +110,7 @@ export default function DesignSystem() {
 
       <Section space="sm">
         <Container>
-          <Block
-            title="1 · Choose the plum"
-            note="Both pass AA with white text (13.3:1 and 11.1:1). Press one to preview it across this whole page, including the nav, buttons, links and tags."
-          >
-            <div className="grid gap-6 md:grid-cols-2">
-              {(['a', 'b'] as const).map((k) => {
-                const p = PLUMS[k];
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    aria-pressed={plum === k}
-                    onClick={() => setPlum(k)}
-                    data-plum={k}
-                    className={cn('rounded-lg border-2 bg-surface p-5 text-left transition-colors', plum === k ? 'border-plum' : 'border-line hover:border-line-strong')}
-                  >
-                    <div className="flex items-center gap-4">
-                      <span className="size-16 shrink-0 rounded-md" style={{ background: p.hex }} aria-hidden="true" />
-                      <span>
-                        <span className="block text-lg font-semibold text-ink">Option {k.toUpperCase()} · {p.name}</span>
-                        <span className="block text-sm text-muted tnum">{p.hex} · hover {p.hover}</span>
-                      </span>
-                    </div>
-                    <p className="mt-3 text-[0.9375rem] text-body">{p.note}</p>
-                    <span className="mt-4 flex flex-wrap items-center gap-3" aria-hidden="true">
-                      <span className="inline-flex min-h-11 items-center rounded-md bg-plum px-5 text-[0.9375rem] font-semibold text-white">Plan your visit</span>
-                      <span className="font-semibold text-plum underline underline-offset-4">Browse all messages</span>
-                      <Tag tone="plum">Featured</Tag>
-                    </span>
-                    <span className="mt-4 block text-sm font-semibold text-plum">{plum === k ? 'Previewing this one' : 'Press to preview'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </Block>
-
-          <Block title="2 · Colour" note="No purple-tinted greys. Plum stays under about 10% of any screen: buttons, links, the active nav item and small marks.">
+          <Block title="1 · Colour" note="No purple-tinted greys. Plum stays under about 10% of any screen: buttons, links, the active nav item and small marks.">
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-muted">Neutrals</h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {NEUTRALS.map(([n, h, note]) => <Swatch key={n} name={n} hex={h} note={note} />)}
@@ -163,7 +121,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="3 · Type" note="Inter (self-hosted, 69 KB) with cv02, cv03, cv04 and cv11. Body 17px / 1.65. Headings bold with −0.02em tracking. Six sizes in use.">
+          <Block title="2 · Type" note="Inter (self-hosted, 69 KB) with cv02, cv03, cv04 and cv11. Body 17px / 1.65. Headings bold with −0.02em tracking. Six sizes in use.">
             <div className="space-y-6">
               <div><p className="mb-1 text-xs text-muted tnum">Display · 60–68 / 1.04</p><p className="text-4xl font-bold tracking-[-0.02em] text-ink">Raising a people of power.</p></div>
               <div><p className="mb-1 text-xs text-muted tnum">H1 · 44 / 1.1</p><p className="text-3xl font-bold tracking-[-0.02em] text-ink">Sermons and teachings</p></div>
@@ -176,7 +134,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="4 · Buttons and links" note="8px radius, 44px minimum height. One primary per view.">
+          <Block title="3 · Buttons and links" note="8px radius, 44px minimum height. One primary per view.">
             <div className="flex flex-wrap items-center gap-3">
               <Button>Primary</Button>
               <Button variant="secondary">Secondary</Button>
@@ -195,7 +153,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="5 · Form fields" note="Label always above. Hint under the label. Errors under the field, in words, linked for screen readers.">
+          <Block title="4 · Form fields" note="Label always above. Hint under the label. Errors under the field, in words, linked for screen readers.">
             <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
               <TextField label="Full name" placeholder="Your name" required />
               <TextField label="Email" defaultValue="grace@" error="Enter a full email address, like name@example.com" />
@@ -207,7 +165,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="6 · Cards and tags" note="12px radius, hairline border, no shadows. Pills only for tags.">
+          <Block title="5 · Cards and tags" note="12px radius, hairline border, no shadows. Pills only for tags.">
             <div className="mb-6 flex flex-wrap gap-2">
               <Tag tone="success">Published</Tag><Tag tone="plum">Featured</Tag><Tag>Draft</Tag><Tag tone="warning">Pending</Tag><Tag tone="danger">Cancelled</Tag>
             </div>
@@ -233,7 +191,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="7 · States" note="Skeleton while loading, never “No sermons yet”. Empty states appear only after data has loaded and is truly empty, and always offer a next step.">
+          <Block title="6 · States" note="Skeleton while loading, never “No sermons yet”. Empty states appear only after data has loaded and is truly empty, and always offer a next step.">
             <div className="grid gap-6 lg:grid-cols-2">
               <LoadingRegion label="Loading example" className="space-y-3">
                 <SermonCardSkeleton layout="row" />
@@ -253,7 +211,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="8 · Pagination and admin table" note="The table becomes label/value cards under 768px, so nothing scrolls sideways on a phone.">
+          <Block title="7 · Pagination and admin table" note="The table becomes label/value cards under 768px, so nothing scrolls sideways on a phone.">
             <Pagination page={page} totalPages={12} onChange={setPage} label="Example pages" />
             <div className="mt-8">
               <DataTable
@@ -266,7 +224,7 @@ export default function DesignSystem() {
             </div>
           </Block>
 
-          <Block title="9 · Space, radius, breakpoints">
+          <Block title="8 · Space, radius, breakpoints">
             <SectionHeading title="Section heading" lead="The standard heading block, with an optional action on the right." action={<ArrowLink to="/">Action</ArrowLink>} />
             <dl className="grid gap-4 text-[0.9375rem] sm:grid-cols-3">
               <div><dt className="font-semibold text-ink">Spacing</dt><dd className="text-body">4px steps. Sections 48/72/96px on phones, 64/96/128px from 1024px.</dd></div>

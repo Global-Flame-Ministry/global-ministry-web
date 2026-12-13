@@ -30,9 +30,9 @@
   --color-body: #44403c;          /* body text 9.8:1 */
   --color-muted: #6f6964;         /* secondary 5.1:1 (the brief's #78716C measures 4.56:1, too close to the AA line) */
 
-  /* Brand: one plum. --plum is swapped by [data-plum] for the side-by-side choice. */
-  --color-plum: var(--plum, #4a1d4f);
-  --color-plum-hover: var(--plum-hover, #3a1640);
+  /* Brand: one plum (Mulberry, chosen 2026-12-13). White on it 11.1:1. */
+  --color-plum: #5a2a55;
+  --color-plum-hover: #47213f;
   --color-plum-tint: #f4f0f3;     /* tiny areas only: selected row, active tag; reads as warm grey */
 
   /* Gold: rare highlight on dark only (fails contrast on light backgrounds). */
@@ -79,11 +79,6 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* The two plum candidates (Simon picks one; the other is deleted). Re-declaring --color-plum on the
-   element makes the swap work for a subtree too (a var() is resolved where it is declared). */
-:root, [data-plum='a'] { --plum: #4a1d4f; --plum-hover: #3a1640; }
-[data-plum='b'] { --plum: #5a2a55; --plum-hover: #47213f; }
-[data-plum] { --color-plum: var(--plum); --color-plum-hover: var(--plum-hover); }
 
 :root {
   --nav-h: 4rem;
