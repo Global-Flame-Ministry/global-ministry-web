@@ -17,6 +17,16 @@ const redesigned = import.meta.glob(
     '../pages/Events.tsx',
     '../pages/EventDetails.tsx',
     '../components/TopProgressBar.tsx',
+    '../components/PastorProfile.tsx',
+    '../components/Linkify.tsx',
+    '../components/ClipPlayer.tsx',
+    '../components/SmartImage.tsx',
+    '../components/EventTimingBadge.tsx',
+    '../components/blog/*.tsx',
+    '../pages/{About,OurStory,OurMission,SeniorPastor,CoPastor,CoreBeliefs}.tsx',
+    '../pages/{Give,PlanYourVisit,Contact,PrayerRequestPage,CounsellingPage}.tsx',
+    '../pages/{BlogPage,BlogPostDetail,Clips,ClipDetail,BookStore,AnnouncementsPage}.tsx',
+    '../pages/{Ministries,MinistryDetail,SeriesDetail}.tsx',
   ],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;
@@ -30,7 +40,7 @@ const vercel = read('../../vercel.json');
 
 describe('redesign guards', () => {
   it('covers the redesigned files', () => {
-    expect(Object.keys(redesigned).length).toBeGreaterThanOrEqual(20);
+    expect(Object.keys(redesigned).length).toBeGreaterThanOrEqual(45);
   });
 
   it.each(Object.entries(redesigned))('%s has no bright purple, gradients, glows or glass', (_file, src) => {

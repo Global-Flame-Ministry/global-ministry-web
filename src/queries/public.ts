@@ -4,6 +4,7 @@ import { blogApi } from '../api/blogApi';
 import { bookApi } from '../api/bookApi';
 import { announcementApi } from '../api/announcementApi';
 import { heroApi } from '../api/heroApi';
+import { ministryApi } from '../api/ministryApi';
 import type { EventDto, PagedResult, SermonDto } from '../types';
 
 /**
@@ -129,7 +130,7 @@ export const latestBooksQuery = (count = 3) => ({
 export const latestAnnouncementsQuery = (count = 3) => ({
   queryKey: ['announcements', 'latest', count] as const,
   queryFn: () =>
-    announcementApi.getAll({ pageNumber: 1, pageSize: count }).then((r) => (r.data.data?.items ?? []).filter((a) => a.isPublished !== false)),
+    announcementApi.getAll({ pageNumber: 1, pageSize: count, module: 'Ministry' }).then((r) => (r.data.data?.items ?? []).filter((a) => a.isPublished !== false)),
 });
 
 /** Featured clips first (in their set order), then the rest, newest first. */
@@ -146,4 +147,19 @@ export const latestClipsQuery = (count = 3) => ({
         )
         .slice(0, count),
     ),
+});
+
+export const ministriesQuery = () => ({
+  queryKey: ['ministries', 'all'] as const,
+  queryFn: () => ministryApi.getAll({ pageSize: 50 }).then((r) => r.data.data?.items ?? []),
+});
+
+export const ministryDetailQuery = (slug: string) => ({
+  queryKey: ['ministries', 'detail', slug] as const,
+  queryFn: () => ministryApi.getBySlug(slug).then((r) => (r.data.isSuccess ? r.data.data ?? null : null)),
+});
+
+export const ministryEventsQuery = (slug: string) => ({
+  queryKey: ['ministries', 'events', slug] as const,
+  queryFn: () => ministryApi.getMinistryEvents(slug, { pageSize: 50 }).then((r) => r.data.data?.items ?? []),
 });

@@ -206,7 +206,7 @@ const App: React.FC = () => {
             <Route path="/prayer-request"
               element={<PublicLayout fullBleed><PrayerRequestPage /></PublicLayout>} />
             <Route path="/books"
-              element={<PublicLayout><BookStore /></PublicLayout>} />
+              element={<PublicLayout fullBleed><BookStore /></PublicLayout>} />
             <Route path="/sermons"
               element={<PublicLayout fullBleed><Sermons /></PublicLayout>} />
             <Route path="/sermons/series/:seriesSlug"
@@ -222,9 +222,9 @@ const App: React.FC = () => {
             <Route path="/events/:slug"
               element={<PublicLayout fullBleed><EventDetails /></PublicLayout>} />
             <Route path="/ministries"
-              element={<PublicLayout><Ministries /></PublicLayout>} />
+              element={<PublicLayout fullBleed><Ministries /></PublicLayout>} />
             <Route path="/ministries/:slug"
-              element={<PublicLayout><MinistryDetail /></PublicLayout>} />
+              element={<PublicLayout fullBleed><MinistryDetail /></PublicLayout>} />
             <Route path="/give"
               element={<PublicLayout fullBleed><Give /></PublicLayout>} />
             <Route path="/blog"
@@ -234,7 +234,7 @@ const App: React.FC = () => {
             <Route path="/contact"
               element={<PublicLayout fullBleed><Contact /></PublicLayout>} />
             <Route path="/announcements"
-              element={<PublicLayout><Announcements /></PublicLayout>} />
+              element={<PublicLayout fullBleed><Announcements /></PublicLayout>} />
               <Route path="/confirm-email-change"
               element={<PublicLayout><ConfirmEmailChange/></PublicLayout>}
             />

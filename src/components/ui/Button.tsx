@@ -40,16 +40,18 @@ type LinkButtonProps = Common &
   Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
     /** In-app route (uses the router). */
     to?: string;
+    /** Router state for `to` links, e.g. { from: '/youth' } so login returns there. */
+    state?: unknown;
     /** External or tel:/mailto: link. External http(s) links open in a new tab. */
     href?: string;
   };
 
 /** A link that looks like a button. Use for navigation; use <Button> for actions. */
-export function LinkButton({ variant = 'primary', size = 'md', block, icon, to, href, className, children, ...rest }: LinkButtonProps) {
+export function LinkButton({ variant = 'primary', size = 'md', block, icon, to, href, state, className, children, ...rest }: LinkButtonProps) {
   const cls = cn(buttonClasses(variant, size, block), className);
   if (to) {
     return (
-      <Link to={to} className={cls} {...rest}>
+      <Link to={to} state={state} className={cls} {...rest}>
         {icon}
         {children}
       </Link>
