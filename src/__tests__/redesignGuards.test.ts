@@ -28,6 +28,8 @@ const redesigned = import.meta.glob(
     '../pages/{BlogPage,BlogPostDetail,Clips,ClipDetail,BookStore,AnnouncementsPage}.tsx',
     '../pages/{Ministries,MinistryDetail,SeriesDetail}.tsx',
     '../pages/auth/*.tsx',
+    '../pages/{UserDashboard,NotFoundPage}.tsx',
+    '../components/account/*.tsx',
     '../components/auth/*.tsx',
   ],
   { query: '?raw', import: 'default', eager: true },

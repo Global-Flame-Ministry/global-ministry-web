@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
-import { KeyRound, Loader, Eye, EyeOff } from 'lucide-react';
 import { accountApi } from '../../api/accountApi';
 import { setAccessToken } from '../../api/authSession';
 import { getApiProblem, getErrorMessage } from '../../utils/apiError';
+import { PasswordField } from '../ui/Field';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
 
 /** Dashboard "Security" card (#14, AUTH-004). Other devices are signed out on success. */
 export default function ChangePasswordForm() {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
   const [fieldError, setFieldError] = useState<{ current?: string; next?: string; confirm?: string }>({});
 
@@ -47,71 +48,18 @@ export default function ChangePasswordForm() {
     }
   };
 
-  const input = (
-    id: string,
-    label: string,
-    value: string,
-    onChange: (v: string) => void,
-    autoComplete: string,
-    error?: string,
-  ) => (
-    <div>
-      <label htmlFor={id} className="block text-xs font-bold text-slate-700 uppercase tracking-widest mb-1.5">
-        {label}
-      </label>
-      <input
-        id={id}
-        type={show ? 'text' : 'password'}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoComplete={autoComplete}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`w-full px-4 py-2.5 border rounded-xl text-sm outline-none transition-colors bg-white ${
-          error ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-fuchsia-500'
-        }`}
-      />
-      {!!error && (
-        <p id={`${id}-error`} className="mt-1 text-xs text-red-600">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-
   return (
-    <section aria-labelledby="security-heading" className="mt-6 bg-white rounded-2xl border border-slate-200 p-6">
-      <div className="flex items-center gap-2 mb-1">
-        <KeyRound className="w-4 h-4 text-fuchsia-600" aria-hidden="true" />
-        <h2 id="security-heading" className="font-bold text-slate-900">Change password</h2>
-      </div>
-      <p className="text-xs text-slate-500 mb-5">
-        You'll stay signed in here. Any other devices will be signed out, and we'll email you to confirm the change.
+    <Card padding="lg" aria-labelledby="security-heading">
+      <h2 id="security-heading" className="text-xl">Change password</h2>
+      <p className="mt-2 text-body">
+        You’ll stay signed in here. Any other devices will be signed out, and we’ll email you to confirm the change.
       </p>
-      <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:max-w-md">
-        {input('current-password', 'Current password', current, setCurrent, 'current-password', fieldError.current)}
-        {input('new-password', 'New password', next, setNext, 'new-password', fieldError.next)}
-        {input('confirm-password', 'Confirm new password', confirm, setConfirm, 'new-password', fieldError.confirm)}
-        <div className="flex items-center gap-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-5 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-colors disabled:opacity-40 flex items-center gap-2"
-          >
-            {saving ? <Loader className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : null}
-            {saving ? 'Saving…' : 'Change password'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShow((s) => !s)}
-            className="text-xs text-slate-500 hover:text-slate-700 flex items-center gap-1"
-            aria-pressed={show}
-          >
-            {show ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
-            {show ? 'Hide passwords' : 'Show passwords'}
-          </button>
-        </div>
+      <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-5 sm:max-w-md">
+        <PasswordField id="current-password" label="Current password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} error={fieldError.current} />
+        <PasswordField id="new-password" label="New password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} error={fieldError.next} />
+        <PasswordField id="confirm-password" label="Confirm new password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={fieldError.confirm} />
+        <div><Button type="submit" loading={saving}>{saving ? 'Saving…' : 'Change password'}</Button></div>
       </form>
-    </section>
+    </Card>
   );
 }

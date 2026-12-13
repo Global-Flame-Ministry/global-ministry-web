@@ -43,6 +43,7 @@ const BlogPostDetail = lazy(() => import('./pages/BlogPostDetail'));
 const DesignSystem = import.meta.env.DEV ? lazy(() => import('./pages/DesignSystem')) : null;
 
 // Sign-in and account pages
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ConfirmEmailChange = lazy(() => import('./pages/auth/ConfirmEmailChange'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
@@ -96,30 +97,15 @@ const ScrollToTop = () => {
 };
 
 // LAYOUTS 
-const PublicLayout = ({ children, fullBleed }: { children: React.ReactNode; fullBleed?: boolean }) => {
-  if (fullBleed) {
-    return (
-      <>
-        <Navbar />
-        <main id="main" tabIndex={-1} className="flex min-h-screen flex-col bg-canvas outline-none">
-          {children}
-        </main>
-        <Footer />
-      </>
-    );
-  }
-  return (
-    <>
-      <Navbar />
-      <main id="main" tabIndex={-1} className="grow bg-white text-[#111827] outline-none">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-          {children}
-        </div>
-      </main>
-      <Footer />
-    </>
-  );
-};
+const PublicLayout = ({ children }: { children: React.ReactNode }) => (
+  <>
+    <Navbar />
+    <main id="main" tabIndex={-1} className="flex min-h-screen flex-col bg-canvas outline-none">
+      {children}
+    </main>
+    <Footer />
+  </>
+);
 
 // CQ-004: an error in one page shows a message instead of blanking the site; navigating away clears it.
 const RouteErrorBoundary = ({ children }: { children: React.ReactNode }) => {
@@ -129,19 +115,6 @@ const RouteErrorBoundary = ({ children }: { children: React.ReactNode }) => {
 
 // Shown for the moment a page's code is loading; keeps the page height so nothing jumps.
 const RouteFallback = () => <div className="min-h-screen" aria-busy="true" />;
-
-// 404 
-function NotFoundPage() {
-  return (
-    <div className="flex flex-col items-center justify-center h-screen text-center">
-      <h1 className="text-5xl font-bold text-purple-700 mb-4">404</h1>
-      <p className="text-gray-600 mb-6">Page not found.</p>
-      <a href="/" className="px-6 py-2 bg-purple-700 text-white rounded-lg">
-        Go Back Home
-      </a>
-    </div>
-  );
-}
 
 // APP 
 const App: React.FC = () => {
@@ -180,60 +153,60 @@ const App: React.FC = () => {
 
             {/* PUBLIC ROUTES */}
             <Route path="/"
-              element={<PublicLayout fullBleed><Home /></PublicLayout>} />
+              element={<PublicLayout><Home /></PublicLayout>} />
 
             <Route path="/about"
-              element={<PublicLayout fullBleed><About /></PublicLayout>} />
+              element={<PublicLayout><About /></PublicLayout>} />
             <Route path="/our-story"
-              element={<PublicLayout fullBleed><OurStory /></PublicLayout>} />
+              element={<PublicLayout><OurStory /></PublicLayout>} />
             <Route path="/our-mission"
-              element={<PublicLayout fullBleed><OurMission /></PublicLayout>} />
+              element={<PublicLayout><OurMission /></PublicLayout>} />
             <Route path="/senior-pastor"
-              element={<PublicLayout fullBleed><SeniorPastor /></PublicLayout>} />
+              element={<PublicLayout><SeniorPastor /></PublicLayout>} />
             <Route path="/co-pastor"
-              element={<PublicLayout fullBleed><CoPastor /></PublicLayout>} />
+              element={<PublicLayout><CoPastor /></PublicLayout>} />
             <Route path="/core-beliefs"
-              element={<PublicLayout fullBleed><CoreBeliefs /></PublicLayout>} />
+              element={<PublicLayout><CoreBeliefs /></PublicLayout>} />
 
-              <Route path="/plan-your-visit" element={<PublicLayout fullBleed><PlanYourVisit /></PublicLayout>} />
+              <Route path="/plan-your-visit" element={<PublicLayout><PlanYourVisit /></PublicLayout>} />
 
             <Route path="/prayer-request"
-              element={<PublicLayout fullBleed><PrayerRequestPage /></PublicLayout>} />
+              element={<PublicLayout><PrayerRequestPage /></PublicLayout>} />
             <Route path="/books"
-              element={<PublicLayout fullBleed><BookStore /></PublicLayout>} />
+              element={<PublicLayout><BookStore /></PublicLayout>} />
             <Route path="/sermons"
-              element={<PublicLayout fullBleed><Sermons /></PublicLayout>} />
+              element={<PublicLayout><Sermons /></PublicLayout>} />
             <Route path="/sermons/series/:seriesSlug"
-              element={<PublicLayout fullBleed><SeriesDetail /></PublicLayout>} />
+              element={<PublicLayout><SeriesDetail /></PublicLayout>} />
             <Route path="/sermons/:slug"
-              element={<PublicLayout fullBleed><SermonDetail /></PublicLayout>} />
+              element={<PublicLayout><SermonDetail /></PublicLayout>} />
             <Route path="/clips"
-              element={<PublicLayout fullBleed><Clips /></PublicLayout>} />
+              element={<PublicLayout><Clips /></PublicLayout>} />
             <Route path="/clips/:slug"
-              element={<PublicLayout fullBleed><ClipDetail /></PublicLayout>} />
+              element={<PublicLayout><ClipDetail /></PublicLayout>} />
             <Route path="/events"
-              element={<PublicLayout fullBleed><Events /></PublicLayout>} />
+              element={<PublicLayout><Events /></PublicLayout>} />
             <Route path="/events/:slug"
-              element={<PublicLayout fullBleed><EventDetails /></PublicLayout>} />
+              element={<PublicLayout><EventDetails /></PublicLayout>} />
             <Route path="/ministries"
-              element={<PublicLayout fullBleed><Ministries /></PublicLayout>} />
+              element={<PublicLayout><Ministries /></PublicLayout>} />
             <Route path="/ministries/:slug"
-              element={<PublicLayout fullBleed><MinistryDetail /></PublicLayout>} />
+              element={<PublicLayout><MinistryDetail /></PublicLayout>} />
             <Route path="/give"
-              element={<PublicLayout fullBleed><Give /></PublicLayout>} />
+              element={<PublicLayout><Give /></PublicLayout>} />
             <Route path="/blog"
-              element={<PublicLayout fullBleed><BlogPage /></PublicLayout>} />
+              element={<PublicLayout><BlogPage /></PublicLayout>} />
             <Route path="/blog/:slug"
-              element={<PublicLayout fullBleed><BlogPostDetail /></PublicLayout>} />
+              element={<PublicLayout><BlogPostDetail /></PublicLayout>} />
             <Route path="/contact"
-              element={<PublicLayout fullBleed><Contact /></PublicLayout>} />
+              element={<PublicLayout><Contact /></PublicLayout>} />
             <Route path="/announcements"
-              element={<PublicLayout fullBleed><Announcements /></PublicLayout>} />
+              element={<PublicLayout><Announcements /></PublicLayout>} />
               <Route path="/confirm-email-change"
               element={<ConfirmEmailChange />}
             />
             <Route path="/counselling"
-              element={<PublicLayout fullBleed><CounsellingPage /></PublicLayout>} />
+              element={<PublicLayout><CounsellingPage /></PublicLayout>} />
 
             {/* AUTH ROUTES */}
             <Route path="/login"
@@ -296,7 +269,7 @@ const App: React.FC = () => {
             {!!DesignSystem && <Route path="/design-system" element={<DesignSystem />} />}
 
             {/* 404 */}
-            <Route path="*" element={<NotFoundPage />} />
+            <Route path="*" element={<PublicLayout><NotFoundPage /></PublicLayout>} />
 
           </Routes>
           </Suspense>
