@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 // ADM-007: admin pages show the server's message (ProblemDetails detail, e.g. "A ministry with this
 // name already exists...") through getErrorMessage, with their own text only as the fallback.
-describe('admin error handling', () => {
-  const dir = join(__dirname, '..');
-  const pages = readdirSync(dir).filter(f => f.endsWith('.tsx'));
+const sources = import.meta.glob('../*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
-  it.each(pages)('%s has no catch that hides the server message', file => {
-    const src = readFileSync(join(dir, file), 'utf8');
+describe('admin error handling', () => {
+  it('finds the admin pages', () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(10);
+  });
+
+  it.each(Object.entries(sources))('%s has no catch that hides the server message', (_file, src) => {
     const hidden = src.match(/catch\s*(\(\s*\w*\s*\))?\s*\{\s*toast\.error\(\s*['"`]/g) ?? [];
     expect(hidden).toEqual([]);
   });
