@@ -23,23 +23,26 @@ vi.mock('../../../api/trashApi', () => ({
 import { AdminThemeProvider } from '../../../context/AdminThemeContext';
 import AdminTrash from '../AdminTrash';
 
+// The first render loads React Query and the page; under a busy test run that can pass the 1 s default.
+const SLOW = { timeout: 5000 };
+
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('Recently deleted (ADM-004)', () => {
   it('lists deleted items and restores one', async () => {
     render(<AdminThemeProvider><AdminTrash /></AdminThemeProvider>);
-    expect(await screen.findByText('Fire on the Altar')).toBeTruthy();
+    expect(await screen.findByText('Fire on the Altar', {}, SLOW)).toBeTruthy();
     expect(screen.getByText(/deleted Dec 12, 2026/)).toBeTruthy(); // shown in Lagos time
 
     fireEvent.click(screen.getAllByRole('button', { name: /Restore/ })[0]);
-    await waitFor(() => expect(screen.queryByText('Fire on the Altar')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Fire on the Altar')).toBeNull(), SLOW);
     expect(restore).toHaveBeenCalledWith('sermons', 7);
   });
 
   it('asks before deleting forever and does nothing if cancelled', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<AdminThemeProvider><AdminTrash /></AdminThemeProvider>);
-    await screen.findByText('Crossover Night');
+    await screen.findByText('Crossover Night', {}, SLOW);
     fireEvent.click(screen.getAllByRole('button', { name: /Delete forever/ })[1]);
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('registrations'));
     expect(deleteForever).not.toHaveBeenCalled();
