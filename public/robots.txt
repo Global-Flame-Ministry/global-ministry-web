@@ -6,7 +6,10 @@ Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /confirm-email
 Disallow: /resend-confirmation
 Disallow: /confirm-email-change
+Disallow: /youth/join
+Disallow: /spa.html
 
 Sitemap: https://www.globalflameministry.org/sitemap.xml
