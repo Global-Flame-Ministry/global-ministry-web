@@ -6,7 +6,7 @@ import { ArrowRight, X, Calendar, MapPin, ArrowLeft, Loader } from 'lucide-react
 import { eventApi } from '../api/eventApi';
 import SmartImage from '../components/SmartImage';
 import type { EventDto } from '../types';
-import api from '../api/axios';
+import { getErrorMessage } from '../utils/apiError';
 import toast from 'react-hot-toast';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { cldUrl } from '../utils/cloudinary';
@@ -142,14 +142,11 @@ const EventCard: React.FC<{
     }
     setIsSubmitting(true);
     try {
-      const response = await api.post(
-        `/api/ministry/events/${selectedEvent.id}/register`,
-        {
-          fullName: regForm.fullName,
-          email: regForm.email,
-          phoneNumber: regForm.phone || null
-        }
-      );
+      const response = await eventApi.register(selectedEvent.id, {
+        fullName: regForm.fullName,
+        email: regForm.email,
+        phoneNumber: regForm.phone,
+      });
       if (response.data.isSuccess) {
         toast.success(`Registered! Check ${regForm.email} for your confirmation.`);
         setSelectedEvent(null);
@@ -157,8 +154,8 @@ const EventCard: React.FC<{
       } else {
         toast.error(response.data.message || 'Registration failed');
       }
-    } catch {
-      toast.error('Something went wrong. Please try again.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Something went wrong. Please try again.')); // e.g. event full, already registered
     } finally {
       setIsSubmitting(false);
     }

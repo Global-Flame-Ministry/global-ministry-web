@@ -3,7 +3,7 @@ import {
   Plus, Trash2, RefreshCw, Search, Pencil,
   X, Library, Filter, Eye, EyeOff, Star
 } from 'lucide-react';
-import { adminApi } from '../../api/adminApi';
+import { bookApi } from '../../api/bookApi';
 import type { BookDto, CreateBookDto, UpdateBookDto } from '../../types';
 import toast from 'react-hot-toast';
 import { useAdminTheme } from '../../context/AdminThemeContext';
@@ -59,7 +59,7 @@ const AdminBooks = () => {
   const fetchBooks = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await adminApi.getBooks({
+      const res = await bookApi.adminGetAll({
         title:       search || undefined,
         isPublished: filterPublished === '' ? undefined : filterPublished === 'true',
         isFeatured:  filterFeatured  === '' ? undefined : filterFeatured  === 'true',
@@ -94,10 +94,10 @@ const AdminBooks = () => {
     setIsSaving(true);
     try {
       if (editing) {
-        const res = await adminApi.updateBook(editing.id, { ...form } as UpdateBookDto);
+        const res = await bookApi.update(editing.id, { ...form } as UpdateBookDto);
         if (res.data.isSuccess) { toast.success('Book updated'); setShowForm(false); fetchBooks(); }
       } else {
-        const res = await adminApi.createBook(form);
+        const res = await bookApi.create(form);
         if (res.data.isSuccess) { toast.success('Book created'); setShowForm(false); fetchBooks(); }
       }
     } catch (err) { toast.error(getErrorMessage(err, 'Failed to save book')); }
@@ -108,7 +108,7 @@ const AdminBooks = () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
     try {
-      await adminApi.deleteBook(deleteTarget.id);
+      await bookApi.delete(deleteTarget.id);
       setBooks(prev => prev.filter(b => b.id !== deleteTarget.id));
       setTotalCount(n => n - 1);
       setDeleteTarget(null);
@@ -119,7 +119,7 @@ const AdminBooks = () => {
 
   const togglePublish = async (book: BookDto) => {
     try {
-      const res = await adminApi.updateBook(book.id, {
+      const res = await bookApi.update(book.id, {
         title: book.title, author: book.author, description: book.description ?? '',
         coverImageUrl: book.coverImageUrl ?? '', amazonUrl: book.amazonUrl ?? '',
         selarUrl: book.selarUrl ?? '', price: book.price ?? undefined,

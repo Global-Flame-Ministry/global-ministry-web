@@ -6,21 +6,9 @@ import type {
   PagedResult,
   DonationResponseDto,
   DonationStatsDto,
-  BookDto,
-  CreateBookDto,
-  UpdateBookDto,
 } from '../types';
 
-// ─── HELPER ────────────────────────────────────────────────────────────────────
-// Converts empty strings to null for URL/optional fields before sending to API.
-// This prevents [Url] validation errors on the backend for empty inputs.
-const sanitizeBookDto = <T extends CreateBookDto | UpdateBookDto>(dto: T): T => ({
-  ...dto,
-  amazonUrl:     dto.amazonUrl?.trim()      || null,
-  selarUrl:      dto.selarUrl?.trim()       || null,
-  coverImageUrl: dto.coverImageUrl?.trim()  || null,
-  description:   dto.description?.trim()    || null,
-});
+// API-006: book admin calls live in bookApi only.
 
 export const adminApi = {
   // ── USERS ──────────────────────────────────────────────────────────────────
@@ -67,29 +55,4 @@ export const adminApi = {
 
   getDonationStats: () =>
     api.get<ApiResponse<DonationStatsDto>>('/api/admin/donations/stats'),
-
-  // ── BOOKS ──────────────────────────────────────────────────────────────────
-  getBooks: (params?: {
-    pageNumber?: number;
-    pageSize?: number;
-    title?: string;
-    author?: string;
-    isPublished?: boolean;
-    isFeatured?: boolean;
-    sortBy?: string;
-    isDescending?: boolean;
-  }) =>
-    api.get<ApiResponse<PagedResult<BookDto>>>('/api/admin/books', { params }),
-
-  getBookById: (id: number) =>
-    api.get<ApiResponse<BookDto>>(`/api/admin/books/${id}`),
-
-  createBook: (dto: CreateBookDto) =>
-    api.post<ApiResponse<BookDto>>('/api/admin/books', sanitizeBookDto(dto)),
-
-  updateBook: (id: number, dto: UpdateBookDto) =>
-    api.put<ApiResponse<BookDto>>(`/api/admin/books/${id}`, sanitizeBookDto(dto)),
-
-  deleteBook: (id: number) =>
-    api.delete<ApiResponse<null>>(`/api/admin/books/${id}`),
 };

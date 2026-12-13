@@ -5,9 +5,9 @@ import type { TestimonyStatus } from '../enums';
 export const testimonyApi = {
   // Public — submit a testimony (works anonymous or logged in)
   create: (dto: CreateTestimonyDto) =>
-    api.post<ApiResponse<TestimonyDto>>('/api/Testimony', dto),
+    api.post<ApiResponse<TestimonyDto>>('/api/ministry/testimonies', dto),
 
-  // Public — get approved testimonies
+  // Public — get approved testimonies (API-004: was the admin-only list, which sent guests to login)
   getApproved: (params?: {
     pageNumber?: number;
     pageSize?: number;
@@ -15,7 +15,7 @@ export const testimonyApi = {
     isDescending?: boolean;
   }) =>
     api.get<ApiResponse<{ items: TestimonyDto[]; totalCount: number }>>(
-      '/api/admin/testimonies', { params }
+      '/api/ministry/testimonies', { params }
     ),
 
   // Admin only

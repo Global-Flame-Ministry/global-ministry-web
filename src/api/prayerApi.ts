@@ -11,13 +11,7 @@ export const prayerApi = {
 
   // Submit a prayer request — works for both anonymous and logged-in users
   create: (dto: CreatePrayerRequestDto) =>
-    api.post<ApiResponse<PrayerRequestDto>>('/api/PrayerRequest', dto),
-
-  // Track your own prayer request by anonymous token
-  trackByToken: (token: string) =>
-    api.get<ApiResponse<PrayerRequestDto>>(
-      `/api/PrayerRequest/track/${token}`
-    ),
+    api.post<ApiResponse<PrayerRequestDto>>('/api/ministry/prayer-requests', dto),
 
   // ── ADMIN ─────────────────────────────────────────────────────────────────
 

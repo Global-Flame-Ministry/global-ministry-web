@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Calendar, MapPin, Clock, Building2, Loader } from 'lucide-react';
 import { eventApi } from '../api/eventApi';
-import api from '../api/axios';
+import { getErrorMessage } from '../utils/apiError';
 import SmartImage from '../components/SmartImage';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -67,14 +67,11 @@ export default function EventDetails() {
     }
     setIsSubmitting(true);
     try {
-      const response = await api.post(
-        `/api/ministry/events/${event.id}/register`,
-        {
-          fullName: regForm.fullName,
-          email: regForm.email,
-          phoneNumber: regForm.phone || null,
-        }
-      );
+      const response = await eventApi.register(event.id, {
+        fullName: regForm.fullName,
+        email: regForm.email,
+        phoneNumber: regForm.phone,
+      });
       if (response.data.isSuccess) {
         toast.success('Registered successfully! We look forward to seeing you.');
         setShowRegModal(false);
@@ -82,8 +79,8 @@ export default function EventDetails() {
       } else {
         toast.error(response.data.message || 'Registration failed');
       }
-    } catch {
-      toast.error('Something went wrong. Please try again.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Something went wrong. Please try again.')); // e.g. event full, already registered
     } finally {
       setIsSubmitting(false);
     }

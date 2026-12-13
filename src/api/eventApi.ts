@@ -54,7 +54,21 @@ export interface UpdateEventDto {
   anchorScriptureReference?: string;
 }
 
+export interface RegisterForEventDto {
+  fullName: string;
+  email: string;
+  phoneNumber?: string | null;
+}
+
 export const eventApi = {
+  // API-006: the one place that registers someone for an event (was raw api.post in three pages).
+  // Errors: 409 event_full / already_registered, 400 if closed — show them with getErrorMessage().
+  register: (eventId: number, dto: RegisterForEventDto) =>
+    api.post<ApiResponse<EventRegistrationDto>>(`/api/ministry/events/${eventId}/register`, {
+      ...dto,
+      phoneNumber: dto.phoneNumber?.trim() || null,
+    }),
+
   getUpcoming: (params?: { pageNumber?: number; pageSize?: number }) =>
     api.get<ApiResponse<PagedResult<EventDto>>>('/api/ministry/events', {
       params: { ...params, upcomingOnly: true, isCancelled: false }
