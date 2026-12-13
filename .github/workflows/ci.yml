@@ -1,0 +1,53 @@
+# CQ-004: type-check, lint, test and build every push and pull request.
+# Vercel still does the real deploys; this only reports problems. The build runs offline
+# (no API calls), so CI never touches the production API.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npx tsc -b
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build (offline prerender)
+        run: npx vite build
+        env:
+          VITE_API_BASE_URL: https://api.invalid
+          SEO_PRERENDER_OFFLINE: "1"
+
+      - name: Check build output
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/spa.html
+          grep -q "<loc>https://www.globalflameministry.org/</loc>" dist/sitemap.xml
+          grep -q 'rel="canonical" href="https://www.globalflameministry.org/about"' dist/about/index.html
