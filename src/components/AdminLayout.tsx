@@ -1,240 +1,187 @@
-import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  Activity, LayoutDashboard, Users, MessageSquare,
-  Megaphone, Calendar, HandHeart, Star, LogOut, Menu, X,
-  Sun, Moon, BookOpen, Heart, Library, Mail,
-  ChevronLeft, ChevronRight, HeartHandshake, LayoutGrid
+  LayoutDashboard, Users, MessageSquare, Megaphone, Calendar, HandHeart, Star, LogOut, Menu, X,
+  Sun, Moon, BookOpen, Heart, Library, Mail, ChevronLeft, ChevronRight, HeartHandshake, LayoutGrid,
+  Building2, Trash2, Newspaper, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuthContext';
-import { Building2, Trash2 } from 'lucide-react';
 import { AdminThemeProvider } from '../context/AdminThemeContext';
 import { useAdminTheme } from '../context/adminTheme';
+import ResponsiveImage from './ResponsiveImage';
+import { responsive } from '../utils/responsiveImage';
+import { cn } from './ui/cn';
 
-const NAV_ITEMS = [
-  { icon: <LayoutDashboard size={18} />, label: 'Analytics',        route: '/admin' },
-  { icon: <Users size={18} />,           label: 'Users',             route: '/admin/users' },
-  { icon: <MessageSquare size={18} />,   label: 'Messages',          route: '/admin/contacts' },
-  { icon: <Megaphone size={18} />,       label: 'Announcements',     route: '/admin/announcements' },
-  { icon: <Calendar size={18} />,        label: 'Events',            route: '/admin/events' },
-  { icon: <BookOpen size={18} />,        label: 'Sermons',           route: '/admin/sermons' },
-  { icon: <HandHeart size={18} />,       label: 'Prayer Requests',   route: '/admin/prayer-requests' },
-  { icon: <HeartHandshake size={18} />,  label: 'Counselling',       route: '/admin/counselling' },
-  { icon: <Star size={18} />,            label: 'Testimonies',       route: '/admin/testimonies' },
-  { icon: <Heart size={18} />,           label: 'Donations',         route: '/admin/donations' },
-  { icon: <Library size={18} />,         label: 'Books',             route: '/admin/books' },
-  { icon: <LayoutGrid size={18} />,      label: 'Hero Slides',        route: '/admin/hero-slides' },
-  { icon: <Mail size={18} />,            label: 'Bulk Email',        route: '/admin/bulk-email' },
-  { icon: <BookOpen size={18} />,        label: 'Blog',              route: '/admin/blog' },
-  { icon: <Building2 size={18} />,       label: 'Ministries',        route: '/admin/ministries' },
-  { icon: <Trash2 size={18} />,          label: 'Recently deleted',  route: '/admin/trash' },
+type Item = { icon: ReactNode; label: string; route: string };
+const I = { size: 18, 'aria-hidden': true } as const;
+
+const NAV: { heading: string; items: Item[] }[] = [
+  { heading: 'Overview', items: [{ icon: <LayoutDashboard {...I} />, label: 'Analytics', route: '/admin' }] },
+  {
+    heading: 'People',
+    items: [
+      { icon: <Users {...I} />, label: 'Users', route: '/admin/users' },
+      { icon: <MessageSquare {...I} />, label: 'Messages', route: '/admin/contacts' },
+      { icon: <HandHeart {...I} />, label: 'Prayer requests', route: '/admin/prayer-requests' },
+      { icon: <HeartHandshake {...I} />, label: 'Counselling', route: '/admin/counselling' },
+      { icon: <Star {...I} />, label: 'Testimonies', route: '/admin/testimonies' },
+    ],
+  },
+  {
+    heading: 'Content',
+    items: [
+      { icon: <LayoutGrid {...I} />, label: 'Home hero', route: '/admin/hero-slides' },
+      { icon: <Calendar {...I} />, label: 'Events', route: '/admin/events' },
+      { icon: <BookOpen {...I} />, label: 'Sermons', route: '/admin/sermons' },
+      { icon: <Newspaper {...I} />, label: 'Blog', route: '/admin/blog' },
+      { icon: <Megaphone {...I} />, label: 'Announcements', route: '/admin/announcements' },
+      { icon: <Library {...I} />, label: 'Books', route: '/admin/books' },
+      { icon: <Building2 {...I} />, label: 'Ministries', route: '/admin/ministries' },
+    ],
+  },
+  {
+    heading: 'Giving and email',
+    items: [
+      { icon: <Heart {...I} />, label: 'Donations', route: '/admin/donations' },
+      { icon: <Mail {...I} />, label: 'Bulk email', route: '/admin/bulk-email' },
+    ],
+  },
+  { heading: 'Housekeeping', items: [{ icon: <Trash2 {...I} />, label: 'Recently deleted', route: '/admin/trash' }] },
 ];
 
-const AdminLayoutInner: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const navigate                              = useNavigate();
-  const location                              = useLocation();
-  const { logout }                            = useAuth();
-  const { isDark, toggleTheme }               = useAdminTheme();
-  const [isOpen, setIsOpen]                   = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+function Brand({ collapsed, dark }: { collapsed?: boolean; dark: boolean }) {
+  return (
+    <Link to="/admin" className="flex min-w-0 items-center gap-2.5 rounded-md">
+      <ResponsiveImage image={responsive('Logoo.png')} alt="" className="h-8 w-auto shrink-0" sizes="36px" />
+      <span className={cn('leading-tight', collapsed && 'lg:sr-only')}>
+        <span className={cn('block text-[0.9375rem] font-bold', dark ? 'text-on-night' : 'text-ink')}>Global Flame</span>
+        <span className={cn('block text-xs font-semibold uppercase tracking-[0.12em]', dark ? 'text-on-night/70' : 'text-muted')}>Admin</span>
+      </span>
+    </Link>
+  );
+}
 
-  const isActive = (route: string) =>
-    route === '/admin'
-      ? location.pathname === '/admin'
-      : location.pathname.startsWith(route);
+const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
+  const { pathname } = useLocation();
+  const { logout } = useAuth();
+  const { isDark, toggleTheme } = useAdminTheme();
+  const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  const sidebarBg = isDark ? 'bg-black border-white/5'     : 'bg-white border-slate-200';
-  const overlayBg = isDark ? 'bg-[#0d0d0d]'               : 'bg-slate-50';
-  const navText   = isDark
-    ? 'text-zinc-400 hover:bg-white/8 hover:text-white'
-    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900';
-  const topBar    = isDark ? 'bg-[#0d0d0d] border-white/5' : 'bg-white border-slate-200';
+  // Close the phone drawer on navigation and on Escape.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const shell = isDark ? 'bg-night text-on-night' : 'bg-canvas text-ink';
+  const panel = isDark ? 'bg-night-2 border-night-line' : 'bg-surface border-line';
+  const quiet = isDark ? 'text-on-night/75 hover:bg-white/5 hover:text-on-night' : 'text-body hover:bg-subtle hover:text-ink';
+  const current = isDark ? 'bg-white/10 text-on-night' : 'bg-plum-tint text-plum';
+  const iconBtn = cn('inline-flex size-10 items-center justify-center rounded-md transition-colors', quiet);
+  const themeLabel = isDark ? 'Use light theme' : 'Use dark theme';
 
   return (
-    <div className={`flex h-screen overflow-hidden ${overlayBg}`}>
+    <div className={cn('flex h-screen overflow-hidden', shell)}>
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-ink">
+        Skip to content
+      </a>
 
-      {/* Mobile backdrop */}
-      {!!isOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-30 lg:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+      {!!open && <div className="fixed inset-0 z-30 bg-night/60 lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      {/* ── SIDEBAR ───────────────────────────────────────────────── */}
       <aside
-        style={{ width: sidebarCollapsed ? '72px' : '256px' }}
-        className={`
-          fixed lg:static inset-y-0 left-0 z-40
-          flex flex-col border-r shrink-0
-          transition-all duration-300 overflow-hidden
-          ${sidebarBg}
-          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-          lg:translate-x-0
-        `}
+        aria-label="Admin"
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r transition-[transform,width] duration-200 lg:static lg:translate-x-0',
+          panel,
+          collapsed ? 'w-64 lg:w-[72px]' : 'w-64',
+          open ? 'translate-x-0' : '-translate-x-full',
+        )}
       >
-        {/* Sidebar Header */}
-        <div className={`
-          flex items-center border-b p-4 h-16
-          ${isDark ? 'border-white/5' : 'border-slate-200'}
-        `}>
-          <div className="h-8 w-8 shrink-0 bg-fuchsia-600 rounded-lg
-            flex items-center justify-center">
-            <Activity size={18} className="text-white" />
-          </div>
-          <h1 className={`
-            font-black uppercase whitespace-nowrap ml-3 flex-1
-            ${isDark ? 'text-white' : 'text-slate-900'}
-            ${sidebarCollapsed ? 'lg:hidden' : 'block'}
-          `}>
-            GFM <span className="text-fuchsia-600">Core</span>
-          </h1>
-          <div className={`
-            flex items-center gap-1 shrink-0
-            ${sidebarCollapsed ? 'lg:hidden' : 'flex'}
-          `}>
-            <button
-              onClick={toggleTheme}
-              className={`
-                p-1.5 rounded-lg transition-colors hidden lg:flex
-                ${isDark ? 'hover:bg-white/10' : 'hover:bg-slate-100'}
-              `}
-              title={isDark ? 'Light mode' : 'Dark mode'}
-            >
-              {isDark
-                ? <Sun size={16} className="text-amber-400" />
-                : <Moon size={16} className="text-slate-500" />
-              }
-            </button>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg hover:bg-white/10
-                text-zinc-400"
-            >
-              <X size={18} />
-            </button>
-          </div>
+        <div className={cn('flex h-16 items-center gap-2 border-b px-4', isDark ? 'border-night-line' : 'border-line')}>
+          <div className="min-w-0 flex-1"><Brand collapsed={collapsed} dark={isDark} /></div>
+          <button type="button" onClick={() => setOpen(false)} className={cn(iconBtn, 'lg:hidden')} aria-label="Close menu">
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Collapse Toggle */}
-        <button
-          onClick={() => setSidebarCollapsed(p => !p)}
-          className={`
-            hidden lg:flex items-center justify-center
-            mx-auto mt-3 p-1.5 rounded-lg transition-colors
-            ${isDark
-              ? 'hover:bg-white/10 text-zinc-400 hover:text-white'
-              : 'hover:bg-slate-100 text-slate-400 hover:text-slate-700'
-            }
-          `}
-          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {sidebarCollapsed
-            ? <ChevronRight size={16} />
-            : <ChevronLeft size={16} />
-          }
-        </button>
-
-        {/* Nav Items */}
-        <nav className="px-2 py-2 space-y-1 flex-1 overflow-y-auto
-          overflow-x-hidden">
-          {NAV_ITEMS.map(item => (
-            <button
-              key={item.route}
-              onClick={() => { navigate(item.route); setIsOpen(false); }}
-              title={sidebarCollapsed ? item.label : undefined}
-              className={`
-                flex items-center w-full p-3 rounded-xl transition-colors
-                text-sm
-                ${isActive(item.route)
-                  ? 'bg-fuchsia-600 text-white'
-                  : navText
-                }
-              `}
-            >
-              <span className="shrink-0">{item.icon}</span>
-              <span className={`
-                ml-3 whitespace-nowrap
-                ${sidebarCollapsed ? 'lg:hidden' : 'block'}
-              `}>
-                {item.label}
-              </span>
-            </button>
+        <nav aria-label="Admin sections" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
+          {NAV.map((group) => (
+            <div key={group.heading} className="mb-5 last:mb-0">
+              <p className={cn('mb-1.5 px-3 text-xs font-semibold uppercase tracking-[0.1em]', isDark ? 'text-on-night/55' : 'text-muted', collapsed && 'lg:sr-only')}>
+                {group.heading}
+              </p>
+              <ul className="space-y-0.5">
+                {group.items.map((item) => (
+                  <li key={item.route}>
+                    <NavLink
+                      to={item.route}
+                      end={item.route === '/admin'}
+                      title={collapsed ? item.label : undefined}
+                      className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2.5 text-[0.9375rem] font-medium transition-colors', isActive ? current : quiet)}
+                    >
+                      <span className="shrink-0">{item.icon}</span>
+                      <span className={cn('truncate', collapsed && 'lg:sr-only')}>{item.label}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
 
-        {/* Logout */}
-        <div className={`p-3 border-t ${isDark ? 'border-white/5' : 'border-slate-200'}`}>
+        <div className={cn('space-y-0.5 border-t p-3', isDark ? 'border-night-line' : 'border-line')}>
+          <a href="/" target="_blank" rel="noopener noreferrer" className={cn('flex items-center gap-3 rounded-md px-3 py-2.5 text-[0.9375rem] font-medium', quiet)}>
+            <ExternalLink size={18} aria-hidden="true" className="shrink-0" />
+            <span className={cn(collapsed && 'lg:sr-only')}>View website<span className="sr-only"> (opens in a new tab)</span></span>
+          </a>
+          <button type="button" onClick={toggleTheme} className={cn('hidden w-full items-center gap-3 rounded-md px-3 py-2.5 text-[0.9375rem] font-medium lg:flex', quiet)}>
+            {isDark ? <Sun size={18} aria-hidden="true" className="shrink-0" /> : <Moon size={18} aria-hidden="true" className="shrink-0" />}
+            <span className={cn(collapsed && 'lg:sr-only')}>{themeLabel}</span>
+          </button>
+          <button type="button" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed} className={cn('hidden w-full items-center gap-3 rounded-md px-3 py-2.5 text-[0.9375rem] font-medium lg:flex', quiet)}>
+            {collapsed ? <ChevronRight size={18} aria-hidden="true" className="shrink-0" /> : <ChevronLeft size={18} aria-hidden="true" className="shrink-0" />}
+            <span className={cn(collapsed && 'lg:sr-only')}>{collapsed ? 'Expand menu' : 'Collapse menu'}</span>
+          </button>
           <button
+            type="button"
             onClick={logout}
-            title={sidebarCollapsed ? 'Logout' : undefined}
-            className="flex items-center w-full p-3 rounded-xl text-red-500
-              hover:bg-red-500/10 transition-colors text-sm"
+            className={cn('flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[0.9375rem] font-medium transition-colors', isDark ? 'text-on-night/75 hover:bg-white/5' : 'text-danger hover:bg-danger-tint')}
           >
-            <LogOut size={18} className="shrink-0" />
-            <span className={`ml-3 whitespace-nowrap
-              ${sidebarCollapsed ? 'lg:hidden' : 'block'}`}>
-              Logout
-            </span>
+            <LogOut size={18} aria-hidden="true" className="shrink-0" />
+            <span className={cn(collapsed && 'lg:sr-only')}>Sign out</span>
           </button>
         </div>
       </aside>
 
-      {/* ── MAIN CONTENT ──────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-
-        {/* Mobile Top Bar */}
-        <div className={`flex items-center justify-between px-6 py-4
-          border-b lg:hidden ${topBar}`}>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsOpen(true)}
-              className={`p-2 rounded-lg transition-colors ${
-                isDark
-                  ? 'bg-white/5 hover:bg-white/10'
-                  : 'bg-slate-100 hover:bg-slate-200'
-              }`}
-            >
-              <Menu size={20} className={isDark ? 'text-white' : 'text-slate-700'} />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className={cn('flex h-14 items-center justify-between border-b px-4 lg:hidden', panel)}>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setOpen(true)} className={iconBtn} aria-label="Open menu" aria-expanded={open}>
+              <Menu size={20} aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-2">
-              <div className="h-6 w-6 bg-fuchsia-600 rounded flex items-center
-                justify-center">
-                <Activity size={12} className="text-white" />
-              </div>
-              <span className={`font-black uppercase text-sm
-                ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                GFM <span className="text-fuchsia-600">Core</span>
-              </span>
-            </div>
+            <Brand dark={isDark} />
           </div>
-          <button
-            onClick={toggleTheme}
-            className={`p-2 rounded-lg transition-colors ${
-              isDark
-                ? 'bg-white/5 hover:bg-white/10'
-                : 'bg-slate-100 hover:bg-slate-200'
-            }`}
-          >
-            {isDark
-              ? <Sun size={18} className="text-amber-400" />
-              : <Moon size={18} className="text-slate-500" />
-            }
+          <button type="button" onClick={toggleTheme} className={iconBtn} aria-label={themeLabel}>
+            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
-        </div>
-
-        {/* Page content */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
-            {children}
-          </div>
-        </div>
+        </header>
+        <main id="admin-main" tabIndex={-1} className="flex-1 overflow-y-auto outline-none">
+          <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        </main>
       </div>
     </div>
   );
 };
 
-const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const AdminLayout = ({ children }: { children: ReactNode }) => (
   <AdminThemeProvider>
     <AdminLayoutInner>{children}</AdminLayoutInner>
   </AdminThemeProvider>

@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  FiMail, FiPhone, FiFacebook, FiInstagram, FiLinkedin,
-  FiMenu, FiX, FiChevronDown,
-} from 'react-icons/fi';
+import { ChevronDown, Mail, Menu, Phone, X } from 'lucide-react';
 import { responsive } from '../../utils/responsiveImage';
 import ResponsiveImage from '../../components/ResponsiveImage';
 
@@ -25,20 +22,15 @@ const YouthHeader = () => {
                       px-6 justify-between items-center">
         <div className="flex items-center space-x-6">
           <span className="flex items-center space-x-2">
-            <FiMail />
+            <Mail className="size-[1em]" />
             <a href="mailto:globalflameyouthcommunity@gmail.com">
               globalflameyouthcommunity@gmail.com
             </a>
           </span>
           <span className="flex items-center space-x-2">
-            <FiPhone />
+            <Phone className="size-[1em]" />
             <a href="tel:+2348136848041">(+234) 813 684 8041</a>
           </span>
-        </div>
-        <div className="flex space-x-4 text-lg">
-          <a href="#" aria-label="Facebook" className="hover:text-blue-400"><FiFacebook /></a>
-          <a href="#" aria-label="Instagram" className="hover:text-pink-400"><FiInstagram /></a>
-          <a href="#" aria-label="LinkedIn" className="hover:text-blue-300"><FiLinkedin /></a>
         </div>
       </div>
 
@@ -62,7 +54,7 @@ const YouthHeader = () => {
           <div className="relative group">
             <button className="text-gray-700 hover:text-fuchsia-700 flex items-center">
               About Us
-              <FiChevronDown className="ml-1 w-4 h-4 transition-transform
+              <ChevronDown className="ml-1 w-4 h-4 transition-transform
                                         group-hover:rotate-180" />
             </button>
             <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 w-44
@@ -98,7 +90,7 @@ const YouthHeader = () => {
         {/* Hamburger */}
         <button className="md:hidden text-2xl text-fuchsia-700"
           onClick={() => setIsOpen(true)}>
-          <FiMenu />
+          <Menu className="size-[1em]" />
         </button>
       </div>
 
@@ -109,7 +101,7 @@ const YouthHeader = () => {
                           flex flex-col relative">
             <button className="absolute top-4 right-4 text-2xl text-fuchsia-700"
               onClick={() => setIsOpen(false)}>
-              <FiX />
+              <X className="size-[1em]" />
             </button>
 
             <nav className="flex flex-col space-y-4 font-medium p-6 mt-12
@@ -124,7 +116,7 @@ const YouthHeader = () => {
                              hover:text-fuchsia-600 w-full"
                   onClick={() => setIsDropdownOpen(p => !p)}>
                   About Us
-                  <FiChevronDown className={`w-5 h-5 transition-transform
+                  <ChevronDown className={`w-5 h-5 transition-transform
                     ${isDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
                 <div className={`flex flex-col pl-4 mt-2 transition-all duration-300
@@ -166,13 +158,13 @@ const YouthHeader = () => {
             <div className="bg-purple-600 text-white text-sm py-3 px-4">
               <div className="flex flex-col space-y-2">
                 <span className="flex items-center space-x-2">
-                  <FiMail />
+                  <Mail className="size-[1em]" />
                   <a href="mailto:globalflameyouthcommunity@gmail.com">
                     globalflameyouthcommunity@gmail.com
                   </a>
                 </span>
                 <span className="flex items-center space-x-2">
-                  <FiPhone />
+                  <Phone className="size-[1em]" />
                   <a href="tel:+2348136848041">(+234) 813 684 8041</a>
                 </span>
               </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiArrowLeftCircle, FiArrowRightCircle } from 'react-icons/fi';
+import { CircleArrowLeft, CircleArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuthContext';
 import bamaiyi from '../../assets/images/dad.jpg';
@@ -89,12 +89,12 @@ const YouthHero = () => {
       <button onClick={prevSlide}
         className="absolute left-4 top-3/4 -translate-y-1/2 bg-black/20
                    text-white p-2 rounded-full opacity-70 hover:opacity-100 transition">
-        <FiArrowLeftCircle size={28} />
+        <CircleArrowLeft size={28} />
       </button>
       <button onClick={nextSlide}
         className="absolute right-4 top-3/4 -translate-y-1/2 bg-black/20
                    text-white p-2 rounded-full opacity-70 hover:opacity-100 transition">
-        <FiArrowRightCircle size={28} />
+        <CircleArrowRight size={28} />
       </button>
 
       {/* Dots */}

@@ -128,46 +128,7 @@
 /* Tabular numbers for times and dates in lists. */
 .tnum { font-variant-numeric: tabular-nums; }
 
-/* ── Legacy (pages not yet redesigned use these; removed at the end of the redesign) ── */
-@theme {
-  --color-primary: #5b0064;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #80008c;
-  --color-secondary-container: #8b4bfc;
-  --color-on-surface-variant: #51424f;
-  --color-outline-variant: #d5c0d1;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f3f3f9;
-  --color-accent-gold: #ffb95f;
-  --color-deep-void: #09090b;
-  --color-surface-glass: rgba(255, 255, 255, 0.85);
-}
-
-.cinematic-shadow {
-  box-shadow: 0 10px 30px -10px rgba(91, 0, 100, 0.15), 0 4px 20px -12px rgba(113, 42, 226, 0.1);
-}
-.cinematic-shadow:hover {
-  box-shadow: 0 20px 40px -15px rgba(91, 0, 100, 0.25), 0 8px 30px -15px rgba(113, 42, 226, 0.15);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* index.css */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fadeUp {
-  animation: fadeUp 0.6s ease-out;
-}
-
-/* In the base layer so utilities (h-full, size-full) can override it. */
+/* Media never overflow their box; in the base layer so utilities (h-full, size-full) can override it. */
 @layer base {
   img, video, iframe {
     max-width: 100%;
@@ -175,69 +136,7 @@
   }
 }
 
-.table-responsive {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
 /* Touch targets: 44px for real controls (checkboxes and radios excluded). */
 button, select, textarea, input:not([type='checkbox']):not([type='radio']):not([type='range']) {
   min-height: 44px;
-}
-
-.dark select {
-  background-color: rgb(30 41 59);   /* slate-800 */
-  color: rgb(241 245 249);           /* slate-100 */
-  border-color: rgb(71 85 105);      /* slate-600 */
-  color-scheme: dark;
-}
-
-/* Forces browser-native option list to match dark mode */
-.dark option {
-  background-color: rgb(30 41 59);
-  color: rgb(241 245 249);
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position:  200% center; }
-}
-
-@keyframes shimmer-opacity {
-  0%, 100% { opacity: 1;    filter: brightness(1); }
-  50%       { opacity: 0.8; filter: brightness(1.5) drop-shadow(0 0 8px #d946ef); }
-}
-.animate-shimmer-opacity {
-  animation: shimmer-opacity 8s ease-in-out infinite;
-}
-.animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    #80008c 0%,
-    #712ae2 25%,
-    #ffa9fe 50%,
-    #712ae2 75%,
-    #80008c 100%
-  );
-  background-size: 200% auto;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: shimmer 8s linear infinite;
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
-}
-.animate-bob {
-  animation: bob 1.5s ease-in-out infinite;
-}
-
-@keyframes bob-glow {
-  0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5); }
-  50%      { transform: translateY(-4px); box-shadow: 0 0 20px 6px rgba(124, 58, 237, 0.4); }
-}
-.animate-bob-glow {
-  animation: bob-glow 2s ease-in-out infinite;
 }

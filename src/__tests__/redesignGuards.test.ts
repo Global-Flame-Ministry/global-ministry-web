@@ -30,6 +30,7 @@ const redesigned = import.meta.glob(
     '../pages/auth/*.tsx',
     '../pages/{UserDashboard,NotFoundPage}.tsx',
     '../components/account/*.tsx',
+    '../components/AdminLayout.tsx',
     '../components/auth/*.tsx',
   ],
   { query: '?raw', import: 'default', eager: true },

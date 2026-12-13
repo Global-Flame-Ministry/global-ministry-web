@@ -1,4 +1,4 @@
-import { FiCpu, FiMusic, FiHeart } from "react-icons/fi";
+import { Cpu, Music, Heart } from "lucide-react";
 import { responsive } from '../../utils/responsiveImage';
 import ResponsiveImage from '../../components/ResponsiveImage';
 
@@ -7,19 +7,19 @@ const HomeFeatures = () => {
     {
       title: "EVERYTHING TECH",
       desc: "We're like minds filled with innovative thoughts and ideas through the help of God have been able to locate and birth forth youths with high intellect of technology around their daily life.",
-      icon: <FiCpu className="text-fuchsia-600 text-2xl" />,
+      icon: <Cpu className="size-[1em] text-fuchsia-600 text-2xl" />,
       bg: "bg-purple-100",
     },
     {
       title: "EVERYTHING MUSIC",
       desc: "We're like minds filled with innovative thoughts and ideas through the help of God have been able to locate and birth forth youths with high intellect of technology around their daily life.",
-      icon: <FiMusic className="text-fuchsia-600 text-2xl" />,
+      icon: <Music className="size-[1em] text-fuchsia-600 text-2xl" />,
       bg: "bg-purple-100",
     },
     {
       title: "GODLY DATING",
       desc: "We're like minds filled with innovative thoughts and ideas through the help of God have been able to locate and birth forth youths with high intellect of technology around their daily life.",
-      icon: <FiHeart className="text-fuchsia-600 text-2xl" />,
+      icon: <Heart className="size-[1em] text-fuchsia-600 text-2xl" />,
       bg: "bg-purple-100",
     },
   ];
