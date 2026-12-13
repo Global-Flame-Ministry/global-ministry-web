@@ -1,0 +1,32 @@
+# Rebuilds the live site once a day so new sermons, events, posts and clips get their own
+# prerendered page and sitemap entry (build/seoPrerender.ts). Free on GitHub Actions.
+#
+# Setup (once): in Vercel, project global-ministry-web-76t5 → Settings → Git → Deploy Hooks,
+# create a hook for branch main, then store its URL in this GitHub repo as the Actions secret
+# VERCEL_DEPLOY_HOOK_URL. The URL is a secret: it is never in the code or the website, and
+# GitHub masks it in logs. Anyone with it can only trigger a rebuild of main.
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC = 04:00 in Lagos
+  workflow_dispatch: {} # "Run workflow" button for an on-demand rebuild
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK_URL is not set; nothing to do."
+            exit 0
+          fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$HOOK")
+          echo "Vercel answered HTTP $code"
+          test "$code" -ge 200 && test "$code" -lt 300
