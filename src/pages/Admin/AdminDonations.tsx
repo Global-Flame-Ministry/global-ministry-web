@@ -6,7 +6,6 @@ import {
 import { adminApi } from '../../api/adminApi';
 import type { DonationResponseDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 
@@ -20,20 +19,17 @@ const DONATION_TYPES = [
 ];
 
 const AdminDonations = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:        isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:    isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:   isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext: isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:       isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:  isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    skeleton:  isDark ? 'bg-white/3'   : 'bg-slate-200',
-    card:      isDark ? 'bg-white/5 border-white/10'   : 'bg-white border-slate-200',
+    bg:        'bg-canvas text-ink',
+    border:    'border-line',
+    subtext:   'text-muted',
+    mutedtext: 'text-muted',
+    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:       'bg-surface hover:bg-canvas border-line',
+    btnGhost:  'bg-subtle hover:bg-line',
+    skeleton:  'bg-subtle',
+    card:      'bg-surface border-line',
   };
 
   const [donations, setDonations]     = useState<DonationResponseDto[]>([]);
@@ -107,10 +103,10 @@ const AdminDonations = () => {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'Completed': return 'bg-emerald-500/20 text-emerald-600';
-      case 'Pending':   return 'bg-amber-500/20 text-amber-600';
-      case 'Failed':    return 'bg-red-500/20 text-red-500';
-      default:          return 'bg-slate-200 text-slate-500';
+      case 'Completed': return 'bg-success-tint text-success';
+      case 'Pending': return 'bg-warning-tint text-warning';
+      case 'Failed': return 'bg-danger-tint text-danger';
+      default:          return 'bg-subtle text-muted';
     }
   };
 
@@ -122,7 +118,6 @@ const AdminDonations = () => {
       {/* Header */}
       <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-2xl font-bold">Donations</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -135,7 +130,7 @@ const AdminDonations = () => {
 
       {/* Read-only history (giving safety fix) */}
       <div className="px-4 sm:px-8 pt-6">
-        <p role="note" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
+        <p role="note" className="rounded-lg border border-warning bg-warning-tint px-4 py-3 text-sm text-warning">
           Historical records only. Online giving through the website (Paystack/Flutterwave) has been retired;
           new online giving will come through Squad once it is set up.
         </p>
@@ -143,32 +138,32 @@ const AdminDonations = () => {
 
       {/* Summary Cards */}
       <div className="px-4 sm:px-8 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-2">
-        <div className={`border rounded-2xl p-5 ${t.card}`}>
+        <div className={`border rounded-lg p-5 ${t.card}`}>
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-emerald-500/10 rounded-lg">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <div className="p-2 bg-success-tint rounded-lg">
+              <TrendingUp className="w-4 h-4 text-success" />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-widest ${t.subtext}`}>Total Received</span>
+            <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>Total Received</span>
           </div>
-          <p className="text-2xl font-black">₦{summary.totalAmountReceived.toLocaleString()}</p>
+          <p className="text-2xl font-semibold">₦{summary.totalAmountReceived.toLocaleString()}</p>
         </div>
-        <div className={`border rounded-2xl p-5 ${t.card}`}>
+        <div className={`border rounded-lg p-5 ${t.card}`}>
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-fuchsia-500/10 rounded-lg">
-              <DollarSign className="w-4 h-4 text-fuchsia-600" />
+            <div className="p-2 bg-plum-tint rounded-lg">
+              <DollarSign className="w-4 h-4 text-plum" />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-widest ${t.subtext}`}>Completed</span>
+            <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>Completed</span>
           </div>
-          <p className="text-2xl font-black">{summary.completedDonations}</p>
+          <p className="text-2xl font-semibold">{summary.completedDonations}</p>
         </div>
-        <div className={`border rounded-2xl p-5 ${t.card}`}>
+        <div className={`border rounded-lg p-5 ${t.card}`}>
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-amber-500/10 rounded-lg">
-              <Clock className="w-4 h-4 text-amber-600" />
+            <div className="p-2 bg-warning-tint rounded-lg">
+              <Clock className="w-4 h-4 text-warning" />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-widest ${t.subtext}`}>Pending</span>
+            <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>Pending</span>
           </div>
-          <p className="text-2xl font-black">{summary.pendingDonations}</p>
+          <p className="text-2xl font-semibold">{summary.pendingDonations}</p>
         </div>
       </div>
 
@@ -230,7 +225,7 @@ const AdminDonations = () => {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />
+              <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />
             ))}
           </div>
         ) : donations.length === 0 ? (
@@ -243,10 +238,10 @@ const AdminDonations = () => {
             {donations.map(d => (
               <div
                 key={d.id}
-                className={`p-3 sm:p-4 rounded-xl border transition-all ${t.row}`}
+                className={`p-3 sm:p-4 rounded-lg border transition-all ${t.row}`}
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center text-sm font-bold shrink-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-plum-tint text-plum flex items-center justify-center text-sm font-bold shrink-0">
                     {d.donorName.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -254,16 +249,16 @@ const AdminDonations = () => {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-0.5">
                           <p className="font-bold text-sm">{d.donorName}</p>
-                          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(d.status)}`}>
+                          <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(d.status)}`}>
                             {d.status}
                           </span>
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                          <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-subtle text-muted">
                             {d.paymentMethod}
                           </span>
                         </div>
                         <p className={`text-xs truncate ${t.subtext}`}>{d.donorEmail}</p>
                       </div>
-                      <p className={`font-black text-base sm:text-lg shrink-0 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      <p className={`font-semibold text-base sm:text-lg shrink-0 text-ink`}>
                         {d.currency} {d.amount.toLocaleString()}
                       </p>
                     </div>
@@ -273,7 +268,7 @@ const AdminDonations = () => {
                       <span>{formatDate(d.createdAt)}</span>
                     </div>
                     {!!d.transactionReference && (
-                      <p className={`text-[10px] mt-1 font-mono truncate ${t.mutedtext}`}>
+                      <p className={`text-xs mt-1 font-mono truncate ${t.mutedtext}`}>
                         {d.transactionReference}
                       </p>
                     )}

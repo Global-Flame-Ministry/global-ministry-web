@@ -6,27 +6,23 @@ import {
 import { prayerApi } from '../../api/prayerApi';
 import type { PrayerRequestDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 
 const AdminPrayerRequests = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:        isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:    isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:   isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext: isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    rowActive: isDark ? 'bg-fuchsia-500/10 border-fuchsia-500/20' : 'bg-fuchsia-50 border-fuchsia-300',
-    rowIdle:   isDark ? 'border-transparent hover:bg-white/4'     : 'border-transparent hover:bg-white',
-    card:      isDark ? 'bg-white/4 border-white/5'    : 'bg-white border-slate-200',
-    btnGhost:  isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:     isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    skeleton:  isDark ? 'bg-white/3'                   : 'bg-slate-200',
+    bg:        'bg-canvas text-ink',
+    border:    'border-line',
+    subtext:   'text-muted',
+    mutedtext: 'text-muted',
+    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    rowActive: 'bg-plum-tint border-plum',
+    rowIdle:   'border-transparent hover:bg-surface',
+    card:      'bg-surface border-line',
+    btnGhost:  'bg-subtle hover:bg-line',
+    modal:     'bg-surface border-line text-ink',
+    skeleton:  'bg-subtle',
   };
 
   const [requests, setRequests]             = useState<PrayerRequestDto[]>([]);
@@ -110,7 +106,6 @@ const AdminPrayerRequests = () => {
       {/* Header */}
       <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-2xl font-bold">Prayer Requests</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -138,9 +133,9 @@ const AdminPrayerRequests = () => {
             <button
               key={f}
               onClick={() => setFilterAttended(f)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors ${
+              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
                 filterAttended === f
-                  ? 'bg-fuchsia-600 text-white'
+                  ? 'bg-plum text-on-accent'
                   : `${t.btnGhost} ${t.subtext}`
               }`}
             >
@@ -161,7 +156,7 @@ const AdminPrayerRequests = () => {
             {isLoading ? (
               <div className="space-y-2">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />
+                  <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />
                 ))}
               </div>
             ) : requests.length === 0 ? (
@@ -175,24 +170,24 @@ const AdminPrayerRequests = () => {
                   <button
                     key={r.id}
                     onClick={() => setSelected(r)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left p-4 rounded-lg border transition-all duration-150 ${
                       selected?.id === r.id ? t.rowActive : t.rowIdle
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
-                      <span className={`font-bold text-sm ${!r.isAttendedTo ? 'text-slate-900' : t.subtext}`}>
+                      <span className={`font-bold text-sm ${!r.isAttendedTo ? 'text-ink' : t.subtext}`}>
                         {r.name}
                       </span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
                         r.isAttendedTo
-                          ? 'bg-emerald-500/20 text-emerald-600'
-                          : 'bg-amber-500/20 text-amber-600'
+                          ? 'bg-success-tint text-success'
+                          : 'bg-warning-tint text-warning'
                       }`}>
                         {r.isAttendedTo ? 'Attended' : 'Pending'}
                       </span>
                     </div>
                     <p className={`text-xs truncate mb-2 ${t.subtext}`}>{r.content}</p>
-                    <span className={`text-[10px] flex items-center gap-1 ${t.mutedtext}`}>
+                    <span className={`text-xs flex items-center gap-1 ${t.mutedtext}`}>
                       <Clock className="w-3 h-3" />
                       {formatDate(r.createdAt, 'en-US', {
                         month: 'short', day: 'numeric', year: 'numeric'
@@ -231,7 +226,7 @@ const AdminPrayerRequests = () => {
         {!!selected && (
           <div
             className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10"
-            style={{ background: isDark ? '#0d0d0d' : '#f8fafc' }}
+            style={{ background: '#f8fafc' }}
           >
             <div className={`px-4 sm:px-8 py-5 border-b ${t.border} flex items-center justify-between`}>
               <div>
@@ -251,13 +246,13 @@ const AdminPrayerRequests = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-4">
-              <div className={`rounded-xl p-5 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>Prayer Request</p>
+              <div className={`rounded-lg p-5 border ${t.card}`}>
+                <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>Prayer Request</p>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.content}</p>
               </div>
-              <div className={`rounded-xl p-4 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-widest mb-2 ${t.subtext}`}>Status</p>
-                <span className={`text-sm font-bold ${selected.isAttendedTo ? 'text-emerald-500' : 'text-amber-500'}`}>
+              <div className={`rounded-lg p-4 border ${t.card}`}>
+                <p className={`text-xs uppercase tracking-[0.08em] mb-2 ${t.subtext}`}>Status</p>
+                <span className={`text-sm font-bold ${selected.isAttendedTo ? 'text-success' : 'text-warning'}`}>
                   {selected.isAttendedTo ? '✓ Attended to' : '⏳ Pending'}
                 </span>
               </div>
@@ -269,13 +264,13 @@ const AdminPrayerRequests = () => {
                   <button
                     onClick={() => markAttended(selected.id, false)}
                     disabled={isUpdating}
-                    className={`px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 ${t.btnGhost}`}
+                    className={`px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${t.btnGhost}`}
                   >
                     Mark as Pending
                   </button>
                   <button
                     onClick={() => setDeleteTarget(selected)}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest text-red-500 hover:bg-red-500/10 transition-colors"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] text-danger hover:bg-danger-tint transition-colors"
                   >
                     <Trash2 className="w-4 h-4" /> Delete Permanently
                   </button>
@@ -284,7 +279,7 @@ const AdminPrayerRequests = () => {
                 <button
                   onClick={() => markAttended(selected.id, true)}
                   disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 text-white"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 text-on-accent"
                 >
                   {isUpdating
                     ? <RefreshCw className="w-4 h-4 animate-spin" />
@@ -300,14 +295,14 @@ const AdminPrayerRequests = () => {
       {/* Hard Delete Confirm Modal */}
       {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
+          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
+          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
+            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Permanently Delete?</h3>
             <p className={`text-sm mb-2 ${t.subtext}`}>
               This prayer request from <strong>{deleteTarget.name}</strong> will be permanently removed. This action cannot be undone.
             </p>
-            <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-6">
+            <p className="text-xs text-warning bg-warning-tint border border-warning rounded-lg p-3 mb-6">
               Only attended prayer requests can be permanently deleted.
             </p>
             <div className="flex gap-3">
@@ -320,7 +315,7 @@ const AdminPrayerRequests = () => {
               <button
                 onClick={handleHardDelete}
                 disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
               >
                 {isDeleting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
                 {isDeleting ? 'Deleting...' : 'Delete Forever'}

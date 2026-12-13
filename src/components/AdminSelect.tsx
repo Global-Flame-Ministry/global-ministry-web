@@ -15,8 +15,7 @@ const AdminSelect: React.FC<AdminSelectProps> = ({
   return (
     <div className="relative inline-flex items-center">
       {!!icon && (
-        <span className="absolute left-3 text-fuchsia-500 pointer-events-none
-          z-10 flex items-center">
+        <span className="absolute left-3 text-plum pointer-events-none z-10 flex items-center">
           {icon}
         </span>
       )}
@@ -26,21 +25,20 @@ const AdminSelect: React.FC<AdminSelectProps> = ({
           appearance-none cursor-pointer
           ${icon ? 'pl-9' : 'pl-4'} pr-8 py-2
           text-sm font-medium
-          rounded-xl border
-          bg-white dark:bg-slate-800
-          text-slate-800 dark:text-slate-100
-          border-slate-200 dark:border-slate-600
-          hover:border-fuchsia-400 dark:hover:border-fuchsia-500
-          focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30
-          focus:border-fuchsia-500
+          rounded-lg border
+          bg-surface 
+          text-ink 
+          border-control 
+          hover:border-plum 
+          focus:outline-none focus:ring-2 focus:ring-plum
+          focus:border-plum
           transition-all
           ${className}
         `}
       >
         {children}
       </select>
-      <ChevronDown className="absolute right-2.5 w-3.5 h-3.5
-        text-slate-400 dark:text-slate-400 pointer-events-none" />
+      <ChevronDown className="absolute right-2.5 w-3.5 h-3.5 text-muted pointer-events-none" />
     </div>
   );
 };

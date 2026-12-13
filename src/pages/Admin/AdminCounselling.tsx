@@ -7,7 +7,6 @@ import { counsellingApi } from '../../api/counsellingApi';
 import type { CounsellingResponseDto } from '../../types';
 import type { CounsellingStatus } from '../../enums';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 
@@ -22,32 +21,29 @@ const STATUS_OPTIONS: { value: CounsellingStatus | ''; label: string }[] = [
 
 const statusBadgeClass = (status: string) => {
   switch (status) {
-    case 'New':        return 'bg-blue-500/20 text-blue-600';
-    case 'Assigned':   return 'bg-amber-500/20 text-amber-600';
-    case 'InProgress': return 'bg-purple-500/20 text-purple-600';
-    case 'Completed':  return 'bg-emerald-500/20 text-emerald-600';
-    case 'Closed':     return 'bg-slate-200 text-slate-500';
-    default:           return 'bg-slate-100 text-slate-500';
+    case 'New':        return 'bg-plum-tint text-plum';
+    case 'Assigned':   return 'bg-warning-tint text-warning';
+    case 'InProgress': return 'bg-plum-tint text-plum';
+    case 'Completed':  return 'bg-success-tint text-success';
+    case 'Closed':     return 'bg-subtle text-muted';
+    default:           return 'bg-subtle text-muted';
   }
 };
 
 const AdminCounselling = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:        isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:    isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:   isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext: isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    rowActive: isDark ? 'bg-fuchsia-500/10 border-fuchsia-500/20' : 'bg-fuchsia-50 border-fuchsia-300',
-    rowIdle:   isDark ? 'border-transparent hover:bg-white/4'     : 'border-transparent hover:bg-white',
-    card:      isDark ? 'bg-white/4 border-white/5'    : 'bg-white border-slate-200',
-    btnGhost:  isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:     isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    skeleton:  isDark ? 'bg-white/3'                   : 'bg-slate-200',
+    bg:        'bg-canvas text-ink',
+    border:    'border-line',
+    subtext:   'text-muted',
+    mutedtext: 'text-muted',
+    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    rowActive: 'bg-plum-tint border-plum',
+    rowIdle:   'border-transparent hover:bg-surface',
+    card:      'bg-surface border-line',
+    btnGhost:  'bg-subtle hover:bg-line',
+    modal:     'bg-surface border-line text-ink',
+    skeleton:  'bg-subtle',
   };
 
   const [requests, setRequests]         = useState<CounsellingResponseDto[]>([]);
@@ -174,8 +170,8 @@ const AdminCounselling = () => {
         <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-6 space-y-4">
 
           {/* Contact Info */}
-          <div className={`rounded-xl p-4 sm:p-5 border ${t.card}`}>
-            <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>
+          <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
+            <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>
               Contact Information
             </p>
             <div className="space-y-2 text-sm">
@@ -183,8 +179,7 @@ const AdminCounselling = () => {
                 <span className={t.subtext}>Email</span>
                 <a
                   href={`mailto:${selected.email}`}
-                  className="font-medium text-fuchsia-600 hover:text-fuchsia-800
-                    transition-colors break-all"
+                  className="font-medium text-plum hover:text-plum transition-colors break-all"
                 >
                   {selected.email}
                 </a>
@@ -203,12 +198,12 @@ const AdminCounselling = () => {
           </div>
 
           {/* Topic + Message */}
-          <div className={`rounded-xl p-4 sm:p-5 border ${t.card}`}>
-            <p className={`text-xs uppercase tracking-widest mb-1 ${t.subtext}`}>
+          <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
+            <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>
               Topic
             </p>
             <p className="font-bold mb-4">{selected.topic}</p>
-            <p className={`text-xs uppercase tracking-widest mb-2 ${t.subtext}`}>
+            <p className={`text-xs uppercase tracking-[0.08em] mb-2 ${t.subtext}`}>
               Message
             </p>
             <p className="text-sm leading-relaxed whitespace-pre-wrap">
@@ -218,8 +213,8 @@ const AdminCounselling = () => {
 
           {/* Assignment Info */}
           {!!selected.assignedTo && (
-            <div className={`rounded-xl p-4 sm:p-5 border ${t.card}`}>
-              <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>
+            <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
+              <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>
                 Assigned To
               </p>
               <div className="space-y-1 text-sm">
@@ -230,8 +225,8 @@ const AdminCounselling = () => {
           )}
 
           {/* Status Updates */}
-          <div className={`rounded-xl p-4 sm:p-5 border ${t.card}`}>
-            <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>
+          <div className={`rounded-lg p-4 sm:p-5 border ${t.card}`}>
+            <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>
               Update Status
             </p>
             <div className="flex flex-wrap gap-2">
@@ -245,7 +240,7 @@ const AdminCounselling = () => {
                   onClick={() => handleStatusUpdate(opt.value)}
                   disabled={isUpdatingStatus}
                   className={`px-4 py-2 rounded-lg text-xs font-bold uppercase
-                    tracking-widest transition-colors disabled:opacity-50
+                    tracking-[0.08em] transition-colors disabled:opacity-50
                     ${t.btnGhost} ${t.subtext}`}
                 >
                   {isUpdatingStatus ? '...' : opt.label}
@@ -265,9 +260,7 @@ const AdminCounselling = () => {
               });
               setShowAssign(true);
             }}
-            className="w-full sm:w-auto flex items-center justify-center gap-2
-              px-5 py-3 bg-fuchsia-600 hover:bg-fuchsia-500 text-white rounded-xl
-              text-sm font-bold uppercase tracking-widest transition-colors"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 bg-plum hover:bg-plum-hover text-on-accent rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors"
           >
             <UserCheck className="w-4 h-4" />
             {selected.assignedTo ? 'Reassign Counsellor' : 'Assign Counsellor'}
@@ -284,7 +277,7 @@ const AdminCounselling = () => {
       <div className={`px-4 sm:px-8 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b ${t.border}
         flex items-center justify-between`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-plum mb-1">
             Admin
           </p>
           <h1 className="text-xl sm:text-2xl font-bold">Counselling Requests</h1>
@@ -344,7 +337,7 @@ const AdminCounselling = () => {
             {isLoading ? (
               <div className="space-y-2">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />
+                  <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />
                 ))}
               </div>
             ) : requests.length === 0 ? (
@@ -358,20 +351,20 @@ const AdminCounselling = () => {
                   <button
                     key={r.id}
                     onClick={() => setSelected(r)}
-                    className={`w-full text-left p-3 sm:p-4 rounded-xl border
+                    className={`w-full text-left p-3 sm:p-4 rounded-lg border
                       transition-all duration-150 ${
                         selected?.id === r.id ? t.rowActive : t.rowIdle
                       }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <span className="font-bold text-sm truncate">{r.fullName}</span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5
                         rounded-full flex-shrink-0 ${statusBadgeClass(r.status)}`}>
                         {r.status}
                       </span>
                     </div>
                     <p className={`text-xs truncate mb-1.5 ${t.subtext}`}>{r.topic}</p>
-                    <span className={`text-[10px] flex items-center gap-1 ${t.mutedtext}`}>
+                    <span className={`text-xs flex items-center gap-1 ${t.mutedtext}`}>
                       <Clock className="w-3 h-3" />
                       {formatDate(r.createdAt)}
                     </span>
@@ -431,10 +424,10 @@ const AdminCounselling = () => {
       {!!showAssign && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-night/70"
             onClick={() => setShowAssign(false)}
           />
-          <div className={`relative rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md
+          <div className={`relative rounded-t-2xl sm:rounded-lg w-full sm:max-w-md
             border p-6 sm:p-8 ${t.modal}`}>
             <button
               onClick={() => setShowAssign(false)}
@@ -446,7 +439,7 @@ const AdminCounselling = () => {
 
             <div className="space-y-4">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest
+                <label className={`text-xs font-bold uppercase tracking-[0.08em]
                   block mb-1.5 ${t.subtext}`}>
                   Counsellor / Pastor Name
                 </label>
@@ -455,11 +448,11 @@ const AdminCounselling = () => {
                   value={assignForm.assignedTo}
                   onChange={e => setAssignForm(p => ({ ...p, assignedTo: e.target.value }))}
                   placeholder="Pastor John Doe"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.input}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.input}`}
                 />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest
+                <label className={`text-xs font-bold uppercase tracking-[0.08em]
                   block mb-1.5 ${t.subtext}`}>
                   Counsellor Email
                 </label>
@@ -468,7 +461,7 @@ const AdminCounselling = () => {
                   value={assignForm.assignedToEmail}
                   onChange={e => setAssignForm(p => ({ ...p, assignedToEmail: e.target.value }))}
                   placeholder="pastor@globalflame.org"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.input}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.input}`}
                 />
               </div>
               <p className={`text-xs ${t.subtext}`}>
@@ -479,16 +472,14 @@ const AdminCounselling = () => {
             <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowAssign(false)}
-                className={`flex-1 py-3 rounded-xl text-sm transition-colors ${t.btnGhost}`}
+                className={`flex-1 py-3 rounded-lg text-sm transition-colors ${t.btnGhost}`}
               >
                 Cancel
               </button>
               <button
                 onClick={handleAssign}
                 disabled={isAssigning}
-                className="flex-1 py-3 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500
-                  disabled:opacity-50 text-sm font-bold text-white
-                  flex items-center justify-center gap-2"
+                className="flex-1 py-3 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
               >
                 {isAssigning
                   ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />

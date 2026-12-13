@@ -8,7 +8,6 @@ import { eventApi, type CreateEventDto, type UpdateEventDto } from '../../api/ev
 import { ministryApi } from '../../api/ministryApi';
 import type { EventDto, MinistryResponseDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
@@ -31,25 +30,20 @@ const TEXT_FIELDS: { label: string; key: keyof CreateEventDto; placeholder: stri
 ];
 
 const AdminEvents = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input:      isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:        isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    modalInput: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-fuchsia-500'
-      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-fuchsia-500',
-    label:      isDark ? 'text-zinc-400' : 'text-slate-600',
-    toggle:     isDark ? 'bg-white/10'  : 'bg-slate-200',
-    skeleton:   isDark ? 'bg-white/3'   : 'bg-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:        'bg-surface hover:bg-canvas border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line text-ink',
+    modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
+    label:      'text-body',
+    toggle:     'bg-subtle',
+    skeleton:   'bg-subtle',
   };
 
   const [events, setEvents]                   = useState<EventDto[]>([]);
@@ -203,7 +197,6 @@ const AdminEvents = () => {
 
       <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-2xl font-bold">Events</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -212,7 +205,7 @@ const AdminEvents = () => {
             <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
           </button>
           <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white">
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
             <Plus className="w-4 h-4" /> New Event
           </button>
         </div>
@@ -244,7 +237,7 @@ const AdminEvents = () => {
       <div className="px-8 py-6">
         {isLoading ? (
           <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />)}
+            {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />)}
           </div>
         ) : events.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -254,7 +247,7 @@ const AdminEvents = () => {
         ) : (
           <div className="space-y-2">
             {events.map(e => (
-              <div key={e.id} className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${t.row}`}>
+              <div key={e.id} className={`flex items-center gap-4 p-4 rounded-lg border transition-all ${t.row}`}>
                 {!!e.imageUrl && (
                   <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0">
                     <img src={e.imageUrl} alt={e.title} className="w-full h-full object-cover" />
@@ -263,15 +256,15 @@ const AdminEvents = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{e.title}</p>
-                    {!!e.isCancelled && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-500">Cancelled</span>}
+                    {!!e.isCancelled && <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-danger-tint text-danger">Cancelled</span>}
                     {!!e.isFeaturedOnHome && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 flex items-center gap-1">
+                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-warning-tint text-warning flex items-center gap-1">
                         <Star className="w-2.5 h-2.5" />Featured
                       </span>
                     )}
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600">{e.module}</span>
+                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum">{e.module}</span>
                     {!!e.ministryName && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 flex items-center gap-1">
+                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum flex items-center gap-1">
                         <Building2 className="w-2.5 h-2.5" />{e.ministryName}
                       </span>
                     )}
@@ -289,7 +282,7 @@ const AdminEvents = () => {
                   <button onClick={() => openEdit(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
                     <Pencil className={`w-4 h-4 ${t.subtext}`} />
                   </button>
-                  <button onClick={() => setDeleteTarget(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-red-500/20`}>
+                  <button onClick={() => setDeleteTarget(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-danger-tint`}>
                     <Trash2 className={`w-4 h-4 ${t.subtext}`} />
                   </button>
                 </div>
@@ -313,10 +306,10 @@ const AdminEvents = () => {
 
       {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
+          <div className="absolute inset-0 bg-night/70" onClick={() => setShowForm(false)} />
+          <div className={`relative rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto border ${t.modal}`}>
             <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10`}
-              style={{ background: isDark ? '#161616' : 'white' }}>
+              style={{ background: 'white' }}>
               <h3 className="font-bold text-lg">{editing ? 'Edit Event' : 'New Event'}</h3>
               <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
                 <X className="w-4 h-4" />
@@ -326,11 +319,11 @@ const AdminEvents = () => {
             <div className="px-6 py-5 space-y-5">
               {TEXT_FIELDS.map(f => (
                 <div key={f.key}>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>{f.label}</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>{f.label}</label>
                   <input type="text" value={form[f.key] as string}
                     onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
                     placeholder={f.placeholder}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
               ))}
 
@@ -338,39 +331,39 @@ const AdminEvents = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Start Date</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Start Date</label>
                   <input type="datetime-local" value={form.startDate}
                     onChange={e => setForm(p => ({ ...p, startDate: e.target.value }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>End Date</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>End Date</label>
                   <input type="datetime-local" value={form.endDate}
                     onChange={e => setForm(p => ({ ...p, endDate: e.target.value }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Description</label>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Description</label>
                 <textarea rows={3} value={form.description}
                   onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
                   placeholder="Event description..."
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`} />
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Module</label>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Module</label>
                 <select value={form.module} onChange={e => setForm(p => ({ ...p, module: e.target.value }))}
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none appearance-none ${t.modalInput}`}>
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                   {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Ministry (optional)</label>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Ministry (optional)</label>
                 <select value={form.ministryId ?? ''} onChange={e => setForm(p => ({ ...p, ministryId: e.target.value ? Number(e.target.value) : null }))}
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none appearance-none ${t.modalInput}`}>
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                   <option value="">— No ministry (general event) —</option>
                   {ministries.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
@@ -379,16 +372,16 @@ const AdminEvents = () => {
 
               <div className="flex items-center gap-3 cursor-pointer"
                 onClick={() => setForm(p => ({ ...p, acceptsRegistrations: !p.acceptsRegistrations }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsRegistrations ? 'bg-fuchsia-600' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.acceptsRegistrations ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsRegistrations ? 'bg-plum' : t.toggle}`}>
+                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.acceptsRegistrations ? 'translate-x-5' : 'translate-x-0.5'}`} />
                 </div>
                 <span className={`text-sm ${t.subtext}`}>Accepts registrations</span>
               </div>
 
               <div className="flex items-center gap-3 cursor-pointer"
                 onClick={() => setForm(p => ({ ...p, acceptsDonations: !p.acceptsDonations }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsDonations ? 'bg-fuchsia-600' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.acceptsDonations ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsDonations ? 'bg-plum' : t.toggle}`}>
+                  <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.acceptsDonations ? 'translate-x-5' : 'translate-x-0.5'}`} />
                 </div>
                 <span className={`text-sm ${t.subtext}`}>Accepts donations</span>
               </div>
@@ -397,48 +390,48 @@ const AdminEvents = () => {
                   <input type="text" value={form.donationLabel}
                   onChange={e => setForm(p => ({ ...p, donationLabel: e.target.value }))}
                   placeholder="Donation button label (optional)"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 )}
 
-              <div className={`rounded-xl border p-4 space-y-4 ${t.border}`}>
-                <div className={isDark ? 'bg-white/5 -m-4 mb-0 p-4 rounded-t-xl' : 'bg-slate-50 -m-4 mb-0 p-4 rounded-t-xl'}>
-                  <p className={`text-xs font-bold uppercase tracking-widest ${t.label}`}>Conference Details</p>
+              <div className={`rounded-lg border p-4 space-y-4 ${t.border}`}>
+                <div className={'bg-canvas -m-4 mb-0 p-4 rounded-t-xl'}>
+                  <p className={`text-xs font-bold uppercase tracking-[0.08em] ${t.label}`}>Conference Details</p>
                   <p className={`text-xs mt-1 ${t.subtext}`}>Shown on the home hero when this event is featured.</p>
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Conference Theme</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Conference Theme</label>
                   <input type="text" value={form.conferenceTheme}
                     onChange={e => setForm(p => ({ ...p, conferenceTheme: e.target.value }))}
                     placeholder="e.g. The Wealth of the Nations"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Anchor Scripture</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Anchor Scripture</label>
                   <textarea rows={3} value={form.anchorScripture}
                     onChange={e => setForm(p => ({ ...p, anchorScripture: e.target.value }))}
                     placeholder="The anchor scripture text..."
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`} />
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Scripture Reference</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Scripture Reference</label>
                   <input type="text" value={form.anchorScriptureReference}
                     onChange={e => setForm(p => ({ ...p, anchorScriptureReference: e.target.value }))}
                     placeholder="e.g. Isaiah 60:5"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
 
                 {!!(form.conferenceTheme || form.anchorScripture) && (
-                  <div className="rounded-lg bg-gradient-to-t from-black/90 to-black/40 p-4 text-white">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-fuchsia-300 mb-2">Hero Preview</p>
-                    {!!form.conferenceTheme && <p className="font-serif italic text-sm mb-1">Theme: {form.conferenceTheme}</p>}
+                  <div className="rounded-lg bg-night p-4 text-on-night">
+                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-gold mb-2">Banner preview</p>
+                    {!!form.conferenceTheme && <p className="text-sm mb-1">Theme: {form.conferenceTheme}</p>}
                     {!!form.anchorScripture && (
-                      <blockquote className="border-l-2 border-fuchsia-400/60 pl-3">
-                        <p className="text-xs text-white/85 italic line-clamp-3">&ldquo;{form.anchorScripture}&rdquo;</p>
+                      <blockquote className="border-l-2 border-gold pl-3">
+                        <p className="text-xs text-on-night-muted line-clamp-3">&ldquo;{form.anchorScripture}&rdquo;</p>
                         {!!form.anchorScriptureReference && (
-                          <cite className="not-italic block mt-1 text-[10px] font-bold uppercase tracking-widest text-fuchsia-300">
+                          <cite className="not-italic block mt-1 text-xs font-bold uppercase tracking-[0.08em] text-gold">
                             {form.anchorScriptureReference}
                           </cite>
                         )}
@@ -451,11 +444,11 @@ const AdminEvents = () => {
               <div className="space-y-1">
                 <div className="flex items-center gap-3 cursor-pointer"
                   onClick={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}>
-                  <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeaturedOnHome ? 'bg-fuchsia-600' : t.toggle}`}>
-                    <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.isFeaturedOnHome ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                  <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeaturedOnHome ? 'bg-plum' : t.toggle}`}>
+                    <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${form.isFeaturedOnHome ? 'translate-x-5' : 'translate-x-0.5'}`} />
                   </div>
                   <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Star className="w-4 h-4 text-amber-500" /> Feature on home page
+                    <Star className="w-4 h-4 text-warning" /> Feature on home page
                   </span>
                 </div>
                 <p className={`text-xs pl-14 ${t.label}`}>Appears in the home hero until the event ends</p>
@@ -463,21 +456,21 @@ const AdminEvents = () => {
 
               {!!editing && (
                 <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsCancelledForm(v => !v)}>
-                  <div className={`w-11 h-6 rounded-full transition-colors ${isCancelledForm ? 'bg-red-600' : t.toggle}`}>
-                    <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${isCancelledForm ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                  <div className={`w-11 h-6 rounded-full transition-colors ${isCancelledForm ? 'bg-danger' : t.toggle}`}>
+                    <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${isCancelledForm ? 'translate-x-5' : 'translate-x-0.5'}`} />
                   </div>
                   <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Ban className="w-4 h-4 text-red-500" /> Mark as cancelled
+                    <Ban className="w-4 h-4 text-danger" /> Mark as cancelled
                   </span>
                 </div>
               )}
             </div>
 
             <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}
-              style={{ background: isDark ? '#161616' : 'white' }}>
+              style={{ background: 'white' }}>
               <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleSave} disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2">
+                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2">
                 {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update Event' : 'Create Event'}
               </button>
@@ -492,15 +485,15 @@ const AdminEvents = () => {
 
       {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
+          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
+          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
+            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Delete event?</h3>
             <p className={`text-sm mb-6 ${t.subtext}`}>"{deleteTarget.title}" will move to Recently deleted, where you can restore it.</p>
             <div className="flex gap-3">
               <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2">
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2">
                 {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Delete
               </button>

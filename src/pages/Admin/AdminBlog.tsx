@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Plus, Trash2, RefreshCw, Search, Pencil,
   X, Eye, EyeOff, Star,
@@ -10,7 +10,6 @@ import type {
   UpdateBlogPostDto,
 } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import YouTubeLinkInput from '../../components/YouTubeLinkInput';
 import ContentBlockEditor from '../../components/ContentBlockEditor';
@@ -38,7 +37,6 @@ const lagosLocalToUtcIso = (value?: string | null) => fromLagosInputValue(value)
 const utcIsoToLagosLocal = (value?: string | null) => toLagosInputValue(value) || undefined;
 
 const AdminBlog: React.FC = () => {
-  const { isDark } = useAdminTheme();
   const [posts, setPosts] = useState<BlogPostResponseDto[]>([]);
   const [pageNumber, setPageNumber] = useState(1);
   const pageSize = 10;
@@ -55,13 +53,13 @@ const AdminBlog: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [featuredPosts, setFeaturedPosts] = useState<BlogPostResponseDto[]>([]);
 
-  const style = useMemo(() => ({
-    bg: isDark ? 'bg-[#0d0d0d] text-white' : 'bg-slate-50 text-slate-900',
-    border: isDark ? 'border-white/10' : 'border-slate-200',
-    panel: isDark ? 'bg-[#161616] border-white/10' : 'bg-white border-slate-200',
-    input: isDark ? 'bg-zinc-900 border-zinc-700 text-white' : 'bg-white border-slate-200 text-slate-900',
-    muted: isDark ? 'text-zinc-400' : 'text-slate-500',
-  }), [isDark]);
+  const style = ({
+    bg: 'bg-canvas text-ink',
+    border: 'border-line',
+    panel: 'bg-surface border-line',
+    input: 'bg-surface border-control text-ink',
+    muted: 'text-muted',
+  });
 
   const handleUploadingChange = useCallback((uploading: boolean) => {
     setUploadCount(prev => Math.max(0, prev + (uploading ? 1 : -1)));
@@ -244,20 +242,19 @@ const AdminBlog: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${style.bg}`}>
-      <div className={`rounded-3xl border ${style.border} bg-white/90 p-6 shadow-sm`}>
+      <div className={`rounded-lg border ${style.border} bg-surface p-6 `}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.4em] text-[#a21caf] font-black mb-2">Admin</p>
-            <h1 className="text-3xl font-bold text-[#111827]">Blog Posts</h1>
-            <p className="text-sm text-slate-500">Manage published articles, drafts, and structured blog content.</p>
+            <h1 className="text-3xl font-bold text-ink">Blog Posts</h1>
+            <p className="text-sm text-muted">Manage published articles, drafts, and structured blog content.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={fetchPosts}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#a21caf] hover:text-[#a21caf]">
+              className="inline-flex items-center gap-2 rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:border-plum hover:text-plum">
               <RefreshCw className="h-4 w-4" /> Refresh
             </button>
             <button type="button" onClick={() => loadEditor()}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#a21caf] px-4 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-[#7c3aed]">
+              className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-on-accent transition hover:bg-plum-hover">
               <Plus className="h-4 w-4" /> New Post
             </button>
           </div>
@@ -265,39 +262,39 @@ const AdminBlog: React.FC = () => {
 
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 min-w-0">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search posts by title"
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-[#a21caf]" />
+              className="w-full rounded-lg border border-line bg-canvas py-3 pl-11 pr-4 text-sm text-ink outline-none transition focus:border-plum" />
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="mt-6 overflow-hidden rounded-lg border border-line bg-surface">
           <div className="overflow-x-auto">
             <table className="min-w-full border-separate border-spacing-0 text-sm">
-              <thead className="bg-slate-50">
+              <thead className="bg-canvas">
                 <tr>
-                  <th className="px-4 py-4 text-left font-semibold text-slate-500">Title</th>
-                  <th className="px-4 py-4 text-left font-semibold text-slate-500">Department</th>
-                  <th className="px-4 py-4 text-left font-semibold text-slate-500">Status</th>
-                  <th className="px-4 py-4 text-left font-semibold text-slate-500">Created On</th>
-                  <th className="px-4 py-4 text-right font-semibold text-slate-500">Actions</th>
+                  <th className="px-4 py-4 text-left font-semibold text-muted">Title</th>
+                  <th className="px-4 py-4 text-left font-semibold text-muted">Department</th>
+                  <th className="px-4 py-4 text-left font-semibold text-muted">Status</th>
+                  <th className="px-4 py-4 text-left font-semibold text-muted">Created On</th>
+                  <th className="px-4 py-4 text-right font-semibold text-muted">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">Loading blog posts...</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">Loading blog posts...</td></tr>
                 ) : posts.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">No blog posts found.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">No blog posts found.</td></tr>
                 ) : (
                   posts.map(post => (
-                    <tr key={post.id} className="border-t border-slate-200 hover:bg-slate-50">
-                      <td className="px-4 py-4 text-slate-800">
+                    <tr key={post.id} className="border-t border-line hover:bg-canvas">
+                      <td className="px-4 py-4 text-ink">
                         <div className="flex items-center gap-2">
                           <span>{post.title}</span>
                           {!!post.isFeaturedOnHero && (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-fuchsia-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-fuchsia-700"
+                              className="inline-flex items-center gap-1 rounded-full bg-plum-tint px-2 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-plum"
                               title="Featured in the home hero"
                             >
                               <Star className="h-3 w-3" /> Hero
@@ -305,27 +302,27 @@ const AdminBlog: React.FC = () => {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-slate-600">{post.department}</td>
+                      <td className="px-4 py-4 text-body">{post.department}</td>
                       <td className="px-4 py-4">
-                        <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] ${post.isPublished ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] ${post.isPublished ? 'bg-success-tint text-success' : 'bg-subtle text-body'}`}>
                           {post.isPublished ? 'Published' : 'Draft'}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-slate-600">
+                      <td className="px-4 py-4 text-body">
                         {formatDate(post.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </td>
                       <td className="px-4 py-4 text-right space-x-2">
                         <button type="button" onClick={() => loadEditor(post)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-[#f3e8ff] hover:text-[#7c3aed]" title="Edit">
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-plum-tint hover:text-plum-hover" title="Edit">
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button type="button" onClick={() => togglePublish(post)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-[#f3e8ff] hover:text-[#7c3aed]"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-plum-tint hover:text-plum-hover"
                           title={post.isPublished ? 'Unpublish' : 'Publish'}>
                           {post.isPublished ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                         <button type="button" onClick={() => setDeleteTarget(post)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-red-100 hover:text-red-600" title="Delete">
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-danger-tint hover:text-danger" title="Delete">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </td>
@@ -338,14 +335,14 @@ const AdminBlog: React.FC = () => {
         </div>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-slate-600">Showing {posts.length} posts of {totalCount}</div>
+          <div className="text-sm text-body">Showing {posts.length} posts of {totalCount}</div>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={pageNumber <= 1} onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#a21caf] hover:text-[#a21caf] disabled:opacity-50 disabled:cursor-not-allowed">
+              className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:border-plum hover:text-plum disabled:opacity-50 disabled:cursor-not-allowed">
               Previous
             </button>
             <button type="button" disabled={pageNumber * pageSize >= totalCount} onClick={() => setPageNumber(p => p + 1)}
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#a21caf] hover:text-[#a21caf] disabled:opacity-50 disabled:cursor-not-allowed">
+              className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:border-plum hover:text-plum disabled:opacity-50 disabled:cursor-not-allowed">
               Next
             </button>
           </div>
@@ -353,16 +350,16 @@ const AdminBlog: React.FC = () => {
       </div>
 
       {!!showEditor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/50 px-4 py-6">
-          <div className="relative w-full max-w-5xl flex flex-col bg-white rounded-3xl shadow-2xl max-h-[90vh]">
-            <div className="flex-shrink-0 sticky top-0 z-10 border-b border-slate-200 bg-white px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-night/50 px-4 py-6">
+          <div className="relative w-full max-w-5xl flex flex-col bg-surface rounded-lg max-h-[90vh]">
+            <div className="flex-shrink-0 sticky top-0 z-10 border-b border-line bg-surface px-6 py-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-[#111827]">{editing ? 'Edit Blog Post' : 'Create Blog Post'}</h2>
-                  <p className="text-sm text-slate-500">Use blocks to build the page structure and upload images.</p>
+                  <h2 className="text-2xl font-bold text-ink">{editing ? 'Edit Blog Post' : 'Create Blog Post'}</h2>
+                  <p className="text-sm text-muted">Use blocks to build the page structure and upload images.</p>
                 </div>
                 <button type="button" onClick={() => setShowEditor(false)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100">
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-subtle">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -370,20 +367,20 @@ const AdminBlog: React.FC = () => {
 
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
               <div className="grid gap-4 md:grid-cols-2">
-                <label className="space-y-2 text-sm text-slate-700">
+                <label className="space-y-2 text-sm text-body">
                   Title
                   <input value={form.title}
                     onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${style.input}`}
+                    className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${style.input}`}
                     placeholder="Enter post title" />
                 </label>
-                <label className="space-y-2 text-sm text-slate-700">
+                <label className="space-y-2 text-sm text-body">
                   Department
                   <input
                     list="department-suggestions"
                     value={form.department}
                     onChange={e => setForm(prev => ({ ...prev, department: e.target.value }))}
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${style.input}`}
+                    className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${style.input}`}
                     placeholder="Type or select a department"
                   />
                   <datalist id="department-suggestions">
@@ -399,7 +396,7 @@ const AdminBlog: React.FC = () => {
               </div>
 
                 {/* Conference Theme */}
-              <label className="space-y-2 text-sm text-slate-700 block">
+              <label className="space-y-2 text-sm text-body block">
                 Conference Theme
                 <input
                   value={form.conferenceTheme ?? ''}
@@ -407,7 +404,7 @@ const AdminBlog: React.FC = () => {
                     ...prev,
                     conferenceTheme: e.target.value || undefined
                   }))}
-                  className={`w-full rounded-2xl border px-4 py-3 text-sm 
+                  className={`w-full rounded-lg border px-4 py-3 text-sm 
                     outline-none transition ${style.input}`}
                   placeholder="e.g. Rivers of Living Water"
                 />
@@ -415,7 +412,7 @@ const AdminBlog: React.FC = () => {
 
               {/* Theme Scripture — only shown when conferenceTheme has a value */}
               {!!form.conferenceTheme && (
-                <label className="space-y-2 text-sm text-slate-700 block">
+                <label className="space-y-2 text-sm text-body block">
                   Anchor Scripture
                   <input
                     value={form.themeScripture ?? ''}
@@ -423,7 +420,7 @@ const AdminBlog: React.FC = () => {
                       ...prev,
                       themeScripture: e.target.value || undefined
                     }))}
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm 
+                    className={`w-full rounded-lg border px-4 py-3 text-sm 
                       outline-none transition ${style.input}`}
                     placeholder="e.g. John 7:37 — If anyone thirsts, let him come to me and drink."
                   />
@@ -431,30 +428,30 @@ const AdminBlog: React.FC = () => {
               )}
 
               {/* Optional event dates (Africa/Lagos). Powers the live timing badge. */}
-              <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="space-y-3 rounded-lg border border-line bg-canvas p-4">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">Event dates (optional)</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-semibold text-ink">Event dates (optional)</p>
+                  <p className="text-xs text-muted">
                     Times are West Africa Time (WAT / Africa/Lagos). Leave blank for a non-event post.
                   </p>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <label className="space-y-2 text-sm text-slate-700">
+                  <label className="space-y-2 text-sm text-body">
                     Starts
                     <input
                       type="datetime-local"
                       value={form.eventStartsAt ?? ''}
                       onChange={e => setForm(prev => ({ ...prev, eventStartsAt: e.target.value || undefined }))}
-                      className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${style.input}`}
+                      className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${style.input}`}
                     />
                   </label>
-                  <label className="space-y-2 text-sm text-slate-700">
+                  <label className="space-y-2 text-sm text-body">
                     Ends
                     <input
                       type="datetime-local"
                       value={form.eventEndsAt ?? ''}
                       onChange={e => setForm(prev => ({ ...prev, eventEndsAt: e.target.value || undefined }))}
-                      className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${style.input}`}
+                      className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${style.input}`}
                     />
                   </label>
                 </div>
@@ -462,7 +459,7 @@ const AdminBlog: React.FC = () => {
                   const start = lagosLocalToUtcIso(form.eventStartsAt);
                   const end = lagosLocalToUtcIso(form.eventEndsAt);
                   return start && end && end < start ? (
-                    <p className="text-xs font-medium text-red-600">
+                    <p className="text-xs font-medium text-danger">
                       End must be on or after the start.
                     </p>
                   ) : null;
@@ -470,12 +467,12 @@ const AdminBlog: React.FC = () => {
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <label className="space-y-2 text-sm text-slate-700">
+                <label className="space-y-2 text-sm text-body">
                   Excerpt
                   <textarea value={form.excerpt}
                     onChange={e => setForm(prev => ({ ...prev, excerpt: e.target.value }))}
                     rows={3}
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${style.input}`}
+                    className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${style.input}`}
                     placeholder="Enter a short excerpt" />
                 </label>
                 <div className="space-y-4">
@@ -501,31 +498,31 @@ const AdminBlog: React.FC = () => {
               />
             </div>
 
-            <div className="flex-shrink-0 sticky bottom-0 z-10 border-t border-slate-200 bg-white px-6 py-4">
+            <div className="flex-shrink-0 sticky bottom-0 z-10 border-t border-line bg-surface px-6 py-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex flex-col gap-2">
-                  <label className="inline-flex min-h-[44px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                  <label className="inline-flex min-h-[44px] items-center gap-3 rounded-lg border border-line bg-canvas px-4 py-3 text-sm text-body">
                     <input type="checkbox" checked={form.isPublished}
                       onChange={e => setForm(prev => ({ ...prev, isPublished: e.target.checked }))}
-                      className="h-4 w-4 rounded border-slate-300 text-[#a21caf] focus:ring-[#a21caf]" />
+                      className="h-4 w-4 rounded border-control text-plum focus:ring-plum" />
                     Publish now
                   </label>
-                  <label className={`inline-flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${
+                  <label className={`inline-flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${
                     featureToggleDisabled
-                      ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                      : 'border-slate-200 bg-slate-50 text-slate-700'
+                      ? 'cursor-not-allowed border-line bg-subtle text-muted'
+                      : 'border-line bg-canvas text-body'
                   }`}>
                     <input type="checkbox" checked={form.isFeaturedOnHero ?? false}
                       disabled={featureToggleDisabled}
                       onChange={e => setForm(prev => ({ ...prev, isFeaturedOnHero: e.target.checked }))}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#a21caf] focus:ring-[#a21caf] disabled:cursor-not-allowed" />
+                      className="mt-0.5 h-4 w-4 rounded border-control text-plum focus:ring-plum disabled:cursor-not-allowed" />
                     <span>
                       <span className="font-semibold">Feature in home hero</span>
-                      <span className="mt-0.5 block text-xs text-slate-500">
+                      <span className="mt-0.5 block text-xs text-muted">
                         Shows the cover photo, title and excerpt in the hero. Maximum 2 at a time.
                       </span>
                       {!!featureToggleDisabled && !!featureBlockReason && (
-                        <span className="mt-1 block text-xs font-medium text-amber-600">
+                        <span className="mt-1 block text-xs font-medium text-warning">
                           {featureBlockReason}
                         </span>
                       )}
@@ -534,11 +531,11 @@ const AdminBlog: React.FC = () => {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <button type="button" onClick={() => setShowEditor(false)}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:bg-subtle">
                     Cancel
                   </button>
                   <button type="button" onClick={savePost} disabled={isSaving || isUploading}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-2xl bg-[#a21caf] px-4 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-[#7c3aed] disabled:cursor-not-allowed disabled:opacity-60">
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-plum px-4 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:cursor-not-allowed disabled:opacity-60">
                     {isUploading ? 'Uploading…' : isSaving ? 'Saving...' : editing ? 'Update Post' : 'Create Post'}
                   </button>
                 </div>
@@ -549,19 +546,19 @@ const AdminBlog: React.FC = () => {
       )}
 
       {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
-            <h3 className="text-xl font-bold text-[#111827]">Delete post?</h3>
-            <p className="mt-3 text-slate-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-night/50 px-4 py-6">
+          <div className="w-full max-w-lg rounded-lg bg-surface p-6">
+            <h3 className="text-xl font-bold text-ink">Delete post?</h3>
+            <p className="mt-3 text-body">
               Delete "{deleteTarget.title}"? It will move to Recently deleted, where you can restore it.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setDeleteTarget(null)}
-                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:bg-subtle">
                 Cancel
               </button>
               <button type="button" onClick={confirmDelete} disabled={isDeleting}
-                className="rounded-2xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60">
+                className="rounded-lg bg-danger px-4 py-3 text-sm font-semibold text-on-accent transition hover:bg-danger-hover disabled:opacity-60">
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>
             </div>

@@ -33,7 +33,8 @@
   /* Brand: one plum (Mulberry, chosen 2026-12-13). White on it 11.1:1. */
   --color-plum: #5a2a55;
   --color-plum-hover: #47213f;
-  --color-plum-tint: #f4f0f3;     /* tiny areas only: selected row, active tag; reads as warm grey */
+  --color-plum-tint: #f4f0f3;
+  --color-on-accent: #ffffff;     /* text on solid plum, danger or success fills */     /* tiny areas only: selected row, active tag; reads as warm grey */
 
   /* Gold: rare highlight on dark only (fails contrast on light backgrounds). */
   --color-gold: #c9973f;
@@ -52,6 +53,7 @@
   --color-warning-tint: #fbf3e2;
   --color-danger: #b42318;
   --color-danger-tint: #fdf0ee;
+  --color-danger-hover: #931c13;
 
   /* Type scale: few sizes. Body 17px/1.65. */
   --text-xs: 0.8125rem;      --text-xs--line-height: 1.45;      /* 13 eyebrow, tags */
@@ -139,4 +141,30 @@
 /* Touch targets: 44px for real controls (checkboxes and radios excluded). */
 button, select, textarea, input:not([type='checkbox']):not([type='radio']):not([type='range']) {
   min-height: 44px;
+}
+
+/* Admin dark theme: the same tokens, swapped. Set on <html> so dialogs and toasts follow.
+   Contrast on surface #241e20: ink 14:1, body 10:1, muted 6.4:1, plum 7.7:1, control border 3.4:1. */
+html.admin-dark {
+  color-scheme: dark;
+  --color-canvas: #1a1517;
+  --color-surface: #241e20;
+  --color-subtle: #2e2629;
+  --color-line: #3a3235;
+  --color-line-strong: #4b4145;
+  --color-control: #7d7277;
+  --color-ink: #f5f2ef;
+  --color-body: #ddd5d0;
+  --color-muted: #ada39d;
+  --color-plum: #d6a6cd;
+  --color-plum-hover: #e5c2de;
+  --color-plum-tint: #3a2a37;
+  --color-on-accent: #1a1517;
+  --color-success: #8fcf9b;
+  --color-success-tint: #1e3323;
+  --color-warning: #e6b866;
+  --color-warning-tint: #3a2e17;
+  --color-danger: #f39b90;
+  --color-danger-tint: #3f201d;
+  --color-danger-hover: #f7b8b0;
 }

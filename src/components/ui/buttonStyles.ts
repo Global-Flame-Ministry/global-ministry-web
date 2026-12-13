@@ -8,13 +8,13 @@ const BASE =
   'transition-colors duration-150 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed';
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-plum text-white hover:bg-plum-hover disabled:bg-line-strong disabled:text-muted',
+  primary: 'bg-plum text-on-accent hover:bg-plum-hover disabled:bg-line-strong disabled:text-muted',
   secondary:
     'bg-surface text-ink border border-control hover:border-ink hover:bg-subtle disabled:text-muted disabled:border-line',
   ghost: 'text-plum hover:bg-subtle disabled:text-muted',
   'on-night': 'bg-on-night text-night hover:bg-white disabled:opacity-60',
   'on-night-outline': 'border border-on-night/40 text-on-night hover:border-on-night hover:bg-white/5',
-  danger: 'bg-danger text-white hover:bg-[#931c13] disabled:opacity-60',
+  danger: 'bg-danger text-on-accent hover:bg-danger-hover disabled:opacity-60',
 };
 
 const SIZE: Record<ButtonSize, string> = {

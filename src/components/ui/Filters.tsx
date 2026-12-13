@@ -24,7 +24,7 @@ export function FilterChips({ label, options, value, onChange, className }: {
             onClick={() => onChange(o.value)}
             className={cn(
               'min-h-10 rounded-md border px-3.5 text-[0.9375rem] font-medium transition-colors',
-              on ? 'border-plum bg-plum text-white' : 'border-line bg-surface text-body hover:border-line-strong hover:text-ink',
+              on ? 'border-plum bg-plum text-on-accent' : 'border-line bg-surface text-body hover:border-line-strong hover:text-ink',
             )}
           >
             {o.label}

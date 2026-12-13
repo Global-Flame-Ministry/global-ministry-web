@@ -11,7 +11,6 @@ import type {
   SendBulkEmailDto,
 } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
 import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';
@@ -36,26 +35,21 @@ const emptyForm = (): SendBulkEmailDto => ({
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 const AdminBulkEmail = () => {
-  const { isDark } = useAdminTheme();
 
   // ── THEME ──────────────────────────────────────────────────────────────────
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'                : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'                          : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'                           : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'                           : 'text-slate-400',
-    input:      isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    card:       isDark ? 'bg-white/5 border-white/10'              : 'bg-white border-slate-200',
-    row:        isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10'            : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10 text-white'  : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    modalInput: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-fuchsia-500'
-      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-fuchsia-500',
-    label:      isDark ? 'text-zinc-400'                           : 'text-slate-600',
-    skeleton:   isDark ? 'bg-white/5'                              : 'bg-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    card:       'bg-surface border-line',
+    row:        'bg-surface hover:bg-canvas border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line  text-ink',
+    modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
+    label:      'text-body',
+    skeleton:   'bg-subtle',
   };
 
   // ── STATE ──────────────────────────────────────────────────────────────────
@@ -219,18 +213,18 @@ const AdminBulkEmail = () => {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'Sent':      return 'bg-emerald-500/20 text-emerald-600';
-      case 'Scheduled': return 'bg-blue-500/20 text-blue-600';
-      case 'Sending':   return 'bg-amber-500/20 text-amber-600';
-      case 'PartiallySent': return 'bg-orange-500/20 text-orange-600';
-      case 'Failed':    return 'bg-red-500/20 text-red-500';
-      case 'Cancelled': return 'bg-slate-500/20 text-slate-500';
-      default:          return 'bg-slate-200 text-slate-500';
+      case 'Sent':      return 'bg-success-tint text-success';
+      case 'Scheduled': return 'bg-plum-tint text-plum';
+      case 'Sending':   return 'bg-warning-tint text-warning';
+      case 'PartiallySent': return 'bg-warning-tint text-warning';
+      case 'Failed':    return 'bg-danger-tint text-danger';
+      case 'Cancelled': return 'bg-line-strong text-muted';
+      default:          return 'bg-subtle text-muted';
     }
   };
 
   const totalPages = Math.ceil(totalCount / pageSize);
-  const modalBg    = isDark ? '#161616' : 'white';
+  const modalBg    = 'white';
 
   // ── RENDER ─────────────────────────────────────────────────────────────────
   return (
@@ -239,7 +233,6 @@ const AdminBulkEmail = () => {
       {/* ── HEADER ──────────────────────────────────────────────────────── */}
       <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-2xl font-bold">Bulk Email</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -252,8 +245,7 @@ const AdminBulkEmail = () => {
           </button>
           <button
             onClick={() => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); }}
-            className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-500
-              rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white"
+            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent"
           >
             <Mail className="w-4 h-4" /> Compose
           </button>
@@ -263,19 +255,19 @@ const AdminBulkEmail = () => {
       {/* ── STATS CARDS ─────────────────────────────────────────────────── */}
       <div className="px-8 pt-6 grid grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
         {[
-          { icon: <Send className="w-4 h-4 text-fuchsia-500" />,  bg: isDark ? 'bg-fuchsia-500/10' : 'bg-fuchsia-50', label: 'Emails Sent',         value: isLoadingStats ? null : stats?.totalEmailsSent ?? 0 },
-          { icon: <Users className="w-4 h-4 text-blue-500" />,    bg: isDark ? 'bg-blue-500/10'    : 'bg-blue-50',    label: 'Recipients Sent To',   value: isLoadingStats ? null : stats?.totalRecipientsReached ?? 0 },
-          { icon: <CheckCircle className="w-4 h-4 text-emerald-500" />, bg: isDark ? 'bg-emerald-500/10' : 'bg-emerald-50', label: 'Success Rate', value: isLoadingStats ? null : `${stats?.successRate ?? 0}%` },
-          { icon: <Clock className="w-4 h-4 text-amber-500" />,   bg: isDark ? 'bg-amber-500/10'   : 'bg-amber-50',   label: 'Scheduled',            value: isLoadingStats ? null : stats?.totalScheduled ?? 0 },
+          { icon: <Send className="w-4 h-4 text-plum" />,  bg: 'bg-plum-tint', label: 'Emails Sent',         value: isLoadingStats ? null : stats?.totalEmailsSent ?? 0 },
+          { icon: <Users className="w-4 h-4 text-plum" />,    bg: 'bg-plum-tint',    label: 'Recipients Sent To',   value: isLoadingStats ? null : stats?.totalRecipientsReached ?? 0 },
+          { icon: <CheckCircle className="w-4 h-4 text-success" />, bg: 'bg-success-tint', label: 'Success Rate', value: isLoadingStats ? null : `${stats?.successRate ?? 0}%` },
+          { icon: <Clock className="w-4 h-4 text-warning" />,   bg: 'bg-warning-tint',   label: 'Scheduled',            value: isLoadingStats ? null : stats?.totalScheduled ?? 0 },
         ].map((card, i) => (
-          <div key={i} className={`border rounded-2xl p-5 ${t.card}`}>
+          <div key={i} className={`border rounded-lg p-5 ${t.card}`}>
             <div className="flex items-center gap-3 mb-2">
               <div className={`p-2 rounded-lg ${card.bg}`}>{card.icon}</div>
-              <span className={`text-xs font-bold uppercase tracking-widest ${t.subtext}`}>{card.label}</span>
+              <span className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>{card.label}</span>
             </div>
             {card.value === null
               ? <div className={`h-7 w-20 rounded animate-pulse ${t.skeleton}`} />
-              : <p className="text-2xl font-black">{card.value}</p>
+              : <p className="text-2xl font-semibold">{card.value}</p>
             }
           </div>
         ))}
@@ -312,7 +304,7 @@ const AdminBulkEmail = () => {
         {isLoadingHistory ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />
+              <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />
             ))}
           </div>
         ) : history.length === 0 ? (
@@ -321,7 +313,7 @@ const AdminBulkEmail = () => {
             <p className={t.subtext}>No emails sent yet</p>
             <button
               onClick={() => setShowCompose(true)}
-              className="mt-4 text-fuchsia-600 text-sm font-bold uppercase tracking-widest"
+              className="mt-4 text-plum text-sm font-bold uppercase tracking-[0.08em]"
             >
               Compose your first email
             </button>
@@ -331,27 +323,23 @@ const AdminBulkEmail = () => {
             {history.map(email => (
               <div
                 key={email.id}
-                className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${t.row}`}
+                className={`flex items-center gap-4 p-4 rounded-lg border transition-all ${t.row}`}
               >
-                <div className={`p-2.5 rounded-xl shrink-0 ${isDark ? 'bg-fuchsia-500/10' : 'bg-fuchsia-50'}`}>
-                  <Mail className="w-4 h-4 text-fuchsia-500" />
+                <div className={`p-2.5 rounded-lg shrink-0 bg-plum-tint`}>
+                  <Mail className="w-4 h-4 text-plum" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <p className="font-bold text-sm truncate">{email.subject}</p>
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(email.status)}`}>
+                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${statusBadge(email.status)}`}>
                       {STATUS_LABELS[email.status] ?? email.status}
                     </span>
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                      isDark ? 'bg-white/10 text-zinc-400' : 'bg-slate-100 text-slate-500'
-                    }`}>
+                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-subtle text-muted`}>
                       {email.targetGroup}
                     </span>
                     {/* Image indicator */}
                     {!!email.imageUrl && (
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                        isDark ? 'bg-blue-500/10 text-blue-400' : 'bg-blue-50 text-blue-500'
-                      }`}>
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex items-center gap-1 bg-plum-tint text-plum`}>
                         <ImageIcon className="w-2.5 h-2.5" /> Image
                       </span>
                     )}
@@ -363,7 +351,7 @@ const AdminBulkEmail = () => {
                     {email.successCount > 0 && (
                       <>
                         <span className={t.mutedtext}>·</span>
-                        <span className="text-emerald-500 flex items-center gap-1">
+                        <span className="text-success flex items-center gap-1">
                           <CheckCircle className="w-3 h-3" /> {email.successCount} sent
                         </span>
                       </>
@@ -371,7 +359,7 @@ const AdminBulkEmail = () => {
                     {email.failedCount > 0 && (
                       <>
                         <span className={t.mutedtext}>·</span>
-                        <span className="text-red-500 flex items-center gap-1">
+                        <span className="text-danger flex items-center gap-1">
                           <XCircle className="w-3 h-3" /> {email.failedCount} failed
                         </span>
                       </>
@@ -379,7 +367,7 @@ const AdminBulkEmail = () => {
                     {email.status === 'Sending' && (
                       <>
                         <span className={t.mutedtext}>·</span>
-                        <span className="text-amber-500 flex items-center gap-1">
+                        <span className="text-warning flex items-center gap-1">
                           <Clock className="w-3 h-3" />{' '}
                           {Math.max(0, email.totalRecipients - email.successCount - email.failedCount)} waiting
                         </span>
@@ -400,7 +388,7 @@ const AdminBulkEmail = () => {
                       </>}
                   </div>
                   {!!email.errorMessage && (
-                    <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-danger mt-1 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" /> {email.errorMessage}
                     </p>
                   )}
@@ -408,7 +396,7 @@ const AdminBulkEmail = () => {
                 {email.status === 'Scheduled' && (
                   <button
                     onClick={() => setCancelTarget(email)}
-                    className={`p-2 rounded-lg transition-colors shrink-0 ${t.btnGhost} hover:bg-red-500/20`}
+                    className={`p-2 rounded-lg transition-colors shrink-0 ${t.btnGhost} hover:bg-danger-tint`}
                     title="Cancel scheduled email"
                   >
                     <Trash2 className={`w-4 h-4 ${t.subtext}`} />
@@ -446,8 +434,8 @@ const AdminBulkEmail = () => {
       {/* ── COMPOSE MODAL ───────────────────────────────────────────────── */}
       {!!showCompose && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowCompose(false)} />
-          <div className={`relative rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
+          <div className="absolute inset-0 bg-night/70" onClick={() => setShowCompose(false)} />
+          <div className={`relative rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
 
             {/* Modal header */}
             <div
@@ -455,7 +443,7 @@ const AdminBulkEmail = () => {
               style={{ background: modalBg }}
             >
               <h3 className="font-bold text-lg flex items-center gap-2">
-                <Mail className="w-5 h-5 text-fuchsia-500" /> Compose Email
+                <Mail className="w-5 h-5 text-plum" /> Compose Email
               </h3>
               <button onClick={() => setShowCompose(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
                 <X className="w-4 h-4" />
@@ -466,7 +454,7 @@ const AdminBulkEmail = () => {
 
               {/* Subject */}
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
                   Subject *
                 </label>
                 <input
@@ -474,26 +462,26 @@ const AdminBulkEmail = () => {
                   value={form.subject}
                   onChange={e => setForm(p => ({ ...p, subject: e.target.value }))}
                   placeholder="e.g. Sunday Service Reminder"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                 />
               </div>
 
               {/* Target Group */}
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
                   Send To *
                 </label>
                 <div
-                  className="relative flex rounded-2xl p-1"
-                  style={{ background: isDark ? 'rgba(255,255,255,0.05)' : '#f1f5f9' }}
+                  className="relative flex rounded-lg p-1"
+                  style={{ background: '#f1f5f9' }}
                 >
                   <div
-                    className="absolute top-1 bottom-1 rounded-xl shadow-sm transition-all duration-300"
+                    className="absolute top-1 bottom-1 rounded-lg transition-all duration-300"
                     style={{
                       width:       `calc(${100 / TARGET_GROUPS.length}% - 4px)`,
                       transform:   `translateX(calc(${TARGET_GROUPS.indexOf(form.targetGroup as TargetGroup) * 100}% + ${TARGET_GROUPS.indexOf(form.targetGroup as TargetGroup) * 4}px))`,
-                      background:  isDark ? '#2a2a2a' : 'white',
-                      border:      `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : '#e2e8f0'}`,
+                      background:  'white',
+                      border:      `1px solid #e2e8f0`,
                     }}
                   />
                   {TARGET_GROUPS.map(group => (
@@ -501,10 +489,10 @@ const AdminBulkEmail = () => {
                       key={group}
                       type="button"
                       onClick={() => setForm(p => ({ ...p, targetGroup: group }))}
-                      className={`relative z-10 flex-1 py-2.5 text-xs font-semibold rounded-xl transition-colors duration-300 ${
+                      className={`relative z-10 flex-1 py-2.5 text-xs font-semibold rounded-lg transition-colors duration-300 ${
                         form.targetGroup === group
-                          ? isDark ? 'text-white' : 'text-slate-900'
-                          : isDark ? 'text-zinc-500' : 'text-slate-400'
+                          ? 'text-ink'
+                          : 'text-muted'
                       }`}
                     >
                       {group}
@@ -516,7 +504,7 @@ const AdminBulkEmail = () => {
               {/* Custom emails */}
               {form.targetGroup === 'Custom' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
                     Email Addresses *
                   </label>
                   <textarea
@@ -524,7 +512,7 @@ const AdminBulkEmail = () => {
                     value={form.customEmails}
                     onChange={e => setForm(p => ({ ...p, customEmails: e.target.value }))}
                     placeholder="john@example.com, jane@example.com"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`}
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`}
                   />
                   <p className={`text-xs mt-1 ${t.label}`}>Separate multiple emails with commas</p>
                 </div>
@@ -533,8 +521,8 @@ const AdminBulkEmail = () => {
               {/* Message body */}
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className={`text-xs font-bold uppercase tracking-widest ${t.label}`}>Message *</label>
-                  <span className={`text-xs ${charCount > 5000 ? 'text-red-500' : t.label}`}>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] ${t.label}`}>Message *</label>
+                  <span className={`text-xs ${charCount > 5000 ? 'text-danger' : t.label}`}>
                     {charCount} characters
                   </span>
                 </div>
@@ -546,7 +534,7 @@ const AdminBulkEmail = () => {
                     setCharCount(e.target.value.length);
                   }}
                   placeholder="Write your message here. Line breaks will be preserved in the email."
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`}
                 />
                 <p className={`text-xs mt-1 ${t.label}`}>
                   Your message will be wrapped in the GFM branded email template automatically.
@@ -555,7 +543,7 @@ const AdminBulkEmail = () => {
 
               {/* ── IMAGE UPLOAD (replaces Image URL input) ───────────── */}
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
                   Email Image <span className={`normal-case font-normal ${t.mutedtext}`}>(optional)</span>
                 </label>
                 <ImageUpload purpose="email"
@@ -575,20 +563,20 @@ const AdminBulkEmail = () => {
                   onClick={() => setIsScheduled(p => !p)}
                 >
                   <div className={`w-11 h-6 rounded-full transition-colors ${
-                    isScheduled ? 'bg-fuchsia-600' : isDark ? 'bg-white/10' : 'bg-slate-200'
+                    isScheduled ? 'bg-plum' : 'bg-subtle'
                   }`}>
-                    <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${
+                    <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform ${
                       isScheduled ? 'translate-x-5' : 'translate-x-0.5'
                     }`} />
                   </div>
                   <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Calendar className="w-4 h-4 text-fuchsia-500" />
+                    <Calendar className="w-4 h-4 text-plum" />
                     Schedule for later
                   </span>
                 </div>
                 {!!isScheduled && (
                   <div className="mt-3">
-                    <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                    <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
                       Send Date & Time *
                     </label>
                     <input
@@ -596,7 +584,7 @@ const AdminBulkEmail = () => {
                       value={form.scheduledAt ?? ''}
                       min={lagosInputNow(60000)}
                       onChange={e => setForm(p => ({ ...p, scheduledAt: e.target.value }))}
-                      className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                      className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                     />
                   </div>
                 )}
@@ -617,8 +605,7 @@ const AdminBulkEmail = () => {
               <button
                 onClick={handleSend}
                 disabled={isSending}
-                className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500
-                  disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2"
+                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2"
               >
                 {!!isSending && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {isScheduled
@@ -634,9 +621,9 @@ const AdminBulkEmail = () => {
       {/* ── CANCEL CONFIRM MODAL ────────────────────────────────────────── */}
       {!!cancelTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setCancelTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
+          <div className="absolute inset-0 bg-night/70" onClick={() => setCancelTarget(null)} />
+          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
+            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Cancel scheduled email?</h3>
             <p className={`text-sm mb-6 ${t.subtext}`}>
               "{cancelTarget.subject}" will be cancelled and not sent.
@@ -648,7 +635,7 @@ const AdminBulkEmail = () => {
               <button
                 onClick={handleCancel}
                 disabled={isCancelling}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
               >
                 {!!isCancelling && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Cancel Email
@@ -661,12 +648,12 @@ const AdminBulkEmail = () => {
       {/* ── PREVIEW MODAL ───────────────────────────────────────────────── */}
       {!!previewOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setPreviewOpen(false)} />
-          <div className={`relative rounded-2xl w-full max-w-2xl shadow-2xl border ${t.modal}`}>
+          <div className="absolute inset-0 bg-night/70" onClick={() => setPreviewOpen(false)} />
+          <div className={`relative rounded-lg w-full max-w-2xl border ${t.modal}`}>
 
             <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border}`}>
               <h3 className="font-bold text-lg flex items-center gap-2">
-                <Mail className="w-5 h-5 text-fuchsia-500" /> Email Preview
+                <Mail className="w-5 h-5 text-plum" /> Email Preview
               </h3>
               <button onClick={() => setPreviewOpen(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
                 <X className="w-4 h-4" />
@@ -676,7 +663,7 @@ const AdminBulkEmail = () => {
             <div className="p-6 max-h-[70vh] overflow-y-auto space-y-4">
 
               {/* Simulated email card */}
-              <div className="rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <div className="rounded-lg overflow-hidden border border-line bg-surface">
 
                 {/* Email header — matches actual sent email */}
                 <div style={{ background: 'linear-gradient(135deg,#a21caf,#7c3aed)', padding: '24px 32px', textAlign: 'center' }}>
@@ -731,7 +718,7 @@ const AdminBulkEmail = () => {
             <div className={`px-6 py-4 border-t ${t.border} flex justify-end`}>
               <button
                 onClick={() => setPreviewOpen(false)}
-                className="px-4 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold"
+                className="px-4 py-2 rounded-lg bg-plum hover:bg-plum-hover text-on-accent text-sm font-bold"
               >
                 Close Preview
               </button>

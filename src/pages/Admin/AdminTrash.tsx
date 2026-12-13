@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { trashApi, type TrashItemDto } from '../../api/trashApi';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDateTime } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 
@@ -26,15 +25,14 @@ const TYPES: { value: string; label: string }[] = [
  * Only "Delete forever" removes the record and its uploaded files.
  */
 export default function AdminTrash() {
-  const { isDark } = useAdminTheme();
   const t = {
-    bg:        isDark ? 'bg-[#0d0d0d] text-white' : 'bg-slate-50 text-slate-900',
-    border:    isDark ? 'border-white/5'          : 'border-slate-200',
-    subtext:   isDark ? 'text-zinc-400'           : 'text-slate-500',
-    input:     isDark ? 'bg-zinc-900 border-zinc-700 text-white' : 'bg-white border-slate-200 text-slate-900',
-    row:       isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:  isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    skeleton:  isDark ? 'bg-white/3' : 'bg-slate-200',
+    bg:        'bg-canvas text-ink',
+    border:    'border-line',
+    subtext:   'text-muted',
+    input:     'bg-surface border-control text-ink',
+    row:       'bg-surface hover:bg-canvas border-line',
+    btnGhost:  'bg-subtle hover:bg-line',
+    skeleton:  'bg-subtle',
   };
 
   const [type, setType] = useState('');
@@ -93,7 +91,6 @@ export default function AdminTrash() {
     <div className={`min-h-screen font-sans ${t.bg}`}>
       <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between gap-3`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-2xl font-bold">Recently deleted</h1>
           <p className={`text-sm mt-1 ${t.subtext}`}>Restore anything deleted by mistake. Delete forever also removes its files.</p>
         </div>
@@ -110,12 +107,12 @@ export default function AdminTrash() {
 
       <div className="px-4 sm:px-8 py-6 space-y-2">
         {isLoading ? (
-          [0, 1, 2].map(i => <div key={i} className={`h-16 rounded-xl animate-pulse ${t.skeleton}`} />)
+          [0, 1, 2].map(i => <div key={i} className={`h-16 rounded-lg animate-pulse ${t.skeleton}`} />)
         ) : items.length === 0 ? (
           <p className={`text-sm py-12 text-center ${t.subtext}`}>Nothing has been deleted.</p>
         ) : (
           items.map(item => (
-            <div key={keyOf(item)} className={`flex items-center justify-between gap-4 border rounded-xl px-4 py-3 ${t.row}`}>
+            <div key={keyOf(item)} className={`flex items-center justify-between gap-4 border rounded-lg px-4 py-3 ${t.row}`}>
               <div className="min-w-0">
                 <p className="font-semibold truncate">{item.title}</p>
                 <p className={`text-xs ${t.subtext}`}>
@@ -128,7 +125,7 @@ export default function AdminTrash() {
                   <RotateCcw className="w-3.5 h-3.5" /> Restore
                 </button>
                 <button onClick={() => deleteForever(item)} disabled={busyKey === keyOf(item)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-red-500/10 hover:bg-red-500/20 disabled:opacity-50">
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-danger bg-danger-tint hover:bg-danger-tint disabled:opacity-50">
                   <Trash2 className="w-3.5 h-3.5" /> Delete forever
                 </button>
               </div>

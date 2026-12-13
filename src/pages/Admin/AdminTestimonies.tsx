@@ -4,33 +4,29 @@ import { testimonyApi } from '../../api/testimonyApi';
 import type { TestimonyDto } from '../../types';
 import type { TestimonyStatus } from '../../enums';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 
 const STATUS_COLORS: Record<string, string> = {
-  Pending:  'bg-amber-500/20 text-amber-600',
-  Approved: 'bg-emerald-500/20 text-emerald-600',
-  Rejected: 'bg-red-500/20 text-red-500',
+  Pending:  'bg-warning-tint text-warning',
+  Approved: 'bg-success-tint text-success',
+  Rejected: 'bg-danger-tint text-danger',
 };
 
 const AdminTestimonies = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:       isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:   isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:  isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext:isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    rowActive:isDark ? 'bg-fuchsia-500/10 border-fuchsia-500/20' : 'bg-fuchsia-50 border-fuchsia-300',
-    rowIdle:  isDark ? 'border-transparent hover:bg-white/4'     : 'border-transparent hover:bg-white',
-    card:     isDark ? 'bg-white/4 border-white/5'    : 'bg-white border-slate-200',
-    btnGhost: isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:    isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    skeleton: isDark ? 'bg-white/3'                   : 'bg-slate-200',
+    bg:       'bg-canvas text-ink',
+    border:   'border-line',
+    subtext:  'text-muted',
+    mutedtext:'text-muted',
+    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    rowActive:'bg-plum-tint border-plum',
+    rowIdle:  'border-transparent hover:bg-surface',
+    card:     'bg-surface border-line',
+    btnGhost: 'bg-subtle hover:bg-line',
+    modal:    'bg-surface border-line text-ink',
+    skeleton: 'bg-subtle',
   };
 
   const [testimonies, setTestimonies]     = useState<TestimonyDto[]>([]);
@@ -101,7 +97,6 @@ const AdminTestimonies = () => {
       {/* Header */}
       <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-2xl font-bold">Testimonies</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -123,8 +118,8 @@ const AdminTestimonies = () => {
         <div className="flex gap-2">
           {(['all', 'Pending', 'Approved', 'Rejected'] as const).map(f => (
             <button key={f} onClick={() => setFilterStatus(f)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors ${
-                filterStatus === f ? 'bg-fuchsia-600 text-white' : `${t.btnGhost} ${t.subtext}`
+              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-[0.08em] transition-colors ${
+                filterStatus === f ? 'bg-plum text-on-accent' : `${t.btnGhost} ${t.subtext}`
               }`}>
               {f}
             </button>
@@ -138,7 +133,7 @@ const AdminTestimonies = () => {
           <div className="flex-1 overflow-y-auto p-4">
             {isLoading ? (
               <div className="space-y-2">
-                {[...Array(6)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />)}
+                {[...Array(6)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />)}
               </div>
             ) : testimonies.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
@@ -149,17 +144,17 @@ const AdminTestimonies = () => {
               <div className="space-y-2">
                 {testimonies.map(tt => (
                   <button key={tt.id} onClick={() => setSelected(tt)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left p-4 rounded-lg border transition-all duration-150 ${
                       selected?.id === tt.id ? t.rowActive : t.rowIdle
                     }`}>
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <span className="font-bold text-sm">{tt.name}</span>
-                      <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_COLORS[tt.status] ?? 'bg-slate-200 text-slate-500'}`}>
+                      <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_COLORS[tt.status] ?? 'bg-subtle text-muted'}`}>
                         {tt.status}
                       </span>
                     </div>
                     <p className={`text-xs truncate mb-2 ${t.subtext}`}>{tt.content}</p>
-                    <span className={`text-[10px] flex items-center gap-1 ${t.mutedtext}`}>
+                    <span className={`text-xs flex items-center gap-1 ${t.mutedtext}`}>
                       <Clock className="w-3 h-3" />
                       {formatDate(tt.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
@@ -193,7 +188,7 @@ const AdminTestimonies = () => {
               <div>
                 <h2 className="font-bold text-lg">{selected.name}</h2>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${STATUS_COLORS[selected.status]}`}>
+                  <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${STATUS_COLORS[selected.status]}`}>
                     {selected.status}
                   </span>
                   <span className={`text-xs ${t.subtext}`}>
@@ -207,8 +202,8 @@ const AdminTestimonies = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto px-8 py-6">
-              <div className={`rounded-xl p-5 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>Testimony</p>
+              <div className={`rounded-lg p-5 border ${t.card}`}>
+                <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>Testimony</p>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.content}</p>
               </div>
             </div>
@@ -216,25 +211,25 @@ const AdminTestimonies = () => {
             <div className={`px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
               {selected.status !== 'Approved' && (
                 <button onClick={() => updateStatus(selected.id, 'Approved')} disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 text-white">
+                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 text-on-accent">
                   {isUpdating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                   Approve
                 </button>
               )}
               {selected.status !== 'Rejected' && (
                 <button onClick={() => updateStatus(selected.id, 'Rejected')} disabled={isUpdating}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 hover:bg-red-500/20 hover:text-red-500 ${t.btnGhost} ${t.subtext}`}>
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
                   Reject
                 </button>
               )}
               {selected.status !== 'Pending' && (
                 <button onClick={() => updateStatus(selected.id, 'Pending')} disabled={isUpdating}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors disabled:opacity-50 ${t.btnGhost} ${t.subtext}`}>
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${t.btnGhost} ${t.subtext}`}>
                   Set Pending
                 </button>
               )}
               <button onClick={() => setDeleteTarget(selected)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors ml-auto hover:bg-red-500/20 hover:text-red-500 ${t.btnGhost} ${t.subtext}`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ml-auto hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
                 <Trash2 className="w-4 h-4" /> Delete
               </button>
             </div>
@@ -245,15 +240,15 @@ const AdminTestimonies = () => {
       {/* Delete confirm */}
       {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
+          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
+          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
+            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Delete testimony?</h3>
             <p className={`text-sm mb-6 ${t.subtext}`}>It will move to Recently deleted, where you can restore it.</p>
             <div className="flex gap-3">
               <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
               <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white">
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent">
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>
             </div>

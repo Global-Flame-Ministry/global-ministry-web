@@ -6,7 +6,6 @@ import { heroApi } from '../../api/heroApi';
 import ClipPlayer from '../../components/ClipPlayer';
 import ContentBlockEditor from '../../components/ContentBlockEditor';
 import { buildBlockDtos, type EditorBlock } from '../../components/blog/contentBlocks';
-import { useAdminTheme } from '../../context/adminTheme';
 import type { HeroSlide } from '../../types';
 import { getErrorMessage } from '../../utils/apiError';
 
@@ -24,7 +23,6 @@ const toEditorBlocks = (slide: HeroSlide): EditorBlock[] =>
     }));
 
 const AdminClipWriteUp: React.FC = () => {
-  const { isDark } = useAdminTheme();
   const { id: idParam } = useParams<{ id: string }>();
 
   const [clip, setClip] = useState<HeroSlide | null>(null);
@@ -32,8 +30,8 @@ const AdminClipWriteUp: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
 
-  const bg = isDark ? 'bg-[#0d0d0d] text-white' : 'bg-slate-50 text-slate-900';
-  const border = isDark ? 'border-white/10' : 'border-slate-200';
+  const bg = 'bg-canvas text-ink';
+  const border = 'border-line';
 
   const applyClip = useCallback((slide: HeroSlide) => {
     setClip(slide);
@@ -101,7 +99,7 @@ const AdminClipWriteUp: React.FC = () => {
   if (!clip) {
     return (
       <div className={`min-h-screen ${bg} flex items-center justify-center`}>
-        <Loader className="h-8 w-8 animate-spin text-[#a21caf]" />
+        <Loader className="h-8 w-8 animate-spin text-plum" />
       </div>
     );
   }
@@ -110,10 +108,10 @@ const AdminClipWriteUp: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      <div className={`rounded-3xl border ${border} bg-white/90 p-6 shadow-sm`}>
+      <div className={`rounded-lg border ${border} bg-surface p-6 `}>
         <Link
           to="/admin/hero-slides"
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-[#a21caf] transition-colors mb-6"
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-muted hover:text-plum transition-colors mb-6"
         >
           ← Back to clips
         </Link>
@@ -121,17 +119,17 @@ const AdminClipWriteUp: React.FC = () => {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <div>
             <div className="sticky top-6">
-              <h1 className="text-2xl font-bold text-[#111827] mb-1">{clip.title || 'Untitled clip'}</h1>
-              <p className="text-sm text-slate-500 mb-4">Write-up for the public clip page.</p>
+              <h1 className="text-2xl font-bold text-ink mb-1">{clip.title || 'Untitled clip'}</h1>
+              <p className="text-sm text-muted mb-4">Write-up for the public clip page.</p>
               <ClipPlayer src={clip.url} title={clip.title} />
               {!!clip.slug && (
-                <p className="mt-3 text-xs text-slate-500">
+                <p className="mt-3 text-xs text-muted">
                   Public URL:{' '}
                   <a
                     href={`/clips/${clip.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-[#a21caf] hover:underline"
+                    className="font-semibold text-plum hover:underline"
                   >
                     /clips/{clip.slug}
                   </a>
@@ -154,7 +152,7 @@ const AdminClipWriteUp: React.FC = () => {
                 type="button"
                 onClick={save}
                 disabled={isSaving || isUploading}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#a21caf] px-6 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-[#7c3aed] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-plum px-6 py-3 text-sm font-semibold uppercase tracking-[0.15em] text-on-accent transition hover:bg-plum-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSaving ? 'Saving…' : 'Save write-up'}
               </button>

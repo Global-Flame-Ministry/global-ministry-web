@@ -8,7 +8,6 @@ import {
 import { sermonApi, type CreateSermonDto, type UpdateSermonDto } from '../../api/sermonApi';
 import type { SermonDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import AudioUpload from '../../components/AudioUpload';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toDateInputValue } from '../../utils/dates';
@@ -23,25 +22,20 @@ const emptyForm = (): CreateSermonDto => ({
 });
 
 const AdminSermons = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'  : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'            : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'             : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'             : 'text-slate-400',
-    input:      isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:        isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    modalInput: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-fuchsia-500'
-      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-fuchsia-500',
-    label:      isDark ? 'text-zinc-400' : 'text-slate-600',
-    toggle:     isDark ? 'bg-white/10'  : 'bg-slate-200',
-    skeleton:   isDark ? 'bg-white/3'   : 'bg-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:        'bg-surface hover:bg-canvas border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line text-ink',
+    modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
+    label:      'text-body',
+    toggle:     'bg-subtle',
+    skeleton:   'bg-subtle',
   };
 
   const [sermons, setSermons]                 = useState<SermonDto[]>([]);
@@ -192,7 +186,6 @@ const AdminSermons = () => {
       <div className={`px-4 sm:px-8 pt-6 sm:pt-8 pb-4 sm:pb-6 border-b ${t.border}
         flex items-center justify-between gap-3`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
           <h1 className="text-xl sm:text-2xl font-bold">Sermons</h1>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -202,9 +195,7 @@ const AdminSermons = () => {
           </button>
           <button
             onClick={openCreate}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-fuchsia-600
-              hover:bg-fuchsia-500 rounded-lg text-xs sm:text-sm font-bold
-              uppercase tracking-widest transition-colors text-white whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">New Sermon</span>
@@ -259,7 +250,7 @@ const AdminSermons = () => {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-20 sm:h-24 rounded-xl ${t.skeleton}`} />
+              <div key={i} className={`animate-pulse h-20 sm:h-24 rounded-lg ${t.skeleton}`} />
             ))}
           </div>
         ) : sermons.length === 0 ? (
@@ -268,7 +259,7 @@ const AdminSermons = () => {
             <p className={t.subtext}>No sermons found</p>
             <button
               onClick={openCreate}
-              className="mt-4 text-fuchsia-600 text-sm font-bold uppercase tracking-widest"
+              className="mt-4 text-plum text-sm font-bold uppercase tracking-[0.08em]"
             >
               Add your first sermon
             </button>
@@ -276,12 +267,11 @@ const AdminSermons = () => {
         ) : (
           <div className="space-y-3">
             {sermons.map(sermon => (
-              <div key={sermon.id} className={`rounded-xl border transition-all p-3 sm:p-4 ${t.row}`}>
+              <div key={sermon.id} className={`rounded-lg border transition-all p-3 sm:p-4 ${t.row}`}>
                 <div className="flex items-start gap-3">
 
                   {/* Sermon thumbnail — object-top to show faces */}
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden
-                    bg-slate-200 shrink-0">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-subtle shrink-0">
                     {sermon.imageUrl ? (
                       <img
                         src={sermon.imageUrl}
@@ -297,8 +287,7 @@ const AdminSermons = () => {
 
                   {/* Speaker avatar */}
                   {!!sermon.speakerImageUrl && (
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden
-                      border-2 border-fuchsia-500/30 shrink-0 hidden sm:block">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-plum shrink-0 hidden sm:block">
                       <img
                         src={sermon.speakerImageUrl}
                         alt={sermon.speaker}
@@ -313,21 +302,19 @@ const AdminSermons = () => {
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-sm truncate">{sermon.title}</p>
                         <div className="flex flex-wrap gap-1.5 mt-1">
-                          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                          <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
                             sermon.isPublished
-                              ? 'bg-emerald-500/20 text-emerald-600'
-                              : 'bg-amber-500/20 text-amber-600'
+                              ? 'bg-success-tint text-success'
+                              : 'bg-warning-tint text-warning'
                           }`}>
                             {sermon.isPublished ? 'Published' : 'Draft'}
                           </span>
                           {!!sermon.isFeatured && (
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 
-                              rounded-full bg-amber-500/20 text-amber-600">
+                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-warning-tint text-warning">
                               Featured
                             </span>
                           )}
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 
-                            rounded-full bg-indigo-500/20 text-indigo-600">
+                          <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-plum-tint text-plum">
                             {enumLabel(sermon.category, SERMON_CATEGORY_LABELS)}
                           </span>
                         </div>
@@ -340,7 +327,7 @@ const AdminSermons = () => {
                           title={sermon.isFeatured ? 'Remove from home page' : 'Feature on home page'}
                         >
                           <Star className={`w-4 h-4 ${sermon.isFeatured 
-                            ? 'text-amber-500 fill-amber-500' 
+                            ? 'text-warning fill-warning' 
                             : t.subtext}`} 
                           />
                         </button>
@@ -361,7 +348,7 @@ const AdminSermons = () => {
                         </button>
                         <button
                           onClick={() => setDeleteTarget(sermon)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-red-500/20`}
+                          className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-danger-tint`}
                         >
                           <Trash2 className={`w-4 h-4 ${t.subtext}`} />
                         </button>
@@ -380,12 +367,12 @@ const AdminSermons = () => {
                     {/* Media indicators */}
                     <div className="flex items-center gap-3 mt-1.5">
                       {!!sermon.videoUrl && (
-                        <span className={`flex items-center gap-1 text-[10px] font-bold ${t.mutedtext}`}>
+                        <span className={`flex items-center gap-1 text-xs font-bold ${t.mutedtext}`}>
                           <Play className="w-3 h-3" /> Video
                         </span>
                       )}
                       {!!sermon.audioUrl && (
-                        <span className={`flex items-center gap-1 text-[10px] font-bold ${t.mutedtext}`}>
+                        <span className={`flex items-center gap-1 text-xs font-bold ${t.mutedtext}`}>
                           <Music className="w-3 h-3" /> Audio
                         </span>
                       )}
@@ -425,14 +412,14 @@ const AdminSermons = () => {
       {/* ── CREATE / EDIT MODAL ── */}
       {!!showForm && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-t-2xl sm:rounded-2xl w-full sm:max-w-2xl shadow-2xl
+          <div className="absolute inset-0 bg-night/70" onClick={() => setShowForm(false)} />
+          <div className={`relative rounded-t-2xl sm:rounded-lg w-full sm:max-w-2xl 
             max-h-[90vh] overflow-y-auto border ${t.modal}`}>
 
             <div
               className={`flex items-center justify-between px-5 sm:px-6 py-4 border-b
                 ${t.border} sticky top-0 z-10`}
-              style={{ background: isDark ? '#161616' : 'white' }}
+              style={{ background: 'white' }}
             >
               <h3 className="font-bold text-lg">{editing ? 'Edit Sermon' : 'New Sermon'}</h3>
               <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
@@ -442,41 +429,41 @@ const AdminSermons = () => {
 
             <div className="px-5 sm:px-6 py-5 space-y-5">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Title *</label>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Title *</label>
                 <input
                   type="text"
                   value={form.title}
                   onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. Sounds of the Spirit"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Speaker *</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Speaker *</label>
                   <input
                     type="text"
                     value={form.speaker}
                     onChange={e => setForm(p => ({ ...p, speaker: e.target.value }))}
                     placeholder="Apostle Danjuma Musa"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                   />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Series</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Series</label>
                   <input
                     type="text"
                     value={form.series}
                     onChange={e => setForm(p => ({ ...p, series: e.target.value }))}
                     placeholder="e.g. Firm Foundation"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                   />
                 </div>
               </div>
 
               <div>
-  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
     Series Theme <span className={t.mutedtext}>(optional)</span>
   </label>
   <input
@@ -484,7 +471,7 @@ const AdminSermons = () => {
     value={form.theme ?? ''}
     onChange={e => setForm(p => ({ ...p, theme: e.target.value }))}
     placeholder="e.g. Rivers of Living Water"
-    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
   />
   <p className={`text-xs mt-1 ${t.mutedtext}`}>
     Shown as a subtitle under the series name across the site.
@@ -493,20 +480,20 @@ const AdminSermons = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Sermon Date *</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Sermon Date *</label>
                   <input
                     type="date"
                     value={form.sermonDate}
                     onChange={e => setForm(p => ({ ...p, sermonDate: e.target.value }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                   />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Category *</label>
+                  <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Category *</label>
                   <select
                     value={form.category}
                     onChange={e => setForm(p => ({ ...p, category: e.target.value as 'Conference' | 'PowerService' | 'MorningGlory' }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                   >
                     <option value="Conference">Conference</option>
                     <option value="PowerService">Power Service</option>
@@ -519,8 +506,8 @@ const AdminSermons = () => {
                     onClick={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}
                   >
                     <div className={`w-11 h-6 rounded-full transition-colors
-                      ${form.isPublished ? 'bg-fuchsia-600' : t.toggle}`}>
-                      <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform
+                      ${form.isPublished ? 'bg-plum' : t.toggle}`}>
+                      <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform
                         ${form.isPublished ? 'translate-x-5' : 'translate-x-0.5'}`} />
                     </div>
                     <span className={`text-sm ${t.subtext}`}>
@@ -534,8 +521,8 @@ const AdminSermons = () => {
                     onClick={() => setForm(p => ({ ...p, isFeatured: !p.isFeatured }))}
                   >
                     <div className={`w-11 h-6 rounded-full transition-colors
-                      ${form.isFeatured ? 'bg-amber-500' : t.toggle}`}>
-                      <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform
+                      ${form.isFeatured ? 'bg-warning' : t.toggle}`}>
+                      <div className={`w-5 h-5 bg-surface rounded-full mt-0.5 transition-transform
                         ${form.isFeatured ? 'translate-x-5' : 'translate-x-0.5'}`} />
                     </div>
                     <span className={`text-sm ${t.subtext}`}>
@@ -546,13 +533,13 @@ const AdminSermons = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Description</label>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>Description</label>
                 <textarea
                   rows={3}
                   value={form.description}
                   onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
                   placeholder="Brief summary of the sermon..."
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`}
                 />
               </div>
 
@@ -569,7 +556,7 @@ const AdminSermons = () => {
               />
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold uppercase tracking-[0.08em] mb-1.5 block ${t.label}`}>
                   <Play className="w-3.5 h-3.5 inline mr-1" /> Video URL
                 </label>
                 <input
@@ -577,7 +564,7 @@ const AdminSermons = () => {
                   value={form.videoUrl}
                   onChange={e => setForm(p => ({ ...p, videoUrl: e.target.value }))}
                   placeholder="https://youtube.com/embed/VIDEO_ID"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`}
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`}
                 />
                 <p className={`text-xs mt-1 ${t.mutedtext}`}>
                   Use YouTube embed URL: youtube.com/embed/VIDEO_ID
@@ -595,8 +582,8 @@ const AdminSermons = () => {
               )}
 
               {!!form.audioUrl && (
-                <div className={`p-4 rounded-xl border ${t.border} space-y-3`}>
-                  <p className={`text-xs font-bold uppercase tracking-widest ${t.subtext}`}>
+                <div className={`p-4 rounded-lg border ${t.border} space-y-3`}>
+                  <p className={`text-xs font-bold uppercase tracking-[0.08em] ${t.subtext}`}>
                     Audio Preview
                   </p>
                   <audio controls className="w-full">
@@ -605,8 +592,7 @@ const AdminSermons = () => {
                   <a
                     href={form.audioUrl}
                     download
-                    className="flex items-center gap-2 text-xs font-bold text-fuchsia-600
-                      hover:text-fuchsia-800 uppercase tracking-widest"
+                    className="flex items-center gap-2 text-xs font-bold text-plum hover:text-plum uppercase tracking-[0.08em]"
                   >
                     <Download className="w-3.5 h-3.5" /> Test Download
                   </a>
@@ -616,7 +602,7 @@ const AdminSermons = () => {
 
             <div
               className={`px-5 sm:px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}
-              style={{ background: isDark ? '#161616' : 'white' }}
+              style={{ background: 'white' }}
             >
               <button
                 onClick={() => setShowForm(false)}
@@ -627,8 +613,7 @@ const AdminSermons = () => {
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500
-                  disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2"
+                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2"
               >
                 {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 {editing ? 'Update Sermon' : 'Create Sermon'}
@@ -641,9 +626,9 @@ const AdminSermons = () => {
       {/* Delete Confirm */}
       {!!deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
+          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
+          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
+            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Delete sermon?</h3>
             <p className={`text-sm mb-6 ${t.subtext}`}>
               "{deleteTarget.title}" will move to Recently deleted, where you can restore it.
@@ -658,9 +643,7 @@ const AdminSermons = () => {
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600
-                  disabled:opacity-50 text-sm font-bold text-white
-                  flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
               >
                 {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Delete

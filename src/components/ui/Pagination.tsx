@@ -46,7 +46,7 @@ export function Pagination({ page, totalPages, onChange, className, label = 'Pag
                 aria-label={`Page ${p}`}
                 className={cn(
                   item,
-                  p === page ? 'border-plum bg-plum text-white' : 'border-line bg-surface text-ink hover:border-line-strong',
+                  p === page ? 'border-plum bg-plum text-on-accent' : 'border-line bg-surface text-ink hover:border-line-strong',
                 )}
               >
                 {p}

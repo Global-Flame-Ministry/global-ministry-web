@@ -8,7 +8,6 @@ import { contactApi } from '../../api/contactApi';
 import type { ContactDto } from '../../types';
 import type { ContactMessageStatus, ContactMessageType } from '../../enums';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 
@@ -37,22 +36,22 @@ const NEXT_STATUS: Record<string, { label: string; value: ContactMessageStatus }
 
 const statusBadge = (status: string) => {
   const map: Record<string, string> = {
-    New:       'bg-fuchsia-500/20 text-fuchsia-600 border border-fuchsia-500/30',
-    Read:      'bg-blue-500/20   text-blue-600   border border-blue-500/30',
-    Responded: 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30',
-    Closed:    'bg-slate-200 text-slate-500 border border-slate-300',
+    New:       'bg-plum-tint text-plum border border-plum',
+    Read:      'bg-plum-tint text-plum border border-plum',
+    Responded: 'bg-success-tint text-success border border-success',
+    Closed:    'bg-subtle text-muted border border-control',
   };
-  return map[status] ?? 'bg-slate-200 text-slate-500';
+  return map[status] ?? 'bg-subtle text-muted';
 };
 
 const typeBadge = (type: string) => {
   const map: Record<string, string> = {
-    General:     'bg-violet-500/20 text-violet-600',
-    JoinRequest: 'bg-amber-500/20  text-amber-600',
-    Counselling: 'bg-cyan-500/20   text-cyan-600',
-    Feedback:    'bg-rose-500/20   text-rose-600',
+    General:     'bg-plum-tint text-plum',
+    JoinRequest: 'bg-warning-tint text-warning',
+    Counselling: 'bg-plum-tint text-plum',
+    Feedback:    'bg-danger-tint text-danger',
   };
-  return map[type] ?? 'bg-slate-200 text-slate-500';
+  return map[type] ?? 'bg-subtle text-muted';
 };
 
 const formatDate = (iso: string) =>
@@ -61,23 +60,20 @@ const formatTime = (iso: string) =>
   lagosFormatTime(iso, 'en-US', { hour: '2-digit', minute: '2-digit' });
 
 const AdminContacts: React.FC = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:        isDark ? 'hover:bg-white/4 border-transparent'     : 'hover:bg-white border-transparent',
-    rowActive:  isDark ? 'bg-fuchsia-500/10 border-fuchsia-500/20' : 'bg-fuchsia-50 border-fuchsia-300',
-    card:       isDark ? 'bg-white/4 border-white/5'    : 'bg-white border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10' : 'bg-white border-slate-200 shadow-xl',
-    skeleton:   isDark ? 'bg-white/3'                   : 'bg-slate-100',
-    emptyIcon:  isDark ? 'bg-white/5 border-white/8'    : 'bg-slate-100 border-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:        'hover:bg-surface border-transparent',
+    rowActive:  'bg-plum-tint border-plum',
+    card:       'bg-surface border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line ',
+    skeleton:   'bg-subtle',
+    emptyIcon:  'bg-subtle border-line',
   };
 
   const [contacts, setContacts]         = useState<ContactDto[]>([]);
@@ -175,7 +171,7 @@ const AdminContacts: React.FC = () => {
       <div className={`px-4 sm:px-8 pt-8 pb-6 border-b ${t.border}`}>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Inbox</p>
+            <p className="text-xs font-bold uppercase tracking-[0.08em] text-plum mb-1">Inbox</p>
             <h1 className="text-2xl font-bold tracking-tight">Contact Messages</h1>
           </div>
           <div className="flex items-center gap-3">
@@ -185,7 +181,7 @@ const AdminContacts: React.FC = () => {
             {filterStatus !== '4' && (
               <button
                 onClick={() => setFilterStatus('4')}
-                className={`text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors ${t.btnGhost}`}
+                className={`text-xs font-bold uppercase tracking-[0.08em] px-3 py-1.5 rounded-lg transition-colors ${t.btnGhost}`}
               >
                 📦 View Archive
               </button>
@@ -193,7 +189,7 @@ const AdminContacts: React.FC = () => {
             {filterStatus === '4' && (
               <button
                 onClick={() => setFilterStatus('')}
-                className="text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg bg-fuchsia-100 text-fuchsia-600 transition-colors"
+                className="text-xs font-bold uppercase tracking-[0.08em] px-3 py-1.5 rounded-lg bg-plum-tint text-plum transition-colors"
               >
                 ← Back to Inbox
               </button>
@@ -252,7 +248,7 @@ const AdminContacts: React.FC = () => {
               </div>
             ) : contacts.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center px-8">
-                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 border ${t.emptyIcon}`}>
+                <div className={`w-16 h-16 rounded-lg flex items-center justify-center mb-4 border ${t.emptyIcon}`}>
                   <Inbox className={`w-8 h-8 ${t.mutedtext}`} />
                 </div>
                 <p className={`text-sm ${t.subtext}`}>No messages found</p>
@@ -266,10 +262,10 @@ const AdminContacts: React.FC = () => {
                       selected?.id === contact.id ? t.rowActive : t.row
                     }`}>
                     {contact.status === 'New' && (
-                      <span className="absolute top-4 right-4 w-2 h-2 rounded-full bg-fuchsia-500" />
+                      <span className="absolute top-4 right-4 w-2 h-2 rounded-full bg-plum" />
                     )}
                     <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <span className={`font-bold text-sm truncate ${contact.status === 'New' ? 'text-slate-900' : t.subtext}`}>
+                      <span className={`font-bold text-sm truncate ${contact.status === 'New' ? 'text-ink' : t.subtext}`}>
                         {contact.fullName}
                       </span>
                       <span className={`text-xs shrink-0 ${t.mutedtext}`}>{formatDate(contact.createdAt)}</span>
@@ -277,10 +273,10 @@ const AdminContacts: React.FC = () => {
                     <p className={`text-xs truncate mb-2 ${t.subtext}`}>{contact.email}</p>
                     <p className={`text-xs truncate mb-3 ${t.mutedtext}`}>{contact.message}</p>
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${statusBadge(contact.status)}`}>
+                      <span className={`text-xs font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full ${statusBadge(contact.status)}`}>
                         {contact.status}
                       </span>
-                      <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${typeBadge(contact.type)}`}>
+                      <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${typeBadge(contact.type)}`}>
                         {contact.type}
                       </span>
                     </div>
@@ -311,16 +307,16 @@ const AdminContacts: React.FC = () => {
         {!!selected && (
           <div
             className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10"
-            style={{ background: isDark ? '#0d0d0d' : '#f8fafc' }}
+            style={{ background: '#f8fafc' }}
           >
             <div className={`px-4 sm:px-8 py-5 border-b ${t.border} flex items-start justify-between gap-4`}>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-3 mb-1 flex-wrap">
                   <h2 className="text-lg font-bold truncate">{selected.fullName}</h2>
-                  <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${statusBadge(selected.status)}`}>
+                  <span className={`text-xs font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full ${statusBadge(selected.status)}`}>
                     {selected.status}
                   </span>
-                  <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${typeBadge(selected.type)}`}>
+                  <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${typeBadge(selected.type)}`}>
                     {selected.type}
                   </span>
                 </div>
@@ -338,46 +334,46 @@ const AdminContacts: React.FC = () => {
 
             <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className={`rounded-xl p-4 border ${t.card}`}>
-                  <p className={`text-xs uppercase tracking-widest mb-1 ${t.subtext}`}>Email</p>
+                <div className={`rounded-lg p-4 border ${t.card}`}>
+                  <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>Email</p>
                   <a href={`mailto:${selected.email}`}
-                    className="text-sm text-fuchsia-500 hover:text-fuchsia-600 flex items-center gap-1.5 transition-colors">
+                    className="text-sm text-plum hover:text-plum flex items-center gap-1.5 transition-colors">
                     <Mail className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{selected.email}</span>
                     <ExternalLink className="w-3 h-3 shrink-0 opacity-50" />
                   </a>
                 </div>
-                <div className={`rounded-xl p-4 border ${t.card}`}>
-                  <p className={`text-xs uppercase tracking-widest mb-1 ${t.subtext}`}>Phone</p>
+                <div className={`rounded-lg p-4 border ${t.card}`}>
+                  <p className={`text-xs uppercase tracking-[0.08em] mb-1 ${t.subtext}`}>Phone</p>
                   {selected.phoneNumber ? (
                     <a href={`tel:${selected.phoneNumber}`}
-                      className="text-sm text-fuchsia-500 hover:text-fuchsia-600 flex items-center gap-1.5 transition-colors">
+                      className="text-sm text-plum hover:text-plum flex items-center gap-1.5 transition-colors">
                       <Phone className="w-3.5 h-3.5 shrink-0" />
                       {selected.phoneNumber}
                     </a>
                   ) : (
-                    <p className={`text-sm italic ${t.mutedtext}`}>Not provided</p>
+                    <p className={`text-sm ${t.mutedtext}`}>Not provided</p>
                   )}
                 </div>
               </div>
 
-              <div className={`rounded-xl p-5 border ${t.card}`}>
+              <div className={`rounded-lg p-5 border ${t.card}`}>
                 <div className="flex items-center gap-2 mb-3">
                   <MessageSquare className={`w-4 h-4 ${t.subtext}`} />
-                  <p className={`text-xs uppercase tracking-widest ${t.subtext}`}>Message</p>
+                  <p className={`text-xs uppercase tracking-[0.08em] ${t.subtext}`}>Message</p>
                 </div>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.message}</p>
               </div>
 
-              <div className={`rounded-xl p-5 border ${t.card}`}>
-                <p className={`text-xs uppercase tracking-widest mb-3 ${t.subtext}`}>Status Workflow</p>
+              <div className={`rounded-lg p-5 border ${t.card}`}>
+                <p className={`text-xs uppercase tracking-[0.08em] mb-3 ${t.subtext}`}>Status Workflow</p>
                 <div className="flex items-center gap-2 flex-wrap">
                   {['New', 'Read', 'Responded', 'Closed'].map((s, i, arr) => (
                     <React.Fragment key={s}>
                       <span className={`text-xs font-bold px-3 py-1.5 rounded-full transition-all ${
                         selected.status === s
                           ? statusBadge(s) + ' scale-105'
-                          : isDark ? 'text-zinc-600 bg-white/3' : 'text-slate-400 bg-slate-100'
+                          : 'text-muted bg-subtle'
                       }`}>{s}</span>
                       {i < arr.length - 1 && <ChevronRight className={`w-3 h-3 shrink-0 ${t.mutedtext}`} />}
                     </React.Fragment>
@@ -389,17 +385,17 @@ const AdminContacts: React.FC = () => {
             <div className={`px-4 sm:px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
               {!!NEXT_STATUS[selected.status] && (
                 <button onClick={advanceStatus} disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white">
+                  className="flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-hover disabled:opacity-50 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent">
                   {!!isUpdating && <RefreshCw className="w-4 h-4 animate-spin" />}
                   {NEXT_STATUS[selected.status].label}
                 </button>
               )}
               <a href={`mailto:${selected.email}?subject=Re: Your message to Global Flame Ministries`}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors ${t.btnGhost}`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ${t.btnGhost}`}>
                 <Mail className="w-4 h-4" /> Reply via Email
               </a>
               <button onClick={() => setShowDeleteConfirm(true)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors ml-auto ${t.subtext} hover:bg-red-500/20 hover:text-red-500`}>
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ml-auto ${t.subtext} hover:bg-danger-tint hover:text-danger`}>
                 <Trash2 className="w-4 h-4" /> Delete
               </button>
             </div>
@@ -409,7 +405,7 @@ const AdminContacts: React.FC = () => {
         {!selected && !isLoading && contacts.length > 0 && (
           <div className="hidden lg:flex flex-1 items-center justify-center text-center px-8">
             <div>
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 border ${t.emptyIcon}`}>
+              <div className={`w-16 h-16 rounded-lg flex items-center justify-center mx-auto mb-4 border ${t.emptyIcon}`}>
                 <Mail className={`w-8 h-8 ${t.mutedtext}`} />
               </div>
               <p className={`text-sm ${t.subtext}`}>Select a message to read it</p>
@@ -421,10 +417,10 @@ const AdminContacts: React.FC = () => {
       {/* Delete Confirm Modal */}
       {!!showDeleteConfirm && !!selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowDeleteConfirm(false)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm shadow-2xl border ${t.modal}`}>
-            <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-5">
-              <Trash2 className="w-6 h-6 text-red-500" />
+          <div className="absolute inset-0 bg-night/70" onClick={() => setShowDeleteConfirm(false)} />
+          <div className={`relative rounded-lg p-8 w-full max-w-sm border ${t.modal}`}>
+            <div className="w-12 h-12 rounded-lg bg-danger-tint border border-danger flex items-center justify-center mx-auto mb-5">
+              <Trash2 className="w-6 h-6 text-danger" />
             </div>
             <h3 className="text-lg font-bold text-center mb-2">Delete this message?</h3>
             <p className={`text-sm text-center mb-6 ${t.subtext}`}>
@@ -432,11 +428,11 @@ const AdminContacts: React.FC = () => {
             </p>
             <div className="flex gap-3">
               <button onClick={() => setShowDeleteConfirm(false)}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors ${t.btnGhost}`}>
+                className={`flex-1 py-2.5 rounded-lg text-sm font-bold uppercase tracking-[0.08em] transition-colors ${t.btnGhost}`}>
                 Cancel
               </button>
               <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold uppercase tracking-widest transition-colors text-white flex items-center justify-center gap-2">
+                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold uppercase tracking-[0.08em] transition-colors text-on-accent flex items-center justify-center gap-2">
                 {!!isDeleting && <RefreshCw className="w-4 h-4 animate-spin" />}
                 Delete
               </button>

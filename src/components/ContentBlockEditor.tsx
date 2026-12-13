@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { ChevronUp, ChevronDown, Quote, FileText, BookOpen, Image as ImageIcon, Trash2 } from 'lucide-react';
 import type { CreateBlogBlockDto } from '../types';
-import { useAdminTheme } from '../context/adminTheme';
 import ImageUpload from './ImageUpload';
 import type { AdminMediaPurpose } from '../api/mediaApi';
 import { BLOCK_TYPES, newBlock, type BlockType, type EditorBlock } from './blog/contentBlocks';
@@ -26,10 +25,9 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
   emptyHint = 'Add one or more blocks to build the layout.',
   mediaPurpose = 'blog',
 }) => {
-  const { isDark } = useAdminTheme();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const input = isDark ? 'bg-zinc-900 border-zinc-700 text-white' : 'bg-white border-slate-200 text-slate-900';
+  const input = 'bg-surface border-line text-ink';
 
   const addBlock = (type: BlockType) => {
     onChange([...blocks, newBlock(type, blocks.length + 1)]);
@@ -64,8 +62,8 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-slate-900">Content Blocks</p>
-          <p className="text-sm text-slate-500">Add headings, paragraphs, quotes, and images in order.</p>
+          <p className="text-sm font-semibold text-ink">Content Blocks</p>
+          <p className="text-sm text-muted">Add headings, paragraphs, quotes, and images in order.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {BLOCK_TYPES.map((type) => (
@@ -73,7 +71,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
               type="button"
               key={type}
               onClick={() => addBlock(type)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#a21caf] hover:text-[#a21caf] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:border-plum hover:text-plum cursor-pointer"
             >
               {type === 'Heading' ? (
                 <FileText className="h-4 w-4" />
@@ -92,20 +90,20 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
 
       <div ref={scrollRef} className="space-y-4">
         {blocks.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-slate-500">
+          <div className="rounded-lg border border-dashed border-control bg-canvas p-6 text-center text-muted">
             {emptyHint}
           </div>
         )}
         {blocks.map((block, index) => (
-          <div key={block.id} className="rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div key={block.id} className="rounded-lg border border-line bg-canvas p-4 sm:p-5">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-sm font-semibold text-slate-900">{block.blockType} Block</div>
+              <div className="text-sm font-semibold text-ink">{block.blockType} Block</div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => moveBlock(index, 'up')}
                   aria-label="Move block up"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-[#f3e8ff] hover:text-[#7c3aed] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-body transition hover:bg-plum-tint hover:text-plum-hover cursor-pointer"
                 >
                   <ChevronUp className="h-4 w-4" />
                 </button>
@@ -113,7 +111,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
                   type="button"
                   onClick={() => moveBlock(index, 'down')}
                   aria-label="Move block down"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-[#f3e8ff] hover:text-[#7c3aed] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-body transition hover:bg-plum-tint hover:text-plum-hover cursor-pointer"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
@@ -121,7 +119,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
                   type="button"
                   onClick={() => removeBlock(index)}
                   aria-label="Remove block"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-body transition hover:bg-danger-tint hover:text-danger cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -133,7 +131,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
                 value={block.content ?? ''}
                 onChange={(e) => setBlockField(index, 'content', e.target.value)}
                 placeholder="Heading text"
-                className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${input}`}
+                className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${input}`}
               />
             )}
             {block.blockType === 'Paragraph' && (
@@ -142,7 +140,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
                 onChange={(e) => setBlockField(index, 'content', e.target.value)}
                 rows={4}
                 placeholder="Paragraph text"
-                className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${input}`}
+                className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${input}`}
               />
             )}
             {block.blockType === 'Quote' && (
@@ -151,7 +149,7 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
                 onChange={(e) => setBlockField(index, 'content', e.target.value)}
                 rows={3}
                 placeholder="Quote text | Author name"
-                className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${input}`}
+                className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${input}`}
               />
             )}
             {block.blockType === 'Image' && (

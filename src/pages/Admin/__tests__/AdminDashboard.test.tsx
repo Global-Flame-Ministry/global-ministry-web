@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('../../../api/adminApi', () => ({
   adminApi: {
@@ -26,11 +27,13 @@ afterEach(cleanup);
 describe('Admin dashboard (ADM-002)', () => {
   it('shows real counts only: no made-up growth badges, insight text or donation stats', async () => {
     render(
-      <AdminThemeProvider>
-        <MemoryRouter>
-          <Admin />
-        </MemoryRouter>
-      </AdminThemeProvider>,
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <AdminThemeProvider>
+          <MemoryRouter>
+            <Admin />
+          </MemoryRouter>
+        </AdminThemeProvider>
+      </QueryClientProvider>,
     );
     expect(await screen.findByText('42')).toBeTruthy();
     const text = document.body.textContent ?? '';
@@ -39,5 +42,7 @@ describe('Admin dashboard (ADM-002)', () => {
     expect(text).not.toContain('Platform Insight');
     expect(text).not.toContain('Donations');
     expect(text).not.toContain('₦');
+    expect(text).not.toContain('Weekly Activity'); // the chart drew hard-coded sample numbers
+    expect(document.querySelector('svg.recharts-surface')).toBeNull();
   });
 });
