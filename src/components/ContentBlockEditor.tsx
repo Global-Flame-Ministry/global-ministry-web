@@ -197,7 +197,16 @@ const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Add a block">
+      {/*
+        Always in reach: the add buttons stick to the bottom of the screen while you write, so a
+        heading, paragraph, image or quote can be added after long content without scrolling back.
+      */}
+      <div
+        className="sticky bottom-0 z-10 -mx-2 mt-4 flex flex-wrap items-center gap-2 rounded-t-lg border-t border-line bg-canvas/95 px-2 py-3"
+        role="group"
+        aria-label="Add a block"
+        data-add-bar
+      >
         <span className="mr-1 text-sm font-semibold text-muted">Add</span>
         {BLOCK_TYPES.map((type) => {
           const Icon = ICON[type];

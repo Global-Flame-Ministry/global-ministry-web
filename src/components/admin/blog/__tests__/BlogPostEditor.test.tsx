@@ -17,6 +17,8 @@ import BlogPostEditor from '../BlogPostEditor';
 import { installMemoryStorage } from './memoryStorage';
 
 installMemoryStorage();
+// The first test also loads the article view used by Preview; on a busy machine that can pass 5 s.
+vi.setConfig({ testTimeout: 20_000 });
 
 const renderEditor = (props: Partial<Parameters<typeof BlogPostEditor>[0]> = {}) => {
   const onClose = vi.fn();
@@ -139,4 +141,27 @@ it('keeps spaces typed in a quote and its author, one keystroke at a time', () =
   for (const v of ['If a ', 'If a b']) fireEvent.change(quote(), { target: { value: v } });
   expect(quote().value).toBe('If a b');
   expect(author().value).toBe('John 7');
+});
+
+describe('BlogPostEditor: always-visible add buttons and preview', () => {
+  it('keeps the add-block buttons pinned to the bottom while writing', () => {
+    renderEditor();
+    const bar = screen.getByRole('group', { name: 'Add a block' });
+    expect(bar.className).toMatch(/\bsticky\b/);
+    expect(bar.className).toMatch(/\bbottom-0\b/);
+  });
+
+  it('previews the post as it will look on the website, then goes back to editing', () => {
+    renderEditor();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Rivers of living water' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Paragraph' }));
+    fireEvent.change(screen.getByLabelText('Paragraph 1'), { target: { value: 'Out of his belly shall flow rivers.' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Rivers of living water' })).toBeTruthy();
+    expect(screen.getAllByText('Out of his belly shall flow rivers.').some((el) => el.tagName === 'P')).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to editing' }));
+    expect((screen.getByLabelText('Paragraph 1') as HTMLTextAreaElement).value).toBe('Out of his belly shall flow rivers.');
+  });
 });

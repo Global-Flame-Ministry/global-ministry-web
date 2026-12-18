@@ -1,5 +1,6 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { ImageIcon, Upload, X, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { ImageIcon, Upload, X, CheckCircle2, AlertCircle, Loader2, RefreshCw, Maximize2 } from 'lucide-react';
+import { Modal } from './ui/Modal';
 import { mediaApi, type AdminMediaPurpose } from '../api/mediaApi';
 import { getErrorMessage } from '../utils/apiError';
 
@@ -34,6 +35,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The image just removed, so a mistaken remove can be undone (for 10 seconds).
+  const [removed, setRemoved] = useState<string | null>(null);
+  const [viewing, setViewing] = useState(false);
+
+  useEffect(() => {
+    if (!removed) return;
+    const t = setTimeout(() => setRemoved(null), 10_000);
+    return () => clearTimeout(t);
+  }, [removed]);
 
   // ── Core upload logic ────────────────────────────────────────────────────
   const uploadFile = useCallback(async (file: File) => {
@@ -65,6 +75,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         return;
       }
       onChange(url);
+      setRemoved(null);
       setState('success');
       setProgress(100);
     } catch (err) {
@@ -117,6 +128,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
   // ── Remove ───────────────────────────────────────────────────────────────
   const handleRemove = () => {
+    if (value) setRemoved(value);
     onChange(null);
     setState('idle');
     setProgress(0);
@@ -124,6 +136,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   };
 
   const openPicker = () => inputRef.current?.click();
+  const undoRemove = () => {
+    if (!removed) return;
+    onChange(removed);
+    setRemoved(null);
+    setState('success');
+  };
 
   const zoneClass = `relative rounded-lg border-2 border-dashed
     transition-all duration-200 cursor-pointer
@@ -163,46 +181,50 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
       {value && state !== 'uploading' ? (
         // ── Preview state (uploaded / pre-existing URL) ──────────────────
+        // Change and Remove are always visible (not only on hover), so they work on phones and by
+        // keyboard. "Change" keeps the current image until the new one has uploaded.
         <div className="space-y-2">
-          <div className="relative rounded-lg overflow-hidden border border-line bg-subtle group">
-            <img
-              src={value}
-              alt="Uploaded"
-              loading="lazy"
-              className={`w-full object-cover ${compact ? 'h-28' : 'h-48'}`}
-            />
-            <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-success text-on-accent px-2.5 py-1 rounded-full text-xs font-semibold">
-              <CheckCircle2 className="w-3 h-3" /> Uploaded
+          <div className="relative overflow-hidden rounded-lg border border-line bg-subtle">
+            <button type="button" onClick={() => setViewing(true)} className="block w-full" aria-label="Preview the image at full size">
+              <img
+                src={value}
+                alt=""
+                loading="lazy"
+                className={`w-full object-cover ${compact ? 'h-28' : 'h-48'}`}
+              />
+            </button>
+            <div className="pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-accent">
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> {state === 'success' ? 'Uploaded' : 'Current image'}
             </div>
-            {!compact && (
-              <button
-                type="button"
-                onClick={handleRemove}
-                className="absolute top-2 right-2 p-1.5 bg-danger hover:bg-danger-hover text-on-accent rounded-full transition-colors opacity-0 group-hover:opacity-100"
-                title="Remove image"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="absolute top-2 right-2 inline-flex size-9 items-center justify-center rounded-full bg-night/75 text-on-night transition-colors hover:bg-danger"
+              aria-label="Remove image"
+              title="Remove image"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          {!!compact && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={openPicker}
-                className="flex-1 py-2 bg-subtle hover:bg-line text-body text-xs font-semibold rounded-lg transition-colors"
-              >
-                Change
-              </button>
-              <button
-                type="button"
-                onClick={handleRemove}
-                className="flex-1 py-2 bg-danger-tint hover:bg-danger-tint text-danger text-xs font-semibold rounded-lg transition-colors"
-              >
-                Remove
-              </button>
-            </div>
+          {state === 'error' && (
+            <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-danger">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {errorMsg} The current image was kept.
+            </p>
           )}
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={openPicker} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-body transition-colors hover:border-plum hover:text-plum">
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Change image
+            </button>
+            <button type="button" onClick={() => setViewing(true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-body transition-colors hover:border-plum hover:text-plum">
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Preview
+            </button>
+            <button type="button" onClick={handleRemove} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-danger/30 bg-danger-tint px-3 text-xs font-semibold text-danger transition-colors hover:border-danger">
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+            </button>
+          </div>
+          <Modal open={viewing} onClose={() => setViewing(false)} title="Image preview" size="lg">
+            <img src={value} alt="" className="max-h-[70vh] w-full rounded-md bg-subtle object-contain" />
+          </Modal>
         </div>
       ) : (
         // ── Drop zone (idle / uploading / error states) ──────────────────
@@ -314,6 +336,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {!value && !!removed && state !== 'uploading' && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-lg bg-night px-3 py-2 text-xs text-on-night">
+          <span>Image removed.</span>
+          <button type="button" onClick={undoRemove} className="rounded-md px-2 py-1 font-semibold text-gold underline-offset-2 hover:underline">
+            Undo
+          </button>
         </div>
       )}
 

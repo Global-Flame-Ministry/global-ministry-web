@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Eye, PencilLine } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { blogApi } from '../../../api/blogApi';
 import type { BlogPostResponseDto, CreateBlogPostDto } from '../../../types';
 import { buildBlockDtos, type EditorBlock } from '../../blog/contentBlocks';
 import ContentBlockEditor from '../../ContentBlockEditor';
+import ArticleView from '../../blog/ArticleView';
 import ImageUpload from '../../ImageUpload';
 import YouTubeLinkInput from '../../YouTubeLinkInput';
 import { Button } from '../../ui/Button';
@@ -58,6 +59,7 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
   const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null);
   const [uploads, setUploads] = useState(0);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [backup, setBackup] = useState<Backup | null>(() => {
     const b = readBackup(initialPost?.id);
     return b && snapshot(b.form, b.blocks) !== snapshot(initial.form, initial.blocks) ? b : null;
@@ -182,8 +184,10 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
       if (e.key === 'Escape') { e.preventDefault(); requestClose(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!saving && uploads === 0) save(isPublished); }
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    // On window, not document: a dialog opened on top (image preview, Leave?) stops Escape at the
+    // document, so closing it doesn't also close the editor.
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [confirmClose, requestClose, save, saving, uploads, isPublished]);
 
   const restoreBackup = () => {
@@ -234,6 +238,16 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
           <p className="hidden truncate text-xs text-muted sm:block" aria-live="polite">{status}</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setPreviewing((p) => !p)}
+            aria-pressed={previewing}
+            icon={previewing ? <PencilLine className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          >
+            {/* One label: hidden visually on phones (icon only), always read by screen readers. */}
+            <span className="sr-only sm:not-sr-only">{previewing ? 'Back to editing' : 'Preview'}</span>
+          </Button>
           {isPublished ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => save(false)} disabled={busy} loading={saving === 'draft'} className="hidden sm:inline-flex">
@@ -252,7 +266,35 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto lg:flex lg:overflow-hidden">
+      {!!previewing && (
+        <div className="min-h-0 flex-1 overflow-y-auto bg-canvas" aria-label="Preview">
+          <p className="border-b border-warning/30 bg-warning-tint px-5 py-2.5 text-center text-sm text-ink">
+            Preview: this is how the post will look on the website{isPublished ? ' once you press Update' : '. It is not published yet'}.
+          </p>
+          <ArticleView
+            article={{
+              title: form.title.trim() || 'Untitled post',
+              excerpt: form.excerpt.trim() || null,
+              department: form.department.trim() || null,
+              authorName: post?.authorName ?? null,
+              date: post?.createdOn ?? new Date().toISOString(),
+              coverImageUrl: form.coverImageUrl || null,
+              videoUrl: form.videoUrl?.trim() || null,
+              eventStartsAt: fromLagosInputValue(form.eventStartsAt) ?? null,
+              eventEndsAt: fromLagosInputValue(form.eventEndsAt) ?? null,
+              blocks: buildBlockDtos(blocks).map((b, i) => ({
+                id: i + 1,
+                blockType: b.blockType,
+                content: b.content ?? null,
+                imageUrl: b.imageUrl ?? null,
+                displayOrder: b.displayOrder,
+              })),
+            }}
+          />
+        </div>
+      )}
+
+      <div className={cn('min-h-0 flex-1 overflow-y-auto lg:flex lg:overflow-hidden', previewing && 'hidden lg:hidden')}>
         {/* Writing column */}
         <main className="lg:min-w-0 lg:flex-1 lg:overflow-y-auto">
           <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-10">
