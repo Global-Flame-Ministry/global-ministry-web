@@ -74,7 +74,11 @@ export default function ClipDetail() {
             {!!c.subtitle && <p className="mt-3 text-lg text-body break-words sm:text-xl sm:leading-relaxed">{c.subtitle}</p>}
             {blocks.length > 0 && <div className="mt-10">{blocks.map((b) => <ContentBlock key={b.id} block={b} />)}</div>}
             <div className="mt-12 border-t border-line pt-8">
-              <ShareButtons url={canonicalUrl(`/clips/${s}`)} title={c.title ?? 'Short clip'} />
+              <ShareButtons
+                url={canonicalUrl(`/clips/${s}`)}
+                title={c.title ?? 'Short clip'}
+                status={{ videoUrl: c.url, posterUrl: c.url ? getClipPoster(c.url) : undefined }}
+              />
             </div>
           </div>
         </Container>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import SEO from '../components/SEO';
+import { canonicalUrl } from '../seo/site';
 import TestimonyModal from '../components/TestimonyModal';
 import { sermonMeta } from '../seo/meta';
 import { seriesPath } from '../utils/series';
@@ -14,8 +15,7 @@ import { Button, LinkButton } from '../components/ui/Button';
 import { Card, Tag } from '../components/ui/Card';
 import { EmptyState, LoadingRegion, Skeleton } from '../components/ui/States';
 import { VideoFacade } from '../components/ui/VideoFacade';
-import { WhatsAppIcon } from '../components/ui/BrandIcons';
-import { notify } from '../components/ui/notify';
+import ShareButtons from '../components/blog/ShareButtons';
 import { cn } from '../components/ui/cn';
 import { SermonThumb } from '../components/cards/SermonCard';
 import { sermonDate, sermonPath } from '../utils/sermonFormat';
@@ -118,15 +118,6 @@ const SermonDetail: React.FC = () => {
     );
   }
 
-  const share = async () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      try { await navigator.share({ title: sermon.title, text: `${sermon.title} · ${sermon.speaker}`, url }); } catch { /* cancelled */ }
-      return;
-    }
-    try { await navigator.clipboard.writeText(url); notify.success('Link copied'); } catch { notify.error('Couldn’t copy the link'); }
-  };
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${sermon.title} · ${sermon.speaker}\n${window.location.href}`)}`;
   const label = CATEGORY_LABEL[sermon.category] ?? sermon.category;
 
   return (
@@ -146,8 +137,9 @@ const SermonDetail: React.FC = () => {
             </ol>
           </nav>
 
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <article className="lg:col-span-8">
+          {/* grid-cols-1 + min-w-0: a long title, link or the video player can't widen the page past the screen. */}
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <article className="min-w-0 lg:col-span-8">
               {sermon.videoUrl && isYouTubeUrl(sermon.videoUrl) ? (
                 <VideoFacade url={sermon.videoUrl} title={sermon.title} poster={cldUrl(sermon.imageUrl, { width: 1280, height: 720, crop: 'fill' })} />
               ) : (
@@ -157,23 +149,20 @@ const SermonDetail: React.FC = () => {
               <p className="mt-6 text-xs font-semibold uppercase tracking-[0.1em] text-plum">
                 {[sermon.series, label].filter(Boolean).join(' · ')}
               </p>
-              <h1 className="mt-2 text-[2rem] leading-tight sm:text-3xl">{sermon.title}</h1>
+              <h1 className="mt-2 text-[2rem] leading-tight break-words sm:text-3xl">{sermon.title}</h1>
               <p className="mt-3 text-body">
                 {sermon.speaker}
                 <span aria-hidden="true"> · </span>
                 <time dateTime={sermon.sermonDate}>{sermonDate(sermon)}</time>
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-2.5">
+              <div className="mt-6 space-y-3">
+                <ShareButtons url={canonicalUrl(`/sermons/${sermon.slug}`)} title={sermon.title} text={sermon.speaker} />
                 {!!sermon.audioUrl && (
                   <LinkButton href={sermon.audioUrl} variant="secondary" size="sm" download>
                     Download audio
                   </LinkButton>
                 )}
-                <LinkButton href={whatsapp} variant="secondary" size="sm" icon={<WhatsAppIcon className="size-4" />}>
-                  Share on WhatsApp
-                </LinkButton>
-                <Button variant="secondary" size="sm" onClick={share}>Copy link</Button>
               </div>
 
               {!!sermon.audioUrl && (
@@ -189,12 +178,12 @@ const SermonDetail: React.FC = () => {
                 <Card className="mt-8" padding="lg">
                   {!!sermon.theme && <Tag tone="plum" className="mb-4">{sermon.theme}</Tag>}
                   <h2 className="text-lg font-semibold">About this message</h2>
-                  {!!sermon.description && <p className="mt-3 whitespace-pre-line text-body">{sermon.description}</p>}
+                  {!!sermon.description && <p className="mt-3 whitespace-pre-line text-body [overflow-wrap:anywhere]">{sermon.description}</p>}
                 </Card>
               )}
             </article>
 
-            <aside className="space-y-8 lg:col-span-4">
+            <aside className="min-w-0 space-y-8 lg:col-span-4">
               <SeriesList sermon={sermon} />
               <Card padding="lg" className="bg-canvas">
                 <h2 className="text-lg font-semibold">Was this message a blessing?</h2>
