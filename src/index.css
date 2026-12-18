@@ -1,112 +1,258 @@
 @import "tailwindcss";
-:root {
-  --nav-h: 4.875rem;
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Design tokens (redesign). Warm neutrals, one plum, a rare muted gold.
+   Change a value here and it changes everywhere; components use these names only.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Inter, self-hosted (Latin subset of the official v4.1 variable font, keeps cv02/03/04/11).
+   Licence: src/assets/fonts/Inter-LICENSE.txt (SIL OFL 1.1). */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/InterVariable-latin.woff2') format('woff2');
 }
+
 @theme {
-  --color-primary: #5b0064;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #80008c;
-  --color-secondary-container: #8b4bfc;
-  --color-on-surface-variant: #51424f;
-  --color-outline-variant: #d5c0d1;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f3f3f9;
-  --color-accent-gold: #ffb95f;
-  --color-deep-void: #09090b;
-  --color-surface-glass: rgba(255, 255, 255, 0.85);
+  /* Fonts */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Neutrals (warm). Text colours all pass WCAG AA on canvas and surface. */
+  --color-canvas: #faf9f7;        /* page background */
+  --color-surface: #ffffff;       /* cards, inputs */
+  --color-subtle: #f3f1ee;        /* quiet fills: skeletons, table stripes, quote blocks */
+  --color-line: #e7e5e4;          /* hairline borders */
+  --color-line-strong: #d6d3d1;   /* dividers that must be seen */
+  --color-control: #8c8580;       /* input and checkbox borders: 3.5:1, meets WCAG 1.4.11 */
+  --color-ink: #1c1917;           /* headings 16.6:1 on canvas */
+  --color-body: #44403c;          /* body text 9.8:1 */
+  --color-muted: #6f6964;         /* secondary 5.1:1 (the brief's #78716C measures 4.56:1, too close to the AA line) */
+
+  /* Brand: one plum (Mulberry, chosen 2026-12-13). White on it 11.1:1. */
+  --color-plum: #5a2a55;
+  --color-plum-hover: #47213f;
+  --color-plum-tint: #f4f0f3;
+  --color-on-accent: #ffffff;     /* text on solid plum, danger or success fills */     /* tiny areas only: selected row, active tag; reads as warm grey */
+
+  /* Gold: rare highlight on dark only (fails contrast on light backgrounds). */
+  --color-gold: #c9973f;
+
+  /* Dark band (hero overlay, footer, one band per page at most). */
+  --color-night: #1a1517;
+  --color-night-2: #241e20;
+  --color-night-line: #3a3235;
+  --color-on-night: #f5f2ef;
+  --color-on-night-muted: #b8b0aa;
+
+  /* Status */
+  --color-success: #2f6b3a;
+  --color-success-tint: #edf5ee;
+  --color-warning: #8a5a00;
+  --color-warning-tint: #fbf3e2;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdf0ee;
+  --color-danger-hover: #931c13;
+
+  /* Home "How can we help?" cards: one colour per meaning. Each passes AA (≥5.9:1) on its tint. */
+  --color-prayer: #234e7d;        /* prayer: heaven blue */
+  --color-prayer-tint: #edf2f8;
+  --color-care: #1d6a5f;          /* counselling: healing green */
+  --color-care-tint: #e9f4f1;
+  --color-give: #8a5a00;          /* giving: harvest gold */
+  --color-give-tint: #fbf3e2;
+
+  /* Type scale: few sizes. Body 17px/1.65. */
+  --text-xs: 0.8125rem;      --text-xs--line-height: 1.45;      /* 13 eyebrow, tags */
+  --text-sm: 0.9375rem;      --text-sm--line-height: 1.55;      /* 15 meta, captions */
+  --text-base: 1.0625rem;    --text-base--line-height: 1.65;    /* 17 body */
+  --text-lg: 1.25rem;        --text-lg--line-height: 1.5;       /* 20 lead, card titles */
+  --text-xl: 1.5rem;         --text-xl--line-height: 1.3;       /* 24 h3 */
+  --text-2xl: 2rem;          --text-2xl--line-height: 1.2;      /* 32 h2 */
+  --text-3xl: 2.75rem;       --text-3xl--line-height: 1.1;      /* 44 h1 */
+  --text-4xl: 3.75rem;       --text-4xl--line-height: 1.04;     /* 60 display */
+
+  /* Radius: cards 12, controls 8, tags pill. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadow: borders do the work; one soft shadow for overlays only. */
+  --shadow-overlay: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.06);
+  --shadow-raise: 0 1px 2px rgb(28 25 23 / 0.06);
+
+  /* Breakpoints (mobile first): 640 / 768 / 1024 / 1280 are Tailwind defaults; add a narrow one. */
+  --breakpoint-xs: 25rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.cinematic-shadow {
-  box-shadow: 0 10px 30px -10px rgba(91, 0, 100, 0.15), 0 4px 20px -12px rgba(113, 42, 226, 0.1);
+
+:root {
+  --nav-h: 4rem;
+  /* Spacing scale = Tailwind's 4px step. Sections use these three rhythms. */
+  --section-y-sm: 3rem;
+  --section-y: 4.5rem;
+  --section-y-lg: 6rem;
 }
-.cinematic-shadow:hover {
-  box-shadow: 0 20px 40px -15px rgba(91, 0, 100, 0.25), 0 8px 30px -15px rgba(113, 42, 226, 0.15);
+@media (min-width: 1024px) {
+  :root { --nav-h: 4.5rem; --section-y-sm: 4rem; --section-y: 6rem; --section-y-lg: 8rem; }
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: var(--color-canvas);
+    color: var(--color-body);
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  h1, h2, h3, h4 {
+    color: var(--color-ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  /* Visible focus for keyboard users everywhere; mouse clicks don't show it. */
+  :focus-visible {
+    outline: 2px solid var(--color-plum);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-night :focus-visible { outline-color: var(--color-gold); }
+  ::selection { background: #e9dfe7; color: var(--color-ink); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
 }
 
-/* index.css */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fadeUp {
-  animation: fadeUp 0.6s ease-out;
+/*
+ * Scroll reveal (components/ui/Reveal.tsx). Only opacity and transform change, so it runs on the
+ * compositor. data-reveal="hidden" is set by script only for content below the fold.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='hidden']:not([data-reveal-stagger]),
+  [data-reveal='hidden'][data-reveal-stagger] > * {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  [data-reveal='shown']:not([data-reveal-stagger]),
+  [data-reveal='shown'][data-reveal-stagger] > * {
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(2) { transition-delay: 80ms; }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(3) { transition-delay: 160ms; }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(4) { transition-delay: 240ms; }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(n + 5) { transition-delay: 320ms; }
+
+  /* Fly in quickly from the left (Home "How can we help?" cards). */
+  [data-reveal='hidden'][data-reveal-from='left'] {
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0);
+  }
+  [data-reveal='shown'][data-reveal-from='left'] {
+    transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  }
+  /* Side by side on wide screens: one after another. Stacked on phones: each as it arrives. */
+  @media (min-width: 1024px) {
+    [data-reveal='shown'][data-reveal-from='left'] { transition-delay: var(--reveal-delay, 0ms); }
+  }
 }
 
-img, video, iframe {
-  max-width: 100%;
-  height: auto;
+/*
+ * Footer brand name (Simon asked for it on 2026-12-18): the ministry's colours, flame gold text with
+ * a soft plum glow, and a band of light that sweeps across every 7 seconds. It is one short line of
+ * text, so repainting it costs next to nothing; with reduced motion it stays still.
+ */
+.brand-shine {
+  color: var(--color-gold);
+  background-image: linear-gradient(105deg, var(--color-gold) 0%, var(--color-gold) 42%, #fff4d6 50%, var(--color-gold) 58%, var(--color-gold) 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* A filter, not text-shadow: with background-clip: text a text-shadow would paint over the gold. */
+  filter: drop-shadow(0 0 12px rgb(160 97 154 / 0.85)) drop-shadow(0 0 2px rgb(201 151 63 / 0.5));
+  width: fit-content;
+  animation: brand-shine 7s ease-in-out infinite;
+}
+@keyframes brand-shine {
+  0%, 55% { background-position: 100% 0; }
+  85%, 100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-shine { animation: none; }
 }
 
-.table-responsive {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+/* Home hero: the active slide's dot fills over the 10 seconds it is shown (transform only). */
+.hero-progress {
+  transform: scaleX(0);
+  animation-name: hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hero-progress { to { transform: scaleX(1); } }
+
+/*
+ * Admin forms (AdminDialog): readable labels, help text never under 13px, and 16px fields so
+ * iPhones don't zoom in when a field is tapped. Overrides the small sizes the older forms used.
+ */
+.admin-form label,
+.admin-form .admin-label { font-size: 0.875rem; line-height: 1.35; }
+.admin-form p.text-xs,
+.admin-form span.text-xs { font-size: 0.8125rem; line-height: 1.45; }
+.admin-form input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.admin-form select,
+.admin-form textarea { font-size: 1rem; }
+
+/* Tabular numbers for times and dates in lists. */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Media never overflow their box; in the base layer so utilities (h-full, size-full) can override it. */
+@layer base {
+  img, video, iframe {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
-button, input, select, textarea {
+/* Touch targets: 44px for real controls (checkboxes and radios excluded). */
+button, select, textarea, input:not([type='checkbox']):not([type='radio']):not([type='range']) {
   min-height: 44px;
 }
 
-.dark select {
-  background-color: rgb(30 41 59);   /* slate-800 */
-  color: rgb(241 245 249);           /* slate-100 */
-  border-color: rgb(71 85 105);      /* slate-600 */
+/* Admin dark theme: the same tokens, swapped. Set on <html> so dialogs and toasts follow.
+   Contrast on surface #241e20: ink 14:1, body 10:1, muted 6.4:1, plum 7.7:1, control border 3.4:1. */
+html.admin-dark {
   color-scheme: dark;
-}
-
-/* Forces browser-native option list to match dark mode */
-.dark option {
-  background-color: rgb(30 41 59);
-  color: rgb(241 245 249);
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position:  200% center; }
-}
-
-@keyframes shimmer-opacity {
-  0%, 100% { opacity: 1;    filter: brightness(1); }
-  50%       { opacity: 0.8; filter: brightness(1.5) drop-shadow(0 0 8px #d946ef); }
-}
-.animate-shimmer-opacity {
-  animation: shimmer-opacity 8s ease-in-out infinite;
-}
-.animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    #80008c 0%,
-    #712ae2 25%,
-    #ffa9fe 50%,
-    #712ae2 75%,
-    #80008c 100%
-  );
-  background-size: 200% auto;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: shimmer 8s linear infinite;
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
-}
-.animate-bob {
-  animation: bob 1.5s ease-in-out infinite;
-}
-
-@keyframes bob-glow {
-  0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5); }
-  50%      { transform: translateY(-4px); box-shadow: 0 0 20px 6px rgba(124, 58, 237, 0.4); }
-}
-.animate-bob-glow {
-  animation: bob-glow 2s ease-in-out infinite;
+  --color-canvas: #1a1517;
+  --color-surface: #241e20;
+  --color-subtle: #2e2629;
+  --color-line: #3a3235;
+  --color-line-strong: #4b4145;
+  --color-control: #7d7277;
+  --color-ink: #f5f2ef;
+  --color-body: #ddd5d0;
+  --color-muted: #ada39d;
+  --color-plum: #d6a6cd;
+  --color-plum-hover: #e5c2de;
+  --color-plum-tint: #3a2a37;
+  --color-on-accent: #1a1517;
+  --color-success: #8fcf9b;
+  --color-success-tint: #1e3323;
+  --color-warning: #e6b866;
+  --color-warning-tint: #3a2e17;
+  --color-danger: #f39b90;
+  --color-danger-tint: #3f201d;
+  --color-danger-hover: #f7b8b0;
 }

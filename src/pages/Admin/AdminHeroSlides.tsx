@@ -1,19 +1,17 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  Plus, Trash2, RefreshCw, Pencil,
-  X, Eye, EyeOff, ChevronUp, ChevronDown, Image as ImageIcon, Film, LayoutGrid, Star, FileText
-} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Trash2, Pencil, Eye, EyeOff, ChevronUp, ChevronDown, Image as ImageIcon, Film, LayoutGrid, Star, FileText } from 'lucide-react';
 import { heroApi } from '../../api/heroApi';
 import type { CreateHeroSlideDto, HeroSlide } from '../../types';
+import { AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminNote, AdminPage, ConfirmDialog, StatusTag } from '../../components/admin/AdminUI';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
-import { HERO_ROTATION_MS } from '../../components/HeroCarousel';
+import { HERO_ROTATION_MS } from '../../components/home/HomeHero';
 import { getPosterUrl } from '../../utils/media';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const MAX_FEATURED_CLIPS = 3;
 
@@ -42,26 +40,21 @@ const emptyForm = (displayOrder = 0): CreateHeroSlideDto => ({
 });
 
 const AdminHeroSlides = () => {
-  const { isDark } = useAdminTheme();
   const navigate = useNavigate();
 
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input:      isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:        isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    modalInput: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-fuchsia-500'
-      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-fuchsia-500',
-    label:      isDark ? 'text-zinc-400' : 'text-slate-600',
-    toggle:     isDark ? 'bg-white/10'  : 'bg-slate-200',
-    skeleton:   isDark ? 'bg-white/3'   : 'bg-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:        'bg-surface hover:bg-canvas border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line text-ink',
+    modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
+    label:      'text-body',
+    toggle:     'bg-control',
+    skeleton:   'bg-subtle',
   };
 
   const [slides, setSlides] = useState<HeroSlide[]>([]);
@@ -196,7 +189,6 @@ const AdminHeroSlides = () => {
   }, [showForm, closeForm]);
 
   // Close on backdrop click only when the form is pristine
-  const handleBackdropClick = () => { if (!isDirty) closeForm(); };
 
   const handleSave = async () => {
     if (!form.url.trim()) { toast.error('Please upload media first'); return; }
@@ -313,150 +305,86 @@ const AdminHeroSlides = () => {
   };
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <AdminPage>
 
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
-          <h1 className="text-2xl font-bold">Hero Slides</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{slides.length} total</span>
-          <button onClick={fetchSlides} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white">
-            <Plus className="w-4 h-4" /> New
-          </button>
-        </div>
-      </div>
+      <AdminHeader
+        title="Home hero"
+        count={`${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}`}
+        onRefresh={fetchSlides}
+        refreshing={isLoading}
+        primary={{ label: 'New slide', onClick: openCreate }}
+      />
 
-      <div className={`px-8 py-4 border-b ${t.border}`}>
-        <p className={`text-sm ${t.subtext}`}>
-          Photos rotate on the homepage hero every {HERO_ROTATION_MS / 1000} seconds (by display order).
-          Featured home events appear first, ahead of these image slides. Video clips are listed on the
-          Clips page — use the write-up button on a clip to add its story page.
-        </p>
-      </div>
+      <AdminNote>
+        The home page hero rotates every {HERO_ROTATION_MS / 1000} seconds: the welcome, our pastors, the next featured
+        event, featured blog posts, then these photos in the order below. Video clips are listed on the Clips page; use
+        Write-up on a clip to add its story page.
+      </AdminNote>
 
-      <div className="px-8 py-6">
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(4)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />)}
-          </div>
-        ) : slides.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <LayoutGrid className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No hero slides yet. Add your first slide.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {slides.map((s, index) => (
-              <div key={s.id} className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${t.row}`}>
-                <div className={`flex flex-col gap-0.5 shrink-0 ${t.mutedtext}`}>
-                  <button
-                    onClick={() => handleReorder(index, -1)}
-                    disabled={index === 0}
-                    className={`p-1 rounded transition-colors ${index === 0 ? 'opacity-25 cursor-not-allowed' : `hover:bg-fuchsia-500/20 ${t.btnGhost}`}`}
-                    title="Move up"
-                  >
-                    <ChevronUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleReorder(index, 1)}
-                    disabled={index === slides.length - 1}
-                    className={`p-1 rounded transition-colors ${index === slides.length - 1 ? 'opacity-25 cursor-not-allowed' : `hover:bg-fuchsia-500/20 ${t.btnGhost}`}`}
-                    title="Move down"
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="relative w-28 h-16 rounded-lg overflow-hidden bg-black shrink-0">
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : slides.length === 0 ? (
+        <AdminEmpty icon={LayoutGrid} title="No slides yet"
+          action={<AdminButton onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add a slide</AdminButton>} />
+      ) : (
+        <AdminList>
+          {slides.map((s, index) => (
+            <AdminListItem
+              key={s.id}
+              media={
+                <div className="relative h-16 w-24 overflow-hidden rounded-lg bg-ink sm:h-20 sm:w-32">
                   {s.mediaType === 'Image' ? (
-                    <img src={s.url} alt={s.title ?? 'Slide'} loading="lazy" className="w-full h-full object-cover" />
+                    <img src={s.url} alt="" loading="lazy" className="size-full object-cover" />
+                  ) : isYouTubeUrl(s.url) ? (
+                    <img src={youTubeThumbnail(s.url)} alt="" loading="lazy" className="size-full object-cover" />
                   ) : (
-                    isYouTubeUrl(s.url)
-                      ? <img src={youTubeThumbnail(s.url)} alt={s.title ?? 'Clip'} loading="lazy" className="w-full h-full object-cover" />
-                      : <video src={s.url} poster={getPosterUrl(s.url)} muted preload="metadata" className="w-full h-full object-cover" />
+                    <video src={s.url} poster={getPosterUrl(s.url)} muted preload="metadata" className="size-full object-cover" />
                   )}
-                  <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[9px] font-bold uppercase flex items-center gap-1">
-                    {s.mediaType === 'Image' ? <ImageIcon className="w-2.5 h-2.5" /> : <Film className="w-2.5 h-2.5" />}
-                    {s.mediaType}
-                  </div>
                 </div>
+              }
+              title={s.title || 'Untitled slide'}
+              tags={
+                <>
+                  <StatusTag tone={s.isActive ? 'success' : 'neutral'}>{s.isActive ? 'Showing' : 'Hidden'}</StatusTag>
+                  <StatusTag tone="accent">{s.mediaType === 'Image' ? <ImageIcon className="size-3.5" aria-hidden="true" /> : <Film className="size-3.5" aria-hidden="true" />}{s.mediaType === 'Image' ? 'Photo' : 'Video'}</StatusTag>
+                  <StatusTag>Position {index + 1}</StatusTag>
+                  {s.mediaType === 'Video' && !!s.isFeatured && <StatusTag tone="warning"><Star className="size-3.5" aria-hidden="true" />Featured</StatusTag>}
+                  {s.mediaType === 'Video' && !!s.hasWriteUp && <StatusTag tone="accent"><FileText className="size-3.5" aria-hidden="true" />Write-up</StatusTag>}
+                </>
+              }
+              meta={[
+                s.subtitle || null,
+                s.targetUrl ? <span className="break-all">Button goes to {s.targetUrl}</span> : null,
+                `Added ${formatDate(s.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
+              ]}
+              actions={[
+                { label: 'Up', icon: ChevronUp, onClick: () => handleReorder(index, -1), disabled: index === 0, ariaLabel: `Move ${s.title || 'slide'} up` },
+                { label: 'Down', icon: ChevronDown, onClick: () => handleReorder(index, 1), disabled: index === slides.length - 1, ariaLabel: `Move ${s.title || 'slide'} down` },
+                ...(s.mediaType === 'Video' ? [{ label: 'Write-up', icon: FileText, onClick: () => navigate(`/admin/clips/${s.id}/write-up`), ariaLabel: `Edit the write-up for ${s.title || 'this clip'}` }] : []),
+                { label: s.isActive ? 'Hide' : 'Show', icon: s.isActive ? EyeOff : Eye, onClick: () => handleToggleActive(s), ariaLabel: `${s.isActive ? 'Hide' : 'Show'} ${s.title || 'slide'}` },
+                { label: 'Edit', icon: Pencil, onClick: () => openEdit(s), ariaLabel: `Edit ${s.title || 'slide'}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(s), tone: 'danger' as const, ariaLabel: `Delete ${s.title || 'slide'}` },
+              ]}
+            />
+          ))}
+        </AdminList>
+      )}
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <p className="font-bold text-sm truncate">{s.title || 'Untitled slide'}</p>
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
-                      s.isActive ? 'bg-emerald-500/20 text-emerald-600' : isDark ? 'bg-zinc-700 text-zinc-400' : 'bg-slate-200 text-slate-500'
-                    }`}>
-                      {s.isActive ? 'Active' : 'Inactive'}
-                    </span>
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 flex-shrink-0">
-                      Order {s.displayOrder}
-                    </span>
-                    {s.mediaType === 'Video' && !!s.isFeatured && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 flex-shrink-0 flex items-center gap-1">
-                        <Star className="w-2.5 h-2.5 fill-current" /> Featured
-                      </span>
-                    )}
-                    {s.mediaType === 'Video' && !!s.hasWriteUp && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-600 flex-shrink-0 flex items-center gap-1">
-                        <FileText className="w-2.5 h-2.5" /> Write-up
-                      </span>
-                    )}
-                  </div>
-                  {!!s.subtitle && <p className={`text-xs truncate mb-1 ${t.subtext}`}>{s.subtitle}</p>}
-                  <div className="flex items-center gap-3">
-                    <span className={`text-[10px] ${t.mutedtext}`}>
-                      {formatDate(s.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </span>
-                    {!!s.targetUrl && <span className={`text-[10px] ${t.mutedtext} truncate`}>→ {s.targetUrl}</span>}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  {s.mediaType === 'Video' && (
-                    <Link to={`/admin/clips/${s.id}/write-up`} title="Edit write-up"
-                      className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                      <FileText className={`w-4 h-4 ${t.subtext}`} />
-                    </Link>
-                  )}
-                  <button onClick={() => handleToggleActive(s)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    {s.isActive ? <EyeOff className={`w-4 h-4 ${t.subtext}`} /> : <Eye className={`w-4 h-4 ${t.subtext}`} />}
-                  </button>
-                  <button onClick={() => openEdit(s)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    <Pencil className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                  <button onClick={() => setDeleteTarget(s)} className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-red-500/20`}>
-                    <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {!!showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleBackdropClick} />
-          <div className={`relative flex flex-col w-full max-w-lg max-h-[90vh] rounded-2xl shadow-2xl border overflow-hidden ${t.modal}`}>
-            {/* Fixed header */}
-            <div className={`flex items-center justify-between px-6 py-4 border-b shrink-0 ${t.border}`}>
-              <h3 className="font-bold">{editing ? 'Edit Hero Slide' : 'New Hero Slide'}</h3>
-              <button onClick={closeForm} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Scrollable body */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+      <AdminDialog
+        open={showForm}
+        onClose={closeForm}
+        title={editing ? 'Edit hero slide' : 'New hero slide'}
+        dismissible={!isDirty}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={closeForm}>Cancel</AdminButton>
+            <AdminButton onClick={handleSave} loading={isBusy}>{isUploading ? 'Uploading…' : editing ? 'Save changes' : 'Create slide'}</AdminButton>
+          </>
+        }
+      >
+            <div className="space-y-5">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Media Type</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Media Type</label>
                 <div className="grid grid-cols-2 gap-2">
                   {/* New slides are images only; the Video option appears only when editing an existing video slide. */}
                   {(editing?.mediaType === 'Video' ? (['Image', 'Video'] as const) : (['Image'] as const)).map(type => (
@@ -470,10 +398,10 @@ const AdminHeroSlides = () => {
                         isFeatured: type === 'Video' ? f.isFeatured : false,
                         ...(type === 'Video' ? { label: '', buttonText: '' } : {}),
                       }))}
-                      className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-xl text-sm font-bold uppercase tracking-widest transition-all ${
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-lg text-sm font-bold   transition-all ${
                         form.mediaType === type
-                          ? 'bg-fuchsia-600 text-white border-fuchsia-600'
-                          : `${t.modalInput} hover:border-fuchsia-400`
+                          ? 'bg-plum text-on-accent border-plum'
+                          : `${t.modalInput} hover:border-plum`
                       }`}
                     >
                       {type === 'Image' ? <ImageIcon className="w-4 h-4" /> : <Film className="w-4 h-4" />}
@@ -484,7 +412,7 @@ const AdminHeroSlides = () => {
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   {form.mediaType === 'Image'
                     ? `Photo — rotates with the others every ${HERO_ROTATION_MS / 1000} seconds`
                     : 'Video Clip'}
@@ -501,7 +429,7 @@ const AdminHeroSlides = () => {
                   <>
                     {/* Existing video slides keep their clip; new video slides can't be added. */}
                     {form.url ? (
-                      <video src={form.url} poster={getPosterUrl(form.url)} controls muted preload="metadata" className="w-full max-h-48 rounded-xl bg-black" />
+                      <video src={form.url} poster={getPosterUrl(form.url)} controls muted preload="metadata" className="w-full max-h-48 rounded-lg bg-ink" />
                     ) : null}
                     <p className={`text-xs mt-2 ${t.label}`}>
                       This existing clip can't be replaced (new slides are images only).
@@ -513,23 +441,23 @@ const AdminHeroSlides = () => {
 
               {form.mediaType === 'Image' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Label (small text above the title)</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Label (small text above the title)</label>
                   <input type="text" value={form.label ?? ''} onChange={e => setForm(f => ({ ...f, label: e.target.value }))}
                     placeholder="Small text above the title (optional)" maxLength={60}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                   <p className={`text-xs mt-1 ${t.label}`}>Small text shown above the title on the homepage hero. Falls back to the subtitle when empty.</p>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
-                    Title{form.mediaType === 'Video' && <span className="text-fuchsia-500"> *</span>}
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
+                    Title{form.mediaType === 'Video' && <span className="text-plum"> *</span>}
                   </label>
                   <input type="text" value={form.title ?? ''} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                     maxLength={200}
                     placeholder={form.mediaType === 'Video' ? 'Clip title (required)' : 'Slide headline (optional)'}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                   <p className={`text-xs mt-1 ${t.label}`}>
                     {form.mediaType === 'Video'
                       ? 'Clip title (shown on the clips page and in cards)'
@@ -537,18 +465,18 @@ const AdminHeroSlides = () => {
                   </p>
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Display Order</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Display Order</label>
                   <input type="number" value={form.displayOrder} onChange={e => setForm(f => ({ ...f, displayOrder: Number(e.target.value) }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                 </div>
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Subtitle</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Subtitle</label>
                 <input type="text" value={form.subtitle ?? ''} onChange={e => setForm(f => ({ ...f, subtitle: e.target.value }))}
                   maxLength={300}
                   placeholder={form.mediaType === 'Video' ? 'Short summary (optional)' : 'Short caption (optional)'}
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                 <p className={`text-xs mt-1 ${t.label}`}>
                   {form.mediaType === 'Video'
                     ? 'Short summary shown on cards. For the full story, use the write-up below.'
@@ -558,7 +486,7 @@ const AdminHeroSlides = () => {
 
               {form.mediaType === 'Video' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Write-up / Content</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Write-up / Content</label>
                   <textarea
                     value={writeUp}
                     onChange={e => { writeUpTouchedRef.current = true; setWriteUp(e.target.value); }}
@@ -568,7 +496,7 @@ const AdminHeroSlides = () => {
                     placeholder={isLoadingWriteUp
                       ? 'Loading the existing write-up…'
                       : 'Paste the full write-up for this clip — it appears on the clip’s own page when visitors click it.'}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all resize-y disabled:opacity-60 ${t.modalInput}`}
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all resize-y disabled:opacity-60 ${t.modalInput}`}
                   />
                   <p className={`text-xs mt-1 ${t.label}`}>
                     Shown on the clip’s public page (opening the clip in the Short Clips section).
@@ -579,48 +507,31 @@ const AdminHeroSlides = () => {
               )}
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Target Link</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Target Link</label>
                 <input type="text" value={form.targetUrl ?? ''} onChange={e => setForm(f => ({ ...f, targetUrl: e.target.value }))}
                   maxLength={500}
                   placeholder="https://... (optional)"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                 <p className={`text-xs mt-1 ${t.label}`}>Where the hero button and slide link to (e.g. /plan-your-visit).</p>
               </div>
 
               {form.mediaType === 'Image' && (
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Button Text</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Button Text</label>
                   <input type="text" value={form.buttonText ?? ''} onChange={e => setForm(f => ({ ...f, buttonText: e.target.value }))}
                     placeholder="e.g. Learn more (optional)" maxLength={40}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
                   <p className={`text-xs mt-1 ${t.label}`}>Text for the hero button. Shown only when a Target Link is set.</p>
                 </div>
               )}
 
-              <label className="flex items-center gap-3 cursor-pointer">
-                <div onClick={() => setForm(f => ({ ...f, isActive: !f.isActive }))}
-                  className={`w-11 h-6 rounded-full transition-colors ${form.isActive ? 'bg-fuchsia-600' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.isActive ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Show on homepage</span>
-              </label>
+              <Switch checked={form.isActive} onToggle={() => setForm(f => ({ ...f, isActive: !f.isActive }))}>Show on homepage</Switch>
 
               {form.mediaType === 'Video' && (
                 <div className="space-y-1">
-                  <div
-                    onClick={() => {
-                      if (featureToggleDisabled) return;
-                      setForm(f => ({ ...f, isFeatured: !f.isFeatured }));
-                    }}
-                    className={`flex items-center gap-3 ${featureToggleDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                  >
-                    <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeatured ? 'bg-amber-500' : t.toggle}`}>
-                      <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.isFeatured ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                    </div>
-                    <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                      <Star className="w-4 h-4 text-amber-500" /> Feature on home page
-                    </span>
-                  </div>
+                  <Switch checked={form.isFeatured} disabled={featureToggleDisabled}
+                    onToggle={() => setForm(f => ({ ...f, isFeatured: !f.isFeatured }))} tone="warning">
+                    <Star className="w-4 h-4 text-warning" /> Feature on home page</Switch>
                   {featureToggleDisabled ? (
                     <div className={`text-xs pl-14 space-y-1 ${t.label}`}>
                       <p>Maximum of 3 featured clips. Unfeature one first.</p>
@@ -638,49 +549,21 @@ const AdminHeroSlides = () => {
                   )}
                 </div>
               )}
+              {!!saveError && (
+                <p role="alert" className="rounded-lg border border-danger bg-danger-tint px-3 py-2 text-sm text-danger">{saveError}</p>
+              )}
             </div>
+      </AdminDialog>
 
-            {/* Fixed footer */}
-            {!!saveError && (
-              <div className="px-6 pb-3 shrink-0">
-                <p className="text-xs text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-                  {saveError}
-                </p>
-              </div>
-            )}
-            <div className={`px-6 py-4 border-t shrink-0 flex gap-3 justify-end ${t.border}`}>
-              <button onClick={closeForm} disabled={isBusy}
-                className={`px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50 ${t.btnGhost}`}>
-                Cancel
-              </button>
-              <button onClick={handleSave} disabled={isBusy || !form.url}
-                className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold transition-colors text-white flex items-center gap-2">
-                {!!isBusy && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {isUploading ? 'Uploading…' : isSaving ? 'Saving…' : editing ? 'Update' : 'Create'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete hero slide?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>"{deleteTarget.title || 'Untitled slide'}" will be removed from the homepage.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white transition-colors">
-                {isDeleting ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this slide?"
+        message={<>“{deleteTarget?.title || 'Untitled slide'}” will be removed from the home page.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 

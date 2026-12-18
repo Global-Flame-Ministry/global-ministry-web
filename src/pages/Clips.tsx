@@ -1,198 +1,97 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { Play, X, Film, AlertCircle, Loader } from 'lucide-react';
 import SEO from '../components/SEO';
-import SmartImage from '../components/SmartImage';
 import ClipPlayer from '../components/ClipPlayer';
 import { heroApi } from '../api/heroApi';
 import { getPosterUrl } from '../utils/media';
 import type { HeroSlide } from '../types';
+import { Container, Section } from '../components/ui/Layout';
+import { Button, LinkButton } from '../components/ui/Button';
+import { Modal } from '../components/ui/Modal';
+import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
+import { PageHeader } from '../components/ui/Page';
+import { PreviewCardSkeleton } from '../components/cards/PreviewCards';
+import { CHURCH } from '../seo/site';
 
-const ClipThumbnail: React.FC<{ clip: HeroSlide }> = ({ clip }) => {
-  const poster = getPosterUrl(clip.url);
-  if (poster) {
-    return (
-      <SmartImage
-        src={poster}
-        alt={clip.title ?? 'Short clip'}
-        variant="frame"
-        ratio={16 / 9}
-        rounded=""
-        className="h-full w-full"
-      />
-    );
-  }
+function ClipTile({ clip, onPlay }: { clip: HeroSlide; onPlay: () => void }) {
+  const poster = clip.mediaType === 'Video' ? getPosterUrl(clip.url) : clip.url;
   return (
-    <video
-      src={clip.url}
-      preload="metadata"
-      muted
-      playsInline
-      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-    />
-  );
-};
-
-const ClipModal: React.FC<{ clip: HeroSlide; onClose: () => void }> = ({ clip, onClose }) => {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [onClose]);
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-4xl">
-        <button
-          onClick={onClose}
-          className="absolute -top-11 right-0 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 hover:text-white transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" /> Close
-        </button>
-        <div className="rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/10">
-          <ClipPlayer src={clip.url} title={clip.title} />
-          {!!(clip.title || clip.subtitle || (clip.hasWriteUp && clip.slug)) && (
-            <div className="px-6 py-4 bg-[#111]">
-              {!!clip.title && (
-                <h3 className="font-serif text-lg text-white" style={{ fontFamily: "'Playfair Display', serif" }}>
-                  {clip.title}
-                </h3>
-              )}
-              {!!clip.subtitle && <p className="text-sm text-white/60 mt-1">{clip.subtitle}</p>}
-              {!!clip.hasWriteUp && !!clip.slug && (
-                <Link
-                  to={`/clips/${clip.slug}`}
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1.5 mt-3 text-[10px] font-bold uppercase tracking-[0.2em]
-                    text-fuchsia-300 hover:text-white transition-colors"
-                >
-                  Watch and read <span aria-hidden>→</span>
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
+    <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface">
+      <button type="button" onClick={onPlay} className="group relative block aspect-video w-full overflow-hidden bg-night">
+        {poster ? (
+          <img src={poster} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+        ) : (
+          <video src={`${clip.url}#t=1`} preload="metadata" muted playsInline className="absolute inset-0 size-full object-cover" />
+        )}
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="inline-flex size-14 items-center justify-center rounded-full bg-night/75 text-white ring-1 ring-white/40 transition-transform group-hover:scale-105" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="ml-0.5 size-6" fill="currentColor"><path d="M8 5.5v13a.5.5 0 0 0 .77.42l10.2-6.5a.5.5 0 0 0 0-.84L8.77 5.08A.5.5 0 0 0 8 5.5Z" /></svg>
+          </span>
+        </span>
+        <span className="sr-only">Play {clip.title || 'clip'}</span>
+      </button>
+      <div className="flex flex-1 flex-col p-5">
+        <h2 className="text-lg font-semibold leading-snug tracking-[-0.01em]">{clip.title || 'Short clip'}</h2>
+        {!!clip.subtitle && <p className="mt-1.5 line-clamp-2 text-[0.9375rem] text-body">{clip.subtitle}</p>}
+        {!!clip.slug && (
+          <LinkButton to={`/clips/${clip.slug}`} variant="secondary" size="sm" className="mt-auto self-start">
+            {clip.hasWriteUp ? 'Watch and read' : 'Open'}
+            <span className="sr-only">: {clip.title}</span>
+          </LinkButton>
+        )}
       </div>
-    </div>
+    </article>
   );
-};
+}
 
-const Clips: React.FC = () => {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['publicClips'],
-    queryFn: () => heroApi.getClips().then(res => res.data.data ?? []),
+export default function Clips() {
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['clips', 'all'],
+    queryFn: () => heroApi.getClips().then((r) => r.data.data ?? []),
   });
-
+  const [active, setActive] = useState<HeroSlide | null>(null);
   const clips = data ?? [];
-  const [activeClip, setActiveClip] = useState<HeroSlide | null>(null);
 
   return (
     <>
       <SEO page="/clips" />
-
-      {/* ─── HERO ─── */}
-      <section className="relative pt-32 pb-14 bg-gradient-to-b from-[#5b0064] to-[#712ae2]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 text-center">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-[0.3em]">
-            <Film className="w-3 h-3" /> Short Clips
-          </span>
-          <h1
-            className="text-4xl sm:text-5xl md:text-6xl text-white mt-6 font-bold tracking-tight"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Short Clips
-          </h1>
-          <p className="text-white/70 mt-4 max-w-2xl mx-auto">
-            Bite-sized moments of worship, teaching, and life at Global Flame.
-          </p>
-        </div>
-      </section>
-
-      {/* ─── GRID ─── */}
-      <section className="bg-[#f9f9ff] flex-1 max-w-[1280px] mx-auto w-full px-4 sm:px-8 pt-12 pb-32">
-        {!!isLoading && (
-          <div className="flex items-center justify-center py-40">
-            <Loader className="animate-spin text-fuchsia-600 w-8 h-8" />
-          </div>
-        )}
-
-        {!isLoading && !!isError && (
-          <div className="flex flex-col items-center justify-center py-40 text-center">
-            <AlertCircle className="w-10 h-10 text-red-400 mb-4" />
-            <p className="font-serif text-xl text-gray-500 italic" style={{ fontFamily: "'Playfair Display', serif" }}>
-              We couldn't load the clips right now.
-            </p>
-            <p className="text-sm text-gray-400 mt-2">Please try again in a moment.</p>
-          </div>
-        )}
-
-        {!isLoading && !isError && clips.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-40 text-center">
-            <Film className="w-10 h-10 text-gray-300 mb-4" />
-            <p className="font-serif text-xl text-gray-400 italic" style={{ fontFamily: "'Playfair Display', serif" }}>
-              No clips available yet.
-            </p>
-            <p className="text-sm text-gray-400 mt-2">Check back soon for new shorts.</p>
-          </div>
-        )}
-
-        {!isLoading && !isError && clips.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {clips.map(clip => (
-              <div
-                key={clip.id}
-                className="group rounded-xl overflow-hidden bg-white shadow-[0_10px_30px_-10px_rgba(91,0,100,0.15),0_4px_12px_-5px_rgba(113,42,226,0.1)] transition-all hover:-translate-y-2"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveClip(clip)}
-                  aria-label={`Play ${clip.title || 'clip'}`}
-                  className="relative block w-full aspect-video overflow-hidden bg-black cursor-pointer"
-                >
-                  <ClipThumbnail clip={clip} />
-                  <span className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="w-14 h-14 rounded-full bg-white/90 text-[#5b0064] flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110">
-                      <Play className="w-6 h-6 fill-current ml-0.5" />
-                    </span>
-                  </span>
-                </button>
-                <div className="p-5">
-                  <h3
-                    className="font-serif text-lg text-[#1a1c20] leading-tight group-hover:text-[#5b0064] transition-colors"
-                    style={{ fontFamily: "'Playfair Display', serif" }}
-                  >
-                    {clip.title || 'Untitled clip'}
-                  </h3>
-                  {!!clip.subtitle && <p className="text-sm text-[#51424f] mt-1 line-clamp-2">{clip.subtitle}</p>}
-                  {!!clip.slug && (
-                    <div className="mt-4">
-                      <Link
-                        to={`/clips/${clip.slug}`}
-                        className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#712ae2] hover:text-[#5b0064] transition-colors"
-                      >
-                        {clip.hasWriteUp ? 'Watch and read' : 'Watch'}
-                        <span aria-hidden>→</span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {!!activeClip && <ClipModal clip={activeClip} onClose={() => setActiveClip(null)} />}
+      <PageHeader
+        crumbs={[{ to: '/', label: 'Home' }]}
+        crumbLabel="Short clips"
+        title="Short clips"
+        lead="Bite-sized moments of worship, teaching and life at Global Flame."
+      />
+      <Section>
+        <Container>
+          {isLoading ? (
+            <LoadingRegion label="Loading clips" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }, (_, i) => <PreviewCardSkeleton key={i} />)}
+            </LoadingRegion>
+          ) : isError ? (
+            <ErrorState action={<Button variant="secondary" onClick={() => refetch()}>Try again</Button>} />
+          ) : !clips.length ? (
+            <EmptyState
+              title="New clips are on their way."
+              description="Watch past services on our YouTube channel in the meantime."
+              action={<LinkButton href={CHURCH.social[2]} variant="secondary">Open YouTube</LinkButton>}
+            />
+          ) : (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {clips.map((c) => <li key={c.id}><ClipTile clip={c} onPlay={() => setActive(c)} /></li>)}
+            </ul>
+          )}
+        </Container>
+      </Section>
+      <Modal
+        open={!!active}
+        onClose={() => setActive(null)}
+        title={active?.title || 'Short clip'}
+        description={active?.subtitle || undefined}
+        size="lg"
+        footer={active?.slug ? <LinkButton to={`/clips/${active.slug}`} variant="secondary" onClick={() => setActive(null)}>{active.hasWriteUp ? 'Watch and read' : 'Open the clip page'}</LinkButton> : undefined}
+      >
+        {!!active && <ClipPlayer src={active.url} title={active.title} />}
+      </Modal>
     </>
   );
-};
-
-export default Clips;
+}

@@ -1,14 +1,16 @@
 import type { QueryFunction } from '@tanstack/react-query';
 import { sermonApi } from '../api/sermonApi';
-import { eventApi } from '../api/eventApi';
-import { announcementApi } from '../api/announcementApi';
 import { bookApi } from '../api/bookApi';
 import { blogApi } from '../api/blogApi';
 import { ministryApi } from '../api/ministryApi';
 import { myProfileQuery } from '../hooks/useMyProfile';
+import {
+  eventDetailQuery, featuredEventQuery, latestSermonsQuery, pastEventsQuery, sermonDetailQuery,
+  sermonFacetsQuery, sermonListQuery, upcomingEventsQuery,
+} from '../queries/public';
 
 export interface RouteQuery {
-  queryKey: unknown[];
+  queryKey: readonly unknown[];
   queryFn: QueryFunction<unknown>;
 }
 
@@ -18,53 +20,9 @@ export interface RouteQueryEntry {
 }
 
 export const routeQueryMap: RouteQueryEntry[] = [
-  {
-    pattern: '/',
-    getQueries: () => [
-      {
-        queryKey: ['featuredSermons'],
-        queryFn: () =>
-          sermonApi.getAll({ pageSize: 3, isFeatured: true }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['homeUpcomingEvents'],
-        queryFn: () =>
-          eventApi.getUpcoming({ pageSize: 3 }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['homeOngoingEvents'],
-        queryFn: () =>
-          eventApi.getOngoing({ pageSize: 3 }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['homeAnnouncements'],
-        queryFn: () =>
-          announcementApi.getAll({ pageSize: 3, module: 'Ministry' }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['featuredBooks'],
-        queryFn: () =>
-          bookApi.getPublished({ pageSize: 10, pageNumber: 1 }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['homeBlogPosts'],
-        queryFn: () =>
-          blogApi
-            .getPublishedPosts({ pageSize: 3, pageNumber: 1, sortBy: 'createdOn', isDescending: true })
-            .then(res => res.data.data?.items ?? []),
-      },
-    ],
-  },
-  {
-    pattern: '/sermons',
-    getQueries: () => [
-      {
-        queryKey: ['publishedSermons', 'Conference'],
-        queryFn: () =>
-          sermonApi.getAll({ pageSize: 100, category: 'Conference' }).then(res => res.data.data?.items ?? []),
-      },
-    ],
-  },
+  // Redesigned pages: the same query definitions the pages use (src/queries/public.ts).
+  { pattern: '/', getQueries: () => [latestSermonsQuery(3), featuredEventQuery()] },
+  { pattern: '/sermons', getQueries: () => [sermonListQuery({ page: 1, pageSize: 12, newestFirst: true }), sermonFacetsQuery()] },
   {
     pattern: '/sermons/series/:seriesSlug',
     getQueries: () => [
@@ -75,58 +33,9 @@ export const routeQueryMap: RouteQueryEntry[] = [
       },
     ],
   },
-  {
-    pattern: '/sermons/:slug',
-    getQueries: (params) => [
-      {
-        queryKey: ['sermonDetail', params.slug],
-        queryFn: async () => {
-          const response = await sermonApi.getBySlug(params.slug!);
-          if (!response.data.isSuccess || !response.data.data) return null;
-          const sermonData = response.data.data;
-          const allResponse = await sermonApi.getAll({ pageSize: 50, series: sermonData.series });
-          const all = (allResponse.data.data?.items ?? [])
-            .slice()
-            .sort((a, b) => new Date(a.sermonDate).getTime() - new Date(b.sermonDate).getTime());
-          return { activeSermon: sermonData, allSeriesSermons: all };
-        },
-      },
-    ],
-  },
-  {
-    pattern: '/events',
-    getQueries: () => [
-      {
-        queryKey: ['eventsPageUpcoming'],
-        queryFn: () =>
-          eventApi.getUpcoming({ pageSize: 20 }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['eventsPageOngoing'],
-        queryFn: () =>
-          eventApi.getOngoing({ pageSize: 20 }).then(res => res.data.data?.items ?? []),
-      },
-      {
-        queryKey: ['pastEvents'],
-        queryFn: () =>
-          eventApi.getPast({ pageSize: 20 }).then(res => res.data.data?.items ?? []),
-      },
-    ],
-  },
-  {
-    pattern: '/events/:slug',
-    getQueries: (params) => [
-      {
-        queryKey: ['event', params.slug],
-        queryFn: async () => {
-          const response = await eventApi.getBySlug(params.slug!);
-          if (!response.data.isSuccess || !response.data.data)
-            throw new Error(response.data.message || 'Event not found');
-          return response.data.data;
-        },
-      },
-    ],
-  },
+  { pattern: '/sermons/:slug', getQueries: (params) => [sermonDetailQuery(params.slug!)] },
+  { pattern: '/events', getQueries: () => [upcomingEventsQuery(), pastEventsQuery()] },
+  { pattern: '/events/:slug', getQueries: (params) => [eventDetailQuery(params.slug!)] },
   {
     pattern: '/ministries',
     getQueries: () => [

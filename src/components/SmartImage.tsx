@@ -64,7 +64,7 @@ const useNaturalSize = (src?: string | null): NaturalSize | null => {
 };
 
 const Placeholder: React.FC<{ iconClass?: string }> = ({ iconClass }) => (
-  <div className="flex h-full w-full items-center justify-center bg-[#f3f3f9] text-[#b57edc]">
+  <div className="flex h-full w-full items-center justify-center bg-[var(--color-subtle)] text-muted">
     <ImageIcon className={iconClass ?? 'h-8 w-8'} aria-hidden />
   </div>
 );
@@ -100,12 +100,12 @@ const ArticleImage: React.FC<CommonProps & { caption?: string }> = ({
       >
         {!!showSkeleton && (
           <div
-            className={`w-full max-w-full rounded-2xl border border-[#d5c0d1]/40 bg-[#f3f3f9] ${
+            className={`w-full max-w-full rounded-lg border border-line bg-[var(--color-subtle)] ${
               !src || failed ? 'flex items-center justify-center' : 'animate-pulse'
             }`}
             style={{ aspectRatio: skeletonRatio, maxHeight: '70vh' }}
           >
-            {!!(!src || failed) && <ImageIcon className="h-10 w-10 text-[#b57edc]" aria-hidden />}
+            {!!(!src || failed) && <ImageIcon className="h-10 w-10 text-muted" aria-hidden />}
           </div>
         )}
 
@@ -117,8 +117,8 @@ const ArticleImage: React.FC<CommonProps & { caption?: string }> = ({
             decoding="async"
             onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}
-            className={`h-auto w-auto max-w-full max-h-[70vh] sm:max-h-[560px] rounded-2xl border
-              border-[#d5c0d1]/30 object-contain shadow-sm
+            className={`h-auto w-auto max-w-full max-h-[70vh] sm:max-h-[560px] rounded-lg border
+              border-line/30 object-contain shadow-sm
               ${loaded ? 'opacity-100' : 'opacity-0'}
               ${loaded && !reduced ? 'transition-opacity duration-500' : ''}`}
           />
@@ -126,7 +126,7 @@ const ArticleImage: React.FC<CommonProps & { caption?: string }> = ({
       </div>
 
       {!!caption && (
-        <figcaption className="mt-2 max-w-2xl text-center text-xs text-[#837280]">
+        <figcaption className="mt-2 max-w-2xl text-center text-xs text-muted">
           {caption}
         </figcaption>
       )}
@@ -154,12 +154,12 @@ const FittedImage: React.FC<CommonProps & { ratio: number; rounded: string }> = 
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#f3f3f9] ${rounded} ${className ?? ''}`}
+      className={`relative overflow-hidden bg-[var(--color-subtle)] ${rounded} ${className ?? ''}`}
       style={{ aspectRatio: `${ratio}` }}
     >
       {!!(!src || failed) && <Placeholder />}
 
-      {!!src && !failed && !loaded && <div className="absolute inset-0 animate-pulse bg-[#f3f3f9]" aria-hidden />}
+      {!!src && !failed && !loaded && <div className="absolute inset-0 animate-pulse bg-[var(--color-subtle)]" aria-hidden />}
 
       {!!showBlurLayer && <>
           <img
@@ -237,7 +237,7 @@ const SmartImage: React.FC<SmartImageProps> = ({
       priority={resolvedPriority}
       className={className}
       ratio={ratio ?? DEFAULT_FRAME_RATIO}
-      rounded={rounded ?? 'rounded-2xl'}
+      rounded={rounded ?? 'rounded-lg'}
     />
   );
 };

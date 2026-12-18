@@ -23,10 +23,10 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
 
   return (
     <div className="space-y-2">
-      {!!label && <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>}
+      {!!label && <p className="text-xs font-semibold text-muted">{label}</p>}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-500" aria-hidden="true" />
+          <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-danger" aria-hidden="true" />
           <input
             type="url"
             inputMode="url"
@@ -35,24 +35,24 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
             onBlur={() => setTouched(true)}
             placeholder="https://www.youtube.com/watch?v=… or https://youtu.be/…"
             aria-invalid={invalid}
-            className={`w-full pl-9 pr-3 py-2.5 border rounded-xl text-sm outline-none bg-white dark:bg-slate-900
-              text-slate-800 dark:text-slate-100 ${invalid ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'}`}
+            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm outline-none bg-surface 
+              text-ink  ${invalid ? 'border-danger' : 'border-line '}`}
           />
         </div>
         {!!current && (
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500"
+            className="p-2 rounded-lg bg-subtle text-muted hover:text-danger"
             aria-label="Remove video"
           >
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
-      {!!invalid && <p className="text-xs text-red-500">Paste a YouTube link (youtube.com or youtu.be).</p>}
+      {!!invalid && <p className="text-xs text-danger">Paste a YouTube link (youtube.com or youtu.be).</p>}
       {!!isLegacy && (
-        <p className="text-xs text-amber-600">
+        <p className="text-xs text-warning">
           This is an older uploaded video. It keeps working, but new videos must be YouTube links.
         </p>
       )}
@@ -60,7 +60,7 @@ const YouTubeLinkInput: React.FC<YouTubeLinkInputProps> = ({ value, onChange, la
         <img
           src={thumb}
           alt="YouTube preview"
-          className={`rounded-xl border border-slate-200 dark:border-slate-700 object-cover ${compact ? 'h-28' : 'h-44'}`}
+          className={`rounded-lg border border-line  object-cover ${compact ? 'h-28' : 'h-44'}`}
         />
       )}
     </div>

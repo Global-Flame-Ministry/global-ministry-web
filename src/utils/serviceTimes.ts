@@ -13,3 +13,21 @@ export function formatClock(hhmm: string): string {
  */
 export const serviceTimes = (): string[] =>
   CHURCH.services.map(s => `${s.day.slice(0, 3)} · ${s.name} · ${formatClock(s.opens)}`);
+
+export interface ServiceSlot {
+  day: string;
+  name: string;
+  /** "3:00 PM" */
+  time: string;
+  /** "8:00 AM" when the service has a set end. */
+  until?: string;
+}
+
+/** Structured service times for cards and strips (same source as serviceTimes()). */
+export const serviceList = (): ServiceSlot[] =>
+  CHURCH.services.map(s => ({
+    day: s.day,
+    name: s.name,
+    time: formatClock(s.opens),
+    until: 'closes' in s && s.closes ? formatClock(s.closes) : undefined,
+  }));

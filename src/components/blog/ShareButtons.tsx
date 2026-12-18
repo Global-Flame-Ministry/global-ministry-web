@@ -1,74 +1,118 @@
-import { useState } from 'react';
-import { Facebook, Twitter, Linkedin, MessageCircle, Link2, Check } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Link2, Loader2, Share2 } from 'lucide-react';
+import { buttonClasses } from '../ui/buttonStyles';
+import { WhatsAppIcon } from '../ui/BrandIcons';
+import { notify } from '../ui/notify';
+import { prepareStatusFile, statusCaption } from '../../utils/whatsappStatus';
 
 interface ShareButtonsProps {
   url: string;
   title: string;
+  /** Extra line for the shared message (e.g. the speaker). */
+  text?: string;
+  /** Short clips: the clip's video and poster, for "Post to WhatsApp Status". */
+  status?: { videoUrl?: string; posterUrl?: string };
+  /** Hide the "Share" label (when the page already says what this row is). */
+  bare?: boolean;
 }
 
-const ShareButtons: React.FC<ShareButtonsProps> = ({ url, title }) => {
-  const [copied, setCopied] = useState(false);
-  const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
+type StatusStep = 'idle' | 'preparing' | 'ready';
 
+/**
+ * Share row: WhatsApp first (most visitors are on phones in Nigeria), Facebook and X, then
+ *  - "Share", which opens the phone's own share sheet (only shown where the browser has one);
+ *  - "Copy link", which only copies and says "Link copied";
+ *  - for clips, "Post to WhatsApp Status".
+ */
+const ShareButtons: React.FC<ShareButtonsProps> = ({ url, title, text, status, bare }) => {
+  const [copied, setCopied] = useState(false);
+  const [step, setStep] = useState<StatusStep>('idle');
+  const [file, setFile] = useState<File | null>(null);
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const message = [title, text].filter(Boolean).join(' · ');
+  const u = encodeURIComponent(url);
   const shares = [
-    {
-      label: 'Facebook',
-      icon: <Facebook className="h-4 w-4" />,
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-    },
-    {
-      label: 'X',
-      icon: <Twitter className="h-4 w-4" />,
-      href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
-    },
-    {
-      label: 'LinkedIn',
-      icon: <Linkedin className="h-4 w-4" />,
-      href: `https://www.linkedin.com/shareArticle?mini=true&url=${encodedUrl}&title=${encodedTitle}`,
-    },
-    {
-      label: 'WhatsApp',
-      icon: <MessageCircle className="h-4 w-4" />,
-      href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
-    },
+    { label: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${message}\n${url}`)}`, icon: <WhatsAppIcon className="size-4" /> },
+    { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+    { label: 'X', href: `https://twitter.com/intent/tweet?url=${u}&text=${encodeURIComponent(message)}` },
   ];
 
-  const handleCopy = async () => {
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      notify.success('Link copied');
     } catch {
-      setCopied(false);
+      notify.error('Couldn’t copy the link. Copy it from the address bar instead.');
     }
   };
 
+  const nativeShare = async () => {
+    try {
+      await navigator.share({ title, text: message, url });
+    } catch {
+      /* the visitor closed the share sheet */
+    }
+  };
+
+  const caption = statusCaption(title, url);
+
+  const shareFile = async (f: File) => {
+    try {
+      await navigator.share({ files: [f], text: caption });
+      setStep('idle');
+      setFile(null);
+    } catch (err) {
+      // Preparing took too long for the browser to still count the tap: one more tap shares it.
+      if (err instanceof DOMException && err.name === 'NotAllowedError') setStep('ready');
+      else setStep('idle');
+    }
+  };
+
+  const postToStatus = async () => {
+    if (step === 'ready' && file) { await shareFile(file); return; }
+    setStep('preparing');
+    const f = await prepareStatusFile(status?.videoUrl, status?.posterUrl);
+    if (!f) {
+      setStep('idle');
+      try { await navigator.clipboard.writeText(caption); } catch { /* ignore */ }
+      notify.success('Status posting works from the WhatsApp app on your phone. The link is copied: paste it into your status.');
+      return;
+    }
+    setFile(f);
+    await shareFile(f);
+  };
+
+  const btn = buttonClasses('secondary', 'sm');
   return (
-    <div className="flex items-center gap-2">
-      {shares.map(share => (
-        <a
-          key={share.label}
-          href={share.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Share on ${share.label}`}
-          title={`Share on ${share.label}`}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d5c0d1]
-            text-[#51424f] transition-colors hover:border-[#5b0064] hover:text-[#5b0064]"
-        >
-          {share.icon}
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Share">
+      {!bare && <span className="mr-1 text-[0.9375rem] font-semibold text-ink">Share</span>}
+      {!!status && (
+        <button type="button" onClick={postToStatus} disabled={step === 'preparing'} className={buttonClasses('primary', 'sm')}>
+          {step === 'preparing' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <WhatsAppIcon className="size-4" />}
+          {step === 'preparing' ? 'Preparing clip…' : step === 'ready' ? 'Tap to post to Status' : 'Post to WhatsApp Status'}
+        </button>
+      )}
+      {shares.map((s) => (
+        <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className={btn}>
+          {s.icon}
+          {s.label}<span className="sr-only"> (opens in a new tab)</span>
         </a>
       ))}
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-label="Copy link"
-        title="Copy link"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d5c0d1]
-          text-[#51424f] transition-colors hover:border-[#5b0064] hover:text-[#5b0064] cursor-pointer"
-      >
-        {copied ? <Check className="h-4 w-4 text-[#5b0064]" /> : <Link2 className="h-4 w-4" />}
+      {!!canNativeShare && (
+        <button type="button" onClick={nativeShare} className={btn}>
+          <Share2 className="size-4" aria-hidden="true" /> Share
+        </button>
+      )}
+      <button type="button" onClick={copy} className={btn}>
+        {copied ? <Check className="size-4 text-success" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
+        <span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
       </button>
     </div>
   );

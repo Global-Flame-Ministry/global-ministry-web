@@ -1,11 +1,11 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
+import { AppToaster } from './components/ui/Toast';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import AdminRoute from './components/guards/AdminRoute';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
 import TopProgressBar from './components/TopProgressBar';
 import Home              from './pages/Home';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -38,7 +38,12 @@ const CoreBeliefs = lazy(() => import('./pages/CoreBeliefs'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostDetail = lazy(() => import('./pages/BlogPostDetail'));
 
+// Dev-only style sample (tokens and components). import.meta.env.DEV is false in production builds,
+// so Vite drops this import and the page never ships, is never prerendered and is never linked.
+const DesignSystem = import.meta.env.DEV ? lazy(() => import('./pages/DesignSystem')) : null;
+
 // Sign-in and account pages
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ConfirmEmailChange = lazy(() => import('./pages/auth/ConfirmEmailChange'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
@@ -92,35 +97,14 @@ const ScrollToTop = () => {
 };
 
 // LAYOUTS 
-const PublicLayout = ({ children, fullBleed }: { children: React.ReactNode; fullBleed?: boolean }) => {
-  if (fullBleed) {
-    return (
-      <>
-        <Navbar />
-        <main className="flex flex-col min-h-screen bg-[#f9f9ff]">
-          {children}
-        </main>
-        <Footer />
-      </>
-    );
-  }
-  return (
-    <>
-      <Navbar />
-      <main className="grow bg-white text-[#111827]">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-          {children}
-        </div>
-      </main>
-      <Footer />
-    </>
-  );
-};
-
-const AuthLayout = ({ children }: { children: React.ReactNode }) => (
-  <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6">
-    <div className="mx-auto w-full max-w-md">{children}</div>
-  </div>
+const PublicLayout = ({ children }: { children: React.ReactNode }) => (
+  <>
+    <Navbar />
+    <main id="main" tabIndex={-1} className="flex min-h-screen flex-col bg-canvas outline-none">
+      {children}
+    </main>
+    <Footer />
+  </>
 );
 
 // CQ-004: an error in one page shows a message instead of blanking the site; navigating away clears it.
@@ -132,19 +116,6 @@ const RouteErrorBoundary = ({ children }: { children: React.ReactNode }) => {
 // Shown for the moment a page's code is loading; keeps the page height so nothing jumps.
 const RouteFallback = () => <div className="min-h-screen" aria-busy="true" />;
 
-// 404 
-function NotFoundPage() {
-  return (
-    <div className="flex flex-col items-center justify-center h-screen text-center">
-      <h1 className="text-5xl font-bold text-purple-700 mb-4">404</h1>
-      <p className="text-gray-600 mb-6">Page not found.</p>
-      <a href="/" className="px-6 py-2 bg-purple-700 text-white rounded-lg">
-        Go Back Home
-      </a>
-    </div>
-  );
-}
-
 // APP 
 const App: React.FC = () => {
   return (
@@ -153,13 +124,7 @@ const App: React.FC = () => {
         <ScrollToTop />
         <TopProgressBar />
 
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            success: { style: { background: '#a21caf', color: 'white' } },
-            error:   { style: { background: '#dc2626', color: 'white' } },
-          }}
-        />
+        <AppToaster />
 
         <div className="flex flex-col min-h-screen">
           {/* CQ-001: pages load on demand, so admin, dashboard and auth code no longer ship to every visitor. */}
@@ -188,7 +153,7 @@ const App: React.FC = () => {
 
             {/* PUBLIC ROUTES */}
             <Route path="/"
-              element={<PublicLayout fullBleed><Home /></PublicLayout>} />
+              element={<PublicLayout><Home /></PublicLayout>} />
 
             <Route path="/about"
               element={<PublicLayout><About /></PublicLayout>} />
@@ -210,15 +175,15 @@ const App: React.FC = () => {
             <Route path="/books"
               element={<PublicLayout><BookStore /></PublicLayout>} />
             <Route path="/sermons"
-              element={<PublicLayout fullBleed><Sermons /></PublicLayout>} />
+              element={<PublicLayout><Sermons /></PublicLayout>} />
             <Route path="/sermons/series/:seriesSlug"
-              element={<PublicLayout fullBleed><SeriesDetail /></PublicLayout>} />
+              element={<PublicLayout><SeriesDetail /></PublicLayout>} />
             <Route path="/sermons/:slug"
-              element={<PublicLayout fullBleed><SermonDetail /></PublicLayout>} />
+              element={<PublicLayout><SermonDetail /></PublicLayout>} />
             <Route path="/clips"
-              element={<PublicLayout fullBleed><Clips /></PublicLayout>} />
+              element={<PublicLayout><Clips /></PublicLayout>} />
             <Route path="/clips/:slug"
-              element={<PublicLayout fullBleed><ClipDetail /></PublicLayout>} />
+              element={<PublicLayout><ClipDetail /></PublicLayout>} />
             <Route path="/events"
               element={<PublicLayout><Events /></PublicLayout>} />
             <Route path="/events/:slug"
@@ -238,24 +203,24 @@ const App: React.FC = () => {
             <Route path="/announcements"
               element={<PublicLayout><Announcements /></PublicLayout>} />
               <Route path="/confirm-email-change"
-              element={<PublicLayout><ConfirmEmailChange/></PublicLayout>}
+              element={<ConfirmEmailChange />}
             />
             <Route path="/counselling"
               element={<PublicLayout><CounsellingPage /></PublicLayout>} />
 
             {/* AUTH ROUTES */}
             <Route path="/login"
-              element={<AuthLayout><LoginPage /></AuthLayout>} />
+              element={<LoginPage />} />
             <Route path="/register"
-              element={<AuthLayout><RegisterPage /></AuthLayout>} />
+              element={<RegisterPage />} />
             <Route path="/forgot-password"
-              element={<AuthLayout><ForgotPasswordPage /></AuthLayout>} />
+              element={<ForgotPasswordPage />} />
             <Route path="/reset-password"
-              element={<AuthLayout><ResetPasswordPage /></AuthLayout>} />
+              element={<ResetPasswordPage />} />
             <Route path="/confirm-email"
-              element={<AuthLayout><ConfirmEmailPage /></AuthLayout>} />
+              element={<ConfirmEmailPage />} />
             <Route path="/resend-confirmation"
-              element={<AuthLayout><ResendConfirmPage /></AuthLayout>} />
+              element={<ResendConfirmPage />} />
 
             {/* PROTECTED ROUTES */}
             <Route element={<ProtectedRoute />}>
@@ -301,8 +266,10 @@ const App: React.FC = () => {
                 element={<AdminLayout><AdminClipWriteUp /></AdminLayout>} />
             </Route>
 
+            {!!DesignSystem && <Route path="/design-system" element={<DesignSystem />} />}
+
             {/* 404 */}
-            <Route path="*" element={<NotFoundPage />} />
+            <Route path="*" element={<PublicLayout><NotFoundPage /></PublicLayout>} />
 
           </Routes>
           </Suspense>

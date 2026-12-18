@@ -1,17 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  Plus, Trash2, RefreshCw, Search, Pencil,
-  X, Calendar, MapPin, Filter, Ban, Building2, Star, Users
-} from 'lucide-react';
+import { Trash2, Pencil, Calendar, MapPin, Ban, Building2, Star, Users } from 'lucide-react';
 import EventRegistrationsDrawer from '../../components/admin/EventRegistrationsDrawer';
 import { eventApi, type CreateEventDto, type UpdateEventDto } from '../../api/eventApi';
 import { ministryApi } from '../../api/ministryApi';
 import type { EventDto, MinistryResponseDto } from '../../types';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
+import {
+  AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage,
+  AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, RowThumb, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const MODULES = ['Ministry', 'Youth'];
 
@@ -31,25 +32,20 @@ const TEXT_FIELDS: { label: string; key: keyof CreateEventDto; placeholder: stri
 ];
 
 const AdminEvents = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input:      isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:        isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    modalInput: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-fuchsia-500'
-      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-fuchsia-500',
-    label:      isDark ? 'text-zinc-400' : 'text-slate-600',
-    toggle:     isDark ? 'bg-white/10'  : 'bg-slate-200',
-    skeleton:   isDark ? 'bg-white/3'   : 'bg-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:        'bg-surface hover:bg-canvas border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line text-ink',
+    modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
+    label:      'text-body',
+    toggle:     'bg-control',
+    skeleton:   'bg-subtle',
   };
 
   const [events, setEvents]                   = useState<EventDto[]>([]);
@@ -199,246 +195,179 @@ const AdminEvents = () => {
     lagosFormatDate(d, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <AdminPage>
+      <AdminHeader
+        title="Events"
+        count={`${totalCount} ${totalCount === 1 ? 'event' : 'events'}`}
+        onRefresh={fetchEvents}
+        refreshing={isLoading}
+        primary={{ label: 'New event', onClick: openCreate }}
+      />
 
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
-          <h1 className="text-2xl font-bold">Events</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchEvents} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white">
-            <Plus className="w-4 h-4" /> New Event
-          </button>
-        </div>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search events by title' }}>
+        <FilterSelect
+          label="Website section"
+          value={filterModule}
+          onChange={setFilterModule}
+          options={[{ value: '', label: 'All sections' }, ...MODULES.map((m) => ({ value: m, label: m }))]}
+        />
+        <FilterSelect
+          label="Status"
+          value={filterCancelled}
+          onChange={setFilterCancelled}
+          options={[{ value: '', label: 'All events' }, { value: 'false', label: 'Active' }, { value: 'true', label: 'Cancelled' }]}
+        />
+      </AdminToolbar>
 
-      <div className={`px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
-        <div className="relative flex-1 min-w-48">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input type="text" placeholder="Search by title..." value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`} />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext} pointer-events-none`} />
-          <select value={filterModule} onChange={e => setFilterModule(e.target.value)}
-            className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-            <option value="">All Modules</option>
-            {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </div>
-        <select value={filterCancelled} onChange={e => setFilterCancelled(e.target.value)}
-          className={`px-4 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-          <option value="">All Events</option>
-          <option value="false">Active</option>
-          <option value="true">Cancelled</option>
-        </select>
-      </div>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : events.length === 0 ? (
+        <AdminEmpty icon={Calendar} title="No events found" hint={search || filterModule || filterCancelled ? 'Try a different search or filter.' : 'Create the first event with “New event”.'} />
+      ) : (
+        <AdminList>
+          {events.map((e) => (
+            <AdminListItem
+              key={e.id}
+              media={<RowThumb src={e.imageUrl} icon={Calendar} />}
+              title={e.title}
+              tags={
+                <>
+                  {!!e.isCancelled && <StatusTag tone="danger">Cancelled</StatusTag>}
+                  {!!e.isFeaturedOnHome && <StatusTag tone="warning"><Star className="size-3.5" aria-hidden="true" />Featured</StatusTag>}
+                  <StatusTag tone="accent">{e.module}</StatusTag>
+                  {!!e.ministryName && <StatusTag><Building2 className="size-3.5" aria-hidden="true" />{e.ministryName}</StatusTag>}
+                </>
+              }
+              meta={[
+                <><Calendar aria-hidden="true" />{formatDate(e.startDate)}</>,
+                <><MapPin aria-hidden="true" />{e.location}</>,
+              ]}
+              actions={[
+                { label: 'Registrations', icon: Users, onClick: () => setRegistrationsFor(e), ariaLabel: `Registrations for ${e.title}` },
+                { label: 'Edit', icon: Pencil, onClick: () => openEdit(e), ariaLabel: `Edit ${e.title}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(e), tone: 'danger', ariaLabel: `Delete ${e.title}` },
+              ]}
+            />
+          ))}
+        </AdminList>
+      )}
 
-      <div className="px-8 py-6">
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-xl ${t.skeleton}`} />)}
-          </div>
-        ) : events.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <Calendar className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No events found</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {events.map(e => (
-              <div key={e.id} className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${t.row}`}>
-                {!!e.imageUrl && (
-                  <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0">
-                    <img src={e.imageUrl} alt={e.title} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <p className="font-bold text-sm truncate">{e.title}</p>
-                    {!!e.isCancelled && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-500">Cancelled</span>}
-                    {!!e.isFeaturedOnHome && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 flex items-center gap-1">
-                        <Star className="w-2.5 h-2.5" />Featured
-                      </span>
-                    )}
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600">{e.module}</span>
-                    {!!e.ministryName && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-600 flex items-center gap-1">
-                        <Building2 className="w-2.5 h-2.5" />{e.ministryName}
-                      </span>
-                    )}
-                  </div>
-                  <div className={`flex items-center gap-4 text-xs ${t.subtext}`}>
-                    <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(e.startDate)}</span>
-                    <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{e.location}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button onClick={() => setRegistrationsFor(e)} aria-label={`Registrations for ${e.title}`} title="Registrations"
-                    className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    <Users className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                  <button onClick={() => openEdit(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    <Pencil className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                  <button onClick={() => setDeleteTarget(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-red-500/20`}>
-                    <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button onClick={() => setPageNumber(p => Math.max(1, p - 1))} disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}>Prev</button>
-              <button onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))} disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}>Next</button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {!!showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
-            <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10`}
-              style={{ background: isDark ? '#161616' : 'white' }}>
-              <h3 className="font-bold text-lg">{editing ? 'Edit Event' : 'New Event'}</h3>
-              <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="px-6 py-5 space-y-5">
+      <AdminDialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title={editing ? 'Edit event' : 'New event'}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setShowForm(false)}>Cancel</AdminButton>
+            <AdminButton onClick={handleSave} loading={isSaving}>{editing ? 'Save changes' : 'Create event'}</AdminButton>
+          </>
+        }
+      >
               {TEXT_FIELDS.map(f => (
                 <div key={f.key}>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>{f.label}</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>{f.label}</label>
                   <input type="text" value={form[f.key] as string}
                     onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
                     placeholder={f.placeholder}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
               ))}
 
               <ImageUpload purpose="events" value={form.imageUrl || ''} onChange={url => setForm(p => ({ ...p, imageUrl: url ?? undefined }))} label="Event Image" />
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Start Date</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Start Date</label>
                   <input type="datetime-local" value={form.startDate}
                     onChange={e => setForm(p => ({ ...p, startDate: e.target.value }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>End Date</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>End Date</label>
                   <input type="datetime-local" value={form.endDate}
                     onChange={e => setForm(p => ({ ...p, endDate: e.target.value }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Description</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Description</label>
                 <textarea rows={3} value={form.description}
                   onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
                   placeholder="Event description..."
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`} />
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Module</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Module</label>
                 <select value={form.module} onChange={e => setForm(p => ({ ...p, module: e.target.value }))}
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none appearance-none ${t.modalInput}`}>
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                   {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
 
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Ministry (optional)</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Ministry (optional)</label>
                 <select value={form.ministryId ?? ''} onChange={e => setForm(p => ({ ...p, ministryId: e.target.value ? Number(e.target.value) : null }))}
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none appearance-none ${t.modalInput}`}>
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                   <option value="">— No ministry (general event) —</option>
                   {ministries.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
                 <p className={`text-xs mt-1 ${t.label}`}>Link this event to a ministry so it appears on that ministry's page.</p>
               </div>
 
-              <div className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, acceptsRegistrations: !p.acceptsRegistrations }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsRegistrations ? 'bg-fuchsia-600' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.acceptsRegistrations ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Accepts registrations</span>
-              </div>
+              <Switch checked={form.acceptsRegistrations} onToggle={() => setForm(p => ({ ...p, acceptsRegistrations: !p.acceptsRegistrations }))}>Accepts registrations</Switch>
 
-              <div className="flex items-center gap-3 cursor-pointer"
-                onClick={() => setForm(p => ({ ...p, acceptsDonations: !p.acceptsDonations }))}>
-                <div className={`w-11 h-6 rounded-full transition-colors ${form.acceptsDonations ? 'bg-fuchsia-600' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.acceptsDonations ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Accepts donations</span>
-              </div>
+              <Switch checked={form.acceptsDonations} onToggle={() => setForm(p => ({ ...p, acceptsDonations: !p.acceptsDonations }))}>Accepts donations</Switch>
 
               {!!form.acceptsDonations && (
                   <input type="text" value={form.donationLabel}
                   onChange={e => setForm(p => ({ ...p, donationLabel: e.target.value }))}
                   placeholder="Donation button label (optional)"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 )}
 
-              <div className={`rounded-xl border p-4 space-y-4 ${t.border}`}>
-                <div className={isDark ? 'bg-white/5 -m-4 mb-0 p-4 rounded-t-xl' : 'bg-slate-50 -m-4 mb-0 p-4 rounded-t-xl'}>
-                  <p className={`text-xs font-bold uppercase tracking-widest ${t.label}`}>Conference Details</p>
+              <div className={`rounded-lg border p-4 space-y-4 ${t.border}`}>
+                <div className={'bg-canvas -m-4 mb-0 p-4 rounded-t-xl'}>
+                  <p className={`text-xs font-bold   ${t.label}`}>Conference Details</p>
                   <p className={`text-xs mt-1 ${t.subtext}`}>Shown on the home hero when this event is featured.</p>
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Conference Theme</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Conference Theme</label>
                   <input type="text" value={form.conferenceTheme}
                     onChange={e => setForm(p => ({ ...p, conferenceTheme: e.target.value }))}
                     placeholder="e.g. The Wealth of the Nations"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Anchor Scripture</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Anchor Scripture</label>
                   <textarea rows={3} value={form.anchorScripture}
                     onChange={e => setForm(p => ({ ...p, anchorScripture: e.target.value }))}
                     placeholder="The anchor scripture text..."
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none resize-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`} />
                 </div>
 
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Scripture Reference</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Scripture Reference</label>
                   <input type="text" value={form.anchorScriptureReference}
                     onChange={e => setForm(p => ({ ...p, anchorScriptureReference: e.target.value }))}
                     placeholder="e.g. Isaiah 60:5"
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none ${t.modalInput}`} />
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none ${t.modalInput}`} />
                 </div>
 
                 {!!(form.conferenceTheme || form.anchorScripture) && (
-                  <div className="rounded-lg bg-gradient-to-t from-black/90 to-black/40 p-4 text-white">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-fuchsia-300 mb-2">Hero Preview</p>
-                    {!!form.conferenceTheme && <p className="font-serif italic text-sm mb-1">Theme: {form.conferenceTheme}</p>}
+                  <div className="rounded-lg bg-night p-4 text-on-night">
+                    <p className="text-xs font-bold text-gold mb-2">Banner preview</p>
+                    {!!form.conferenceTheme && <p className="text-sm mb-1">Theme: {form.conferenceTheme}</p>}
                     {!!form.anchorScripture && (
-                      <blockquote className="border-l-2 border-fuchsia-400/60 pl-3">
-                        <p className="text-xs text-white/85 italic line-clamp-3">&ldquo;{form.anchorScripture}&rdquo;</p>
+                      <blockquote className="border-l-2 border-gold pl-3">
+                        <p className="text-xs text-on-night-muted line-clamp-3">&ldquo;{form.anchorScripture}&rdquo;</p>
                         {!!form.anchorScriptureReference && (
-                          <cite className="not-italic block mt-1 text-[10px] font-bold uppercase tracking-widest text-fuchsia-300">
+                          <cite className="not-italic block mt-1 text-xs font-bold text-gold">
                             {form.anchorScriptureReference}
                           </cite>
                         )}
@@ -449,66 +378,28 @@ const AdminEvents = () => {
               </div>
 
               <div className="space-y-1">
-                <div className="flex items-center gap-3 cursor-pointer"
-                  onClick={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}>
-                  <div className={`w-11 h-6 rounded-full transition-colors ${form.isFeaturedOnHome ? 'bg-fuchsia-600' : t.toggle}`}>
-                    <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.isFeaturedOnHome ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                  </div>
-                  <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Star className="w-4 h-4 text-amber-500" /> Feature on home page
-                  </span>
-                </div>
+                <Switch checked={!!form.isFeaturedOnHome} onToggle={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}><Star className="w-4 h-4 text-warning" /> Feature on home page</Switch>
                 <p className={`text-xs pl-14 ${t.label}`}>Appears in the home hero until the event ends</p>
               </div>
 
               {!!editing && (
-                <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsCancelledForm(v => !v)}>
-                  <div className={`w-11 h-6 rounded-full transition-colors ${isCancelledForm ? 'bg-red-600' : t.toggle}`}>
-                    <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${isCancelledForm ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                  </div>
-                  <span className={`text-sm flex items-center gap-2 ${t.subtext}`}>
-                    <Ban className="w-4 h-4 text-red-500" /> Mark as cancelled
-                  </span>
-                </div>
+                <Switch checked={isCancelledForm} onToggle={() => setIsCancelledForm(v => !v)} tone="danger"><Ban className="w-4 h-4 text-danger" /> Mark as cancelled</Switch>
               )}
-            </div>
-
-            <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10`}
-              style={{ background: isDark ? '#161616' : 'white' }}>
-              <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleSave} disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-sm font-bold text-white flex items-center gap-2">
-                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {editing ? 'Update Event' : 'Create Event'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminDialog>
 
       {!!registrationsFor && (
         <EventRegistrationsDrawer event={registrationsFor} onClose={() => setRegistrationsFor(null)} />
       )}
 
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete event?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>"{deleteTarget.title}" will move to Recently deleted, where you can restore it.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white flex items-center justify-center gap-2">
-                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this event?"
+        message={<>“{deleteTarget?.title}” will move to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 

@@ -29,10 +29,10 @@ const TopProgressBar: React.FC = () => {
 
   return (
     <div
-      className="fixed top-0 left-0 h-[3px] z-[9999] transition-all duration-300 ease-out"
+      aria-hidden="true"
+      className="fixed top-0 left-0 z-[9999] h-[3px] bg-plum"
       style={{
         width: `${width}%`,
-        background: 'linear-gradient(90deg, #a21caf, #c026d3, #e879f9)',
         opacity: visible ? 1 : 0,
         transition: 'width 0.3s ease-out, opacity 0.2s ease-out',
       }}

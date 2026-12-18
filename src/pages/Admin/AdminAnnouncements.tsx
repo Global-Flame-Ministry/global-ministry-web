@@ -1,18 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  Plus, Trash2, RefreshCw, Search, Pencil,
-  X, Eye, EyeOff, Megaphone, Filter
-} from 'lucide-react';
+import { Plus, Trash2, Pencil, Eye, EyeOff, Megaphone } from 'lucide-react';
 import {
   announcementApi,
   type CreateAnnouncementDto,
   type UpdateAnnouncementDto
 } from '../../api/announcementApi';
 import type { AnnouncementDto } from '../../types';
+import { AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, StatusTag } from '../../components/admin/AdminUI';
 import toast from 'react-hot-toast';
-import { useAdminTheme } from '../../context/adminTheme';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Switch } from '../../components/ui/Switch';
 
 const MODULES    = ['Ministry', 'Youth'];
 const CATEGORIES = ['General', 'Service', 'Event', 'Outreach', 'Finance', 'Prayer'];
@@ -22,25 +20,20 @@ const emptyForm = (): CreateAnnouncementDto => ({
 });
 
 const AdminAnnouncements = () => {
-  const { isDark } = useAdminTheme();
 
   const t = {
-    bg:         isDark ? 'bg-[#0d0d0d] text-white'     : 'bg-slate-50 text-slate-900',
-    border:     isDark ? 'border-white/5'               : 'border-slate-200',
-    subtext:    isDark ? 'text-zinc-400'                : 'text-slate-500',
-    mutedtext:  isDark ? 'text-zinc-600'                : 'text-slate-400',
-    input:      isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500 focus:border-fuchsia-500'
-      : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-fuchsia-500',
-    row:        isDark ? 'bg-white/3 hover:bg-white/5 border-white/5' : 'bg-white hover:bg-slate-50 border-slate-200',
-    btnGhost:   isDark ? 'bg-white/5 hover:bg-white/10' : 'bg-slate-100 hover:bg-slate-200',
-    modal:      isDark ? 'bg-[#161616] border-white/10 text-white' : 'bg-white border-slate-200 shadow-xl text-slate-900',
-    modalInput: isDark
-      ? 'bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-fuchsia-500'
-      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-fuchsia-500',
-    label:      isDark ? 'text-zinc-400' : 'text-slate-600',
-    toggle:     isDark ? 'bg-white/10'  : 'bg-slate-200',
-    skeleton:   isDark ? 'bg-white/3'   : 'bg-slate-200',
+    bg:         'bg-canvas text-ink',
+    border:     'border-line',
+    subtext:    'text-muted',
+    mutedtext:  'text-muted',
+    input:      'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
+    row:        'bg-surface hover:bg-canvas border-line',
+    btnGhost:   'bg-subtle hover:bg-line',
+    modal:      'bg-surface border-line text-ink',
+    modalInput: 'bg-canvas border-control text-ink placeholder:text-muted focus:border-plum',
+    label:      'text-body',
+    toggle:     'bg-control',
+    skeleton:   'bg-subtle',
   };
 
   const [announcements, setAnnouncements] = useState<AnnouncementDto[]>([]);
@@ -131,191 +124,113 @@ const AdminAnnouncements = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className={`min-h-screen font-sans ${t.bg}`}>
+    <AdminPage>
 
-      <div className={`px-8 pt-8 pb-6 border-b ${t.border} flex items-center justify-between`}>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-500 mb-1">Admin</p>
-          <h1 className="text-2xl font-bold">Announcements</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchAnnouncements} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 rounded-lg text-sm font-bold uppercase tracking-widest transition-colors text-white">
-            <Plus className="w-4 h-4" /> New
-          </button>
-        </div>
-      </div>
+      <AdminHeader
+        title="Announcements"
+        count={`${totalCount} ${totalCount === 1 ? 'announcement' : 'announcements'}`}
+        onRefresh={fetchAnnouncements}
+        refreshing={isLoading}
+        primary={{ label: 'New announcement', onClick: openCreate }}
+      />
 
-      <div className={`px-8 py-4 border-b ${t.border} flex flex-wrap gap-3`}>
-        <div className="relative flex-1 min-w-48">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input type="text" placeholder="Search by title..." value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`} />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext} pointer-events-none`} />
-          <select value={filterModule} onChange={e => setFilterModule(e.target.value)}
-            className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-            <option value="">All Modules</option>
-            {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </div>
-        <select value={filterPublished} onChange={e => setFilterPublished(e.target.value)}
-          className={`px-4 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-          <option value="">All Status</option>
-          <option value="true">Published</option>
-          <option value="false">Draft</option>
-        </select>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search announcements by title' }}>
+        <FilterSelect label="Website section" value={filterModule} onChange={setFilterModule}
+          options={[{ value: '', label: 'All sections' }, ...MODULES.map((m) => ({ value: m, label: m }))]} />
+        <FilterSelect label="Published or draft" value={filterPublished} onChange={setFilterPublished}
+          options={[{ value: '', label: 'All' }, { value: 'true', label: 'Published' }, { value: 'false', label: 'Drafts' }]} />
+      </AdminToolbar>
 
-      <div className="px-8 py-6">
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-16 rounded-xl ${t.skeleton}`} />)}
-          </div>
-        ) : announcements.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <Megaphone className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No announcements found</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {announcements.map(a => (
-              <div key={a.id} className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${t.row}`}>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <p className="font-bold text-sm truncate">{a.title}</p>
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
-                      a.isPublished ? 'bg-emerald-500/20 text-emerald-600' : isDark ? 'bg-zinc-700 text-zinc-400' : 'bg-slate-200 text-slate-500'
-                    }`}>
-                      {a.isPublished ? 'Published' : 'Draft'}
-                    </span>
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 flex-shrink-0">
-                      {a.module}
-                    </span>
-                  </div>
-                  <p className={`text-xs truncate mb-1 ${t.subtext}`}>{a.content}</p>
-                  <div className="flex items-center gap-3">
-                    <span className={`text-[10px] ${t.mutedtext}`}>{a.category}</span>
-                    <span className={`text-[10px] ${t.mutedtext}`}>
-                      {formatDate(a.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <button onClick={() => handleTogglePublish(a)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    {a.isPublished ? <EyeOff className={`w-4 h-4 ${t.subtext}`} /> : <Eye className={`w-4 h-4 ${t.subtext}`} />}
-                  </button>
-                  <button onClick={() => openEdit(a)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    <Pencil className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                  <button onClick={() => setDeleteTarget(a)} className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-red-500/20`}>
-                    <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : announcements.length === 0 ? (
+        <AdminEmpty icon={Megaphone} title="No announcements found"
+          hint={search || filterModule || filterPublished ? 'Try a different search or filter.' : undefined}
+          action={<AdminButton onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add an announcement</AdminButton>} />
+      ) : (
+        <AdminList>
+          {announcements.map((a) => (
+            <AdminListItem
+              key={a.id}
+              title={a.title}
+              tags={
+                <>
+                  <StatusTag tone={a.isPublished ? 'success' : 'neutral'}>{a.isPublished ? 'Published' : 'Draft'}</StatusTag>
+                  <StatusTag tone="accent">{a.module}</StatusTag>
+                  {!!a.category && <StatusTag>{a.category}</StatusTag>}
+                </>
+              }
+              meta={[formatDate(a.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })]}
+              actions={[
+                { label: a.isPublished ? 'Unpublish' : 'Publish', icon: a.isPublished ? EyeOff : Eye, onClick: () => handleTogglePublish(a), ariaLabel: `${a.isPublished ? 'Unpublish' : 'Publish'} ${a.title}` },
+                { label: 'Edit', icon: Pencil, onClick: () => openEdit(a), ariaLabel: `Edit ${a.title}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(a), tone: 'danger', ariaLabel: `Delete ${a.title}` },
+              ]}
+            >
+              {!!a.content && <p className="mt-2 line-clamp-2 text-[0.9375rem] text-body">{a.content}</p>}
+            </AdminListItem>
+          ))}
+        </AdminList>
+      )}
 
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button onClick={() => setPageNumber(p => Math.max(1, p - 1))} disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}>Prev</button>
-              <button onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))} disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}>Next</button>
-            </div>
-          </div>
-        )}
-      </div>
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
-      {!!showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-2xl w-full max-w-lg shadow-2xl border ${t.modal}`}>
-            <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border}`}>
-              <h3 className="font-bold">{editing ? 'Edit Announcement' : 'New Announcement'}</h3>
-              <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="px-6 py-5 space-y-4">
+      <AdminDialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title={editing ? 'Edit announcement' : 'New announcement'}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setShowForm(false)}>Cancel</AdminButton>
+            <AdminButton onClick={handleSave} loading={isSaving}>{editing ? 'Save changes' : 'Create announcement'}</AdminButton>
+          </>
+        }
+      >
+            <div className="space-y-5">
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Title</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Title</label>
                 <input type="text" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                   placeholder="Announcement title"
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all ${t.modalInput}`} />
               </div>
               <div>
-                <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Content</label>
+                <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Content</label>
                 <textarea rows={4} value={form.content} onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
                   placeholder="Announcement content..."
-                  className={`w-full px-4 py-3 border rounded-xl text-sm outline-none transition-all resize-none ${t.modalInput}`} />
+                  className={`w-full px-4 py-3 border rounded-lg text-sm outline-none transition-all resize-none ${t.modalInput}`} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                     Module {!!editing && <span className="normal-case font-normal opacity-50">(cannot change)</span>}
                   </label>
                   <select value={form.module} onChange={e => setForm(f => ({ ...f, module: e.target.value }))}
                     disabled={!!editing}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none appearance-none disabled:opacity-40 disabled:cursor-not-allowed ${t.modalInput}`}>
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none disabled:opacity-40 disabled:cursor-not-allowed ${t.modalInput}`}>
                     {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className={`text-xs font-bold uppercase tracking-widest mb-1.5 block ${t.label}`}>Category</label>
+                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Category</label>
                   <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-                    className={`w-full px-4 py-3 border rounded-xl text-sm outline-none appearance-none ${t.modalInput}`}>
+                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none appearance-none ${t.modalInput}`}>
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
               </div>
-              <label className="flex items-center gap-3 cursor-pointer">
-                <div onClick={() => setForm(f => ({ ...f, isPublished: !f.isPublished }))}
-                  className={`w-11 h-6 rounded-full transition-colors ${form.isPublished ? 'bg-fuchsia-600' : t.toggle}`}>
-                  <div className={`w-5 h-5 bg-white rounded-full mt-0.5 transition-transform ${form.isPublished ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                </div>
-                <span className={`text-sm ${t.subtext}`}>Publish immediately</span>
-              </label>
+              <Switch checked={form.isPublished} onToggle={() => setForm(f => ({ ...f, isPublished: !f.isPublished }))}>Publish immediately</Switch>
             </div>
-            <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end`}>
-              <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleSave} disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-sm font-bold transition-colors text-white flex items-center gap-2">
-                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {editing ? 'Update' : 'Create'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminDialog>
 
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-red-500 mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete announcement?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>"{deleteTarget.title}" will move to Recently deleted, where you can restore it.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 hover:bg-red-600 disabled:opacity-50 text-sm font-bold text-white transition-colors">
-                {isDeleting ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this announcement?"
+        message={<>“{deleteTarget?.title}” will move to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 

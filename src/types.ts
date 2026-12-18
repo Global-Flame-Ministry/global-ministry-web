@@ -244,7 +244,9 @@ export interface EventDto {
 // TESTIMONY 
 export interface TestimonyDto {
   id: number;
-  name: string;
+  /** The API sends fullName; name is kept for older cached responses. */
+  fullName?: string | null;
+  name?: string | null;
   content: string;
   attachment: string | null;
   status: string;
@@ -296,6 +298,12 @@ export interface CreatePrayerRequestDto {
 export interface PrayerRequestDto {
   id: number;
   name: string;
+  email?: string;
+  phoneNumber?: string | null;
+  /** How they want to be contacted: Email, Phone or WhatsApp. */
+  preferredContact?: string;
+  topic?: string | null;
+  attachment?: string | null;
   content: string;
   anonymousToken: string;
   isAttendedTo: boolean;
