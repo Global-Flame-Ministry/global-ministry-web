@@ -10,7 +10,7 @@ import { responsive } from '../../utils/responsiveImage';
 import { cldSrcSet, cldUrl } from '../../utils/cloudinary';
 import { eventPath, eventWhen } from '../../utils/eventFormat';
 import { LEADERS, MANDATE, TAGLINE } from '../../content/church';
-import { featuredEventQuery, heroPhotoSlidesQuery, latestPostsQuery } from '../../queries/public';
+import { featuredEventQuery, heroPhotoSlidesQuery, heroPostsQuery } from '../../queries/public';
 import type { ResponsiveSource } from '../../assets/optimized/types';
 
 /** How long each Home hero slide stays before the next one slides in from the right. */
@@ -74,7 +74,7 @@ function SlideBackground({ bg, priority }: { bg: Background; priority: boolean }
  */
 export default function HomeHero() {
   const [film, setFilm] = useState(false);
-  const posts = useQuery(latestPostsQuery(3));
+  const posts = useQuery(heroPostsQuery());
   const event = useQuery(featuredEventQuery());
   const photos = useQuery(heroPhotoSlidesQuery());
 
@@ -149,7 +149,7 @@ export default function HomeHero() {
       });
     }
 
-    for (const p of (posts.data ?? []).slice(0, 2)) {
+    for (const p of posts.data ?? []) {
       list.push({
         key: `post-${p.id}`,
         name: p.title,

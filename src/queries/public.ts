@@ -122,6 +122,20 @@ export const latestPostsQuery = (count = 3) => ({
   queryFn: () => blogApi.getPublishedPosts({ pageNumber: 1, pageSize: count }).then((r) => r.data.data?.items ?? []),
 });
 
+/**
+ * Blog posts for the Home hero: the ones admin switched to "Feature on the home page" (up to 2),
+ * or the newest 2 when none is featured.
+ */
+export const heroPostsQuery = () => ({
+  queryKey: ['blog', 'hero'] as const,
+  queryFn: async () => {
+    const featured = await blogApi.getFeaturedPosts({ pageNumber: 1, pageSize: 2 }).then((r) => r.data.data?.items ?? []);
+    if (featured.length) return featured.slice(0, 2);
+    return blogApi.getPublishedPosts({ pageNumber: 1, pageSize: 2 }).then((r) => r.data.data?.items ?? []);
+  },
+  staleTime: 5 * 60 * 1000,
+});
+
 /** Photo slides from admin (Hero slides), active ones in display order, for the Home hero. */
 export const heroPhotoSlidesQuery = () => ({
   queryKey: ['hero', 'photos'] as const,

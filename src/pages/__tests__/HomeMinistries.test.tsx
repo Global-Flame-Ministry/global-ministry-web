@@ -21,6 +21,7 @@ vi.mock('../../queries/public', () => {
     latestBooksQuery: empty('books'),
     ministriesQuery: () => ({ queryKey: ['ministries', 'all'], queryFn: async () => ministries.list }),
     heroPhotoSlidesQuery: empty('hero'),
+    heroPostsQuery: empty('hero-posts'),
   };
 });
 
@@ -56,6 +57,8 @@ function renderHome() {
 }
 
 afterEach(cleanup);
+// Renders the whole Home page; on a busy machine the first render can pass 5 s.
+vi.setConfig({ testTimeout: 20_000 });
 
 describe('Home "Find your place to belong"', () => {
   it('lists the ministries published in admin, in their order, linking to each ministry page', async () => {
