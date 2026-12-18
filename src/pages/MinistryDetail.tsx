@@ -142,7 +142,7 @@ export default function MinistryDetail() {
           <aside className="space-y-6 lg:col-span-4">
             <Card padding="lg">
               <h2 className="text-xl">Get involved</h2>
-              <p className="mt-2 text-body">Become part of something greater. Join this ministry and help make a difference in our community.</p>
+              <p className="mt-2 text-body">Become part of what God is doing. Join this ministry and serve as the Holy Spirit leads you.</p>
               {m.contactEmail ? (
                 <LinkButton href={`mailto:${m.contactEmail}`} className="mt-5">Email the ministry</LinkButton>
               ) : (

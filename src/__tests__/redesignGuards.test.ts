@@ -12,6 +12,7 @@ const redesigned = import.meta.glob(
     '../components/layout/*.tsx',
     '../components/cards/*.tsx',
     '../pages/Home.tsx',
+    '../components/home/*.tsx',
     '../pages/Sermons.tsx',
     '../pages/SermonDetail.tsx',
     '../pages/Events.tsx',

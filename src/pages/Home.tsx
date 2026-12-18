@@ -1,14 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { HandCoins, HandHeart, HeartHandshake, MessageCircleHeart } from 'lucide-react';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import ResponsiveImage from '../components/ResponsiveImage';
+import HomeHero from '../components/home/HomeHero';
 import TestimonyModal from '../components/TestimonyModal';
 import { responsive } from '../utils/responsiveImage';
 import { serviceList } from '../utils/serviceTimes';
 import { readChurchContact } from '../config/giving';
 import { CHURCH } from '../seo/site';
-import { BELIEFS, LEADERS, MANDATE, NEXT_STEPS, STORY, TAGLINE } from '../content/church';
+import { BELIEFS, LEADERS, NEXT_STEPS, STORY } from '../content/church';
 import {
   featuredEventQuery,
   latestAnnouncementsQuery,
@@ -22,7 +23,6 @@ import {
 import { Container, Eyebrow, Section, SectionHeading } from '../components/ui/Layout';
 import { ArrowLink, LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
 import { Photo } from '../components/ui/Photo';
 import { Reveal } from '../components/ui/Reveal';
@@ -34,55 +34,6 @@ import type { EventDto } from '../types';
 import { eventPath, eventWhen } from '../utils/eventFormat';
 
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Global+Flame+Ministry,+Zarmaganda,+Diye,+off+Rayfield+Road,+Jos';
-
-function Hero() {
-  const [film, setFilm] = useState(false);
-  return (
-    <section className="on-night relative isolate overflow-hidden bg-night text-on-night" aria-labelledby="hero-title">
-      <ResponsiveImage
-        image={responsive('auditoruimout.jpg')}
-        alt=""
-        priority
-        sizes="100vw"
-        className="absolute inset-0 -z-10 size-full object-cover"
-        style={{ objectPosition: '35% 45%' }}
-      />
-      {/* Flat warm-black scrim so text passes contrast on any part of the photo. */}
-      <div className="absolute inset-0 -z-10 bg-night/70" aria-hidden="true" />
-      <Container className="flex min-h-[min(40rem,calc(100svh-var(--nav-h)))] flex-col justify-end pb-12 pt-24 sm:pb-16 lg:min-h-[38rem] lg:justify-center lg:pb-20">
-        <div className="max-w-3xl">
-          <Eyebrow className="mb-5">Jos, Nigeria · Since 1999</Eyebrow>
-          <h1 id="hero-title" className="text-[2.625rem] leading-[1.04] text-on-night sm:text-4xl lg:text-[4.25rem]">
-            {TAGLINE}
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-on-night/85 sm:text-xl sm:leading-relaxed">{MANDATE}</p>
-          <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-            <LinkButton to="/plan-your-visit" variant="on-night" size="lg">
-              Plan your visit
-            </LinkButton>
-            <LinkButton to="/sermons" variant="on-night-outline" size="lg">
-              Watch the latest message
-            </LinkButton>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFilm(true)}
-            className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-md text-[0.9375rem] font-semibold text-on-night/90 hover:text-white"
-          >
-            <span className="inline-flex size-9 items-center justify-center rounded-full border border-on-night/40" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="ml-0.5 size-4" fill="currentColor"><path d="M8 5.5v13a.5.5 0 0 0 .77.42l10.2-6.5a.5.5 0 0 0 0-.84L8.77 5.08A.5.5 0 0 0 8 5.5Z" /></svg>
-            </span>
-            Watch a minute inside Global Flame
-          </button>
-        </div>
-      </Container>
-      <Modal open={film} onClose={() => setFilm(false)} title="Inside Global Flame" size="lg">
-        {/* The 1.2 MB film loads only here, after the visitor asks for it. */}
-        <video src="/assets/home-bg.mp4" controls autoPlay playsInline className="aspect-video w-full rounded-md bg-night" />
-      </Modal>
-    </section>
-  );
-}
 
 function ServiceStrip() {
   return (
@@ -210,33 +161,50 @@ function HomePreview<T>({ id, title, lead, query, render, itemKey, seeAll, tone 
   );
 }
 
+/** Each card's colour says what it is for: prayer blue, counselling green, giving gold, testimony plum. */
+const STEP_TONE = {
+  prayer: { icon: HandHeart, bar: 'bg-prayer', card: 'bg-prayer-tint border-prayer/25 hover:border-prayer', chip: 'bg-prayer text-on-accent', text: 'text-prayer', arrow: 'text-prayer' },
+  care: { icon: HeartHandshake, bar: 'bg-care', card: 'bg-care-tint border-care/25 hover:border-care', chip: 'bg-care text-on-accent', text: 'text-care', arrow: 'text-care' },
+  give: { icon: HandCoins, bar: 'bg-give', card: 'bg-give-tint border-give/25 hover:border-give', chip: 'bg-give text-on-accent', text: 'text-give', arrow: 'text-give' },
+  praise: { icon: MessageCircleHeart, bar: 'bg-plum', card: 'bg-plum-tint border-plum/25 hover:border-plum', chip: 'bg-plum text-on-accent', text: 'text-plum', arrow: 'text-plum' },
+} as const;
+
 function NextSteps() {
   const [testimony, setTestimony] = useState(false);
-  const cardCls = 'group flex h-full flex-col rounded-lg border border-line bg-surface p-5 text-left transition-colors hover:border-line-strong sm:p-6';
   return (
-    <Section space="sm" aria-labelledby="steps-title">
+    // The cards fly in on their own, so the section itself doesn't also fade.
+    <Section space="sm" reveal={false} aria-labelledby="steps-title">
       <Container>
         <h2 id="steps-title" className="sr-only">How can we help?</h2>
-        <Reveal as="ul" stagger className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-          {NEXT_STEPS.map((s) => {
+        <ul className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          {NEXT_STEPS.map((s, i) => {
+            const t = STEP_TONE[s.tone];
+            const Icon = t.icon;
+            const cardCls = `group relative flex h-full w-full flex-col overflow-hidden rounded-lg border p-5 pt-6 text-left transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1 motion-reduce:hover:translate-y-0 sm:p-6 sm:pt-7 ${t.card}`;
             const inner = (
               <>
-                <span className="font-semibold text-ink group-hover:text-plum">{s.title}</span>
-                <span className="mt-1.5 text-[0.9375rem] text-body">{s.body}</span>
-                <span aria-hidden="true" className="mt-auto pt-4 text-plum transition-transform group-hover:translate-x-0.5">→</span>
+                <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${t.bar}`} />
+                <span aria-hidden="true" className={`inline-flex size-10 items-center justify-center rounded-full ${t.chip}`}>
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                <span className={`mt-4 text-lg font-semibold ${t.text}`}>{s.title}</span>
+                <span className="mt-1.5 text-[0.9375rem] text-ink/80">{s.body}</span>
+                <span aria-hidden="true" className={`mt-auto pt-4 font-semibold transition-transform group-hover:translate-x-1 ${t.arrow}`}>→</span>
               </>
             );
             return (
               <li key={s.title}>
-                {s.title === 'Share a testimony' ? (
-                  <button type="button" onClick={() => setTestimony(true)} className={`${cardCls} w-full`}>{inner}</button>
-                ) : (
-                  <Link to={s.to} className={cardCls}>{inner}</Link>
-                )}
+                <Reveal from="left" className="h-full" style={{ '--reveal-delay': `${i * 70}ms` } as CSSProperties}>
+                  {s.tone === 'praise' ? (
+                    <button type="button" onClick={() => setTestimony(true)} className={cardCls}>{inner}</button>
+                  ) : (
+                    <Link to={s.to} className={cardCls}>{inner}</Link>
+                  )}
+                </Reveal>
               </li>
             );
           })}
-        </Reveal>
+        </ul>
       </Container>
       <TestimonyModal isOpen={testimony} onClose={() => setTestimony(false)} />
     </Section>
@@ -423,7 +391,7 @@ function GiveAndVisit() {
 const Home: React.FC = () => (
   <>
     <SEO page="/" />
-    <Hero />
+    <HomeHero />
     <ServiceStrip />
     <ComingUp />
     <NextSteps />

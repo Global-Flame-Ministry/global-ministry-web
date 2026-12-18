@@ -20,6 +20,7 @@ vi.mock('../../queries/public', () => {
     latestAnnouncementsQuery: empty('announcements'),
     latestBooksQuery: empty('books'),
     ministriesQuery: () => ({ queryKey: ['ministries', 'all'], queryFn: async () => ministries.list }),
+    heroPhotoSlidesQuery: empty('hero'),
   };
 });
 

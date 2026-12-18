@@ -9,7 +9,7 @@ import type { CreateHeroSlideDto, HeroSlide } from '../../types';
 import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { isYouTubeUrl, youTubeThumbnail } from '../../utils/youtube';
-import { HERO_ROTATION_MS } from '../../components/HeroCarousel';
+import { HERO_ROTATION_MS } from '../../components/home/HomeHero';
 import { getPosterUrl } from '../../utils/media';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';

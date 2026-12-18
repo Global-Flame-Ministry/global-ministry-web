@@ -24,7 +24,7 @@ export const STATIC_PAGES: Record<string, StaticPageSeo> = {
   '/': { title: 'Global Flame Ministry', description: 'Raising a people of power who will manifest the kingdom. Join us for worship, sermons, and community at Global Flame Ministry in Jos, Nigeria.' },
   '/ministries': { title: 'Our Ministries', description: 'Explore the ministries of Global Flame — Daughters of Honour, House of Opera, and more.' },
   '/our-mission': { title: 'Our Mission', description: 'Learn about Global Flame Ministry\'s mission and vision to empower believers and transform communities.' },
-  '/our-story': { title: 'Our Story', description: 'Discover the founding story of Global Flame Ministry and how it has grown into a vibrant global movement.' },
+  '/our-story': { title: 'Our Story', description: 'Discover the founding story of Global Flame Ministry and how, by the grace of God, it has grown into a global movement.' },
   '/plan-your-visit': { title: 'Plan Your Visit', description: 'Plan your visit to Global Flame Ministry. Learn about our services, location, and how we can welcome you.' },
   '/prayer-request': { title: 'Prayer Requests', description: 'Submit your prayer request to Global Flame Ministry. We believe in the power of prayer.' },
   '/senior-pastor': { title: 'Senior Pastor', description: 'Meet Apostle Danjuma Musa, the Senior Pastor of Global Flame Ministry.' },

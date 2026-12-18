@@ -23,8 +23,8 @@ export const SERVICE_NOTES: Record<string, string> = {
 
 export const STORY =
   'Global Flame Ministry began on 25 December 1999 and was registered with the Corporate Affairs Commission in 2007. ' +
-  'Under the leadership of Apostle Danjuma Musa and Pastor Faith Danjuma, it has one mandate: to ignite the passion ' +
-  'of Christ in the hearts of men and women worldwide.';
+  'Led by the Holy Spirit through Apostle Danjuma Musa and Pastor Faith Danjuma, it carries one mandate from God: to ignite ' +
+  'the passion of Christ in the hearts of men and women worldwide.';
 
 /** First four of the nine convictions on /core-beliefs, shortened to one line each. */
 export const BELIEFS = [
@@ -34,13 +34,13 @@ export const BELIEFS = [
   { title: 'Salvation by grace', body: 'By grace alone, through faith alone, in Christ alone.' },
 ];
 
-/** Ways to take part, shown as four cards on Home. */
+/** Ways to take part, shown as four cards on Home, each in the colour of what it is for. */
 export const NEXT_STEPS = [
-  { title: 'Request prayer', body: 'Share what’s on your heart. Our prayer team stands with you.', to: '/prayer-request' },
-  { title: 'Book counselling', body: 'Confidential time with our pastoral team.', to: '/counselling' },
-  { title: 'Share a testimony', body: 'Tell us what God has done. Your story builds someone’s faith.', to: '/youth/reviews' },
-  { title: 'Give', body: 'Tithes, offerings and seeds. No account needed.', to: '/give' },
-];
+  { title: 'Request prayer', body: 'Share what’s on your heart. Our prayer team stands with you before God.', to: '/prayer-request', tone: 'prayer' },
+  { title: 'Book counselling', body: 'Confidential, prayerful time with our pastoral team.', to: '/counselling', tone: 'care' },
+  { title: 'Give', body: 'Tithes, offerings and seeds. No account needed.', to: '/give', tone: 'give' },
+  { title: 'Share a testimony', body: 'Tell us what God has done. Your story builds someone’s faith.', to: '/youth/reviews', tone: 'praise' },
+] as const;
 
 export const CATEGORY_LABEL = {
   Conference: 'Conference',
@@ -52,7 +52,7 @@ export const CATEGORY_LABEL = {
 export const MILESTONES = [
   { year: '1999', title: 'The divine mandate', body: 'A call to ignite global transformation, and the slogan “Raising a people who will manifest the Kingdom”.' },
   { year: '2007', title: 'Registered and reaching out', body: 'Formal registration with the Corporate Affairs Commission (CAC/IT/NO 263303) and the first international outreach.' },
-  { year: 'Today', title: 'The flame continues', body: 'Impacting thousands across states, nations and continents.' },
+  { year: 'Today', title: 'The flame continues', body: 'By the grace of God, impacting thousands across states, nations and continents.' },
 ];
 
 export const MISSION =

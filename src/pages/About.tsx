@@ -49,7 +49,7 @@ export default function About() {
 
       <Section tone="surface" className="border-y border-line">
         <Container>
-          <SectionHeading title="Our pastors" lead="Husband and wife, leading Global Flame together." />
+          <SectionHeading title="Our pastors" lead="Husband and wife, leading Global Flame together under the direction of the Holy Spirit." />
           <ul className="grid gap-6 md:grid-cols-2">
             {LEADER_CARDS.map((l) => (
               <li key={l.to}>

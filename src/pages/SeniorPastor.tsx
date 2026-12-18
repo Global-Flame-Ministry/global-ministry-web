@@ -21,16 +21,17 @@ export default function SeniorPastor() {
         </p>
         <p>
           His ministry is marked by a deep reverence for the Word of God, a passion for the lost, and an unwavering commitment to raising
-          disciples who themselves become leaders. His teaching cuts through the noise of the age and speaks directly to the human spirit.
+          disciples who themselves become leaders. By the anointing of the Holy Spirit, his teaching cuts through the noise of the age and speaks directly to the human spirit.
         </p>
         <PullQuote cite="Apostle Danjuma Musa">“Diligence positions a man for an enviable destiny.”</PullQuote>
         <p>
-          Under his leadership, Global Flame Ministry has grown from a small gathering into a thriving congregation with arms reaching into
-          many areas of ministry. His vision extends beyond the walls of the church: he sees a global harvest and is relentless in pursuing it.
+          By the grace of God, Global Flame Ministry has grown under his leadership from a small gathering into a thriving congregation with
+          arms reaching into many areas of ministry. The vision God gave him extends beyond the walls of the church: he sees a global harvest
+          and pursues it in the strength of the Holy Spirit.
         </p>
         <p>
-          He is married to <strong>Pastor Faith Danjuma</strong>, his faithful partner in ministry and in life. Together they lead Global
-          Flame Ministry with a shared heart for people and an uncompromising love for God.
+          He is married to <strong>Pastor Faith Danjuma</strong>, his faithful partner in ministry and in life. Together, as the Holy Spirit
+          leads them, they shepherd Global Flame Ministry with a shared heart for people and an uncompromising love for God.
         </p>
       </PastorProfile>
     </>

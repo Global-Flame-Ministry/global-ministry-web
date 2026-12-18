@@ -37,7 +37,7 @@ type CounsellingForm = z.infer<typeof schema>;
 
 const PROMISES = [
   { title: 'Confidential', body: 'Everything you share is treated with complete confidentiality.' },
-  { title: 'Compassionate', body: 'Our pastors approach every situation with grace and care.' },
+  { title: 'Compassionate', body: 'Our pastors seek God’s wisdom for every situation and bring it grace and care.' },
   { title: 'Followed up', body: 'We contact you within 48 hours of your request.' },
 ];
 

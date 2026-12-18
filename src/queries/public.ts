@@ -122,6 +122,16 @@ export const latestPostsQuery = (count = 3) => ({
   queryFn: () => blogApi.getPublishedPosts({ pageNumber: 1, pageSize: count }).then((r) => r.data.data?.items ?? []),
 });
 
+/** Photo slides from admin (Hero slides), active ones in display order, for the Home hero. */
+export const heroPhotoSlidesQuery = () => ({
+  queryKey: ['hero', 'photos'] as const,
+  queryFn: () =>
+    heroApi.getActiveSlides().then((r) =>
+      (r.data.data ?? []).filter((h) => h.mediaType === 'Image' && h.isActive !== false).sort((a, b) => a.displayOrder - b.displayOrder),
+    ),
+  staleTime: 5 * 60 * 1000,
+});
+
 export const latestBooksQuery = (count = 3) => ({
   queryKey: ['books', 'latest', count] as const,
   queryFn: () => bookApi.getPublished({ pageNumber: 1, pageSize: count }).then((r) => r.data.data?.items ?? []),

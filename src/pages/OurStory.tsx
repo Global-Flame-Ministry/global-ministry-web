@@ -33,13 +33,13 @@ export default function OurStory() {
               <p>
                 Global Flame Ministry came to birth on 25 December 1999, through the mandate given to its president, Apostle
                 Danjuma Musa. It was formally registered with the Corporate Affairs Commission (CAC) in 2007, under the provisions of
-                the Companies and Allied Matters Act (CAMA). What began as a small gathering of believers hungry for God’s presence has
-                grown into a vibrant, multi-faceted ministry touching lives across continents.
+                the Companies and Allied Matters Act (CAMA). What began as a small gathering of believers hungry for God’s presence has,
+                by the grace of God, grown into a vibrant, multi-faceted ministry touching lives across continents.
               </p>
               <p>
-                Under the apostolic leadership of Apostle Danjuma Musa and Pastor Faith Danjuma, the church has consistently pursued one
-                mandate: to ignite the passion of Christ in the hearts of men and women worldwide. Like a flame that refuses to be
-                extinguished, Global Flame Ministry has pressed forward through every season.
+                Led by the Holy Spirit through the apostolic leadership of Apostle Danjuma Musa and Pastor Faith Danjuma, the church
+                has consistently pursued one mandate: to ignite the passion of Christ in the hearts of men and women worldwide. Like a flame that refuses to be
+                extinguished, Global Flame Ministry has pressed forward through every season, sustained by the help of God.
               </p>
 
               <h2>The early days</h2>

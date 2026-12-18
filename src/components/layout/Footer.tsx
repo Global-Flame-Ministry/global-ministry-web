@@ -32,7 +32,8 @@ export default function Footer() {
       <Container className="py-14 lg:py-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
-            <p className="text-xl font-bold tracking-[-0.02em] text-on-night">Global Flame Ministry</p>
+            {/* Ministry colours: flame gold with a plum glow; a light sweeps across it now and then (index.css). */}
+            <p className="brand-shine text-2xl font-bold tracking-[-0.02em]">Global Flame Ministry</p>
             <p className="mt-3 max-w-sm text-[0.9375rem]">
               Raising a people of power who will manifest the Kingdom and the realities of the fullness of Christ through the Spirit.
             </p>

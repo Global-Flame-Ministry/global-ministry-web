@@ -55,6 +55,14 @@
   --color-danger-tint: #fdf0ee;
   --color-danger-hover: #931c13;
 
+  /* Home "How can we help?" cards: one colour per meaning. Each passes AA (≥5.9:1) on its tint. */
+  --color-prayer: #234e7d;        /* prayer: heaven blue */
+  --color-prayer-tint: #edf2f8;
+  --color-care: #1d6a5f;          /* counselling: healing green */
+  --color-care-tint: #e9f4f1;
+  --color-give: #8a5a00;          /* giving: harvest gold */
+  --color-give-tint: #fbf3e2;
+
   /* Type scale: few sizes. Body 17px/1.65. */
   --text-xs: 0.8125rem;      --text-xs--line-height: 1.45;      /* 13 eyebrow, tags */
   --text-sm: 0.9375rem;      --text-sm--line-height: 1.55;      /* 15 meta, captions */
@@ -145,7 +153,55 @@
   [data-reveal='shown'][data-reveal-stagger] > :nth-child(3) { transition-delay: 160ms; }
   [data-reveal='shown'][data-reveal-stagger] > :nth-child(4) { transition-delay: 240ms; }
   [data-reveal='shown'][data-reveal-stagger] > :nth-child(n + 5) { transition-delay: 320ms; }
+
+  /* Fly in quickly from the left (Home "How can we help?" cards). */
+  [data-reveal='hidden'][data-reveal-from='left'] {
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0);
+  }
+  [data-reveal='shown'][data-reveal-from='left'] {
+    transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  }
+  /* Side by side on wide screens: one after another. Stacked on phones: each as it arrives. */
+  @media (min-width: 1024px) {
+    [data-reveal='shown'][data-reveal-from='left'] { transition-delay: var(--reveal-delay, 0ms); }
+  }
 }
+
+/*
+ * Footer brand name (Simon asked for it on 2026-12-18): the ministry's colours, flame gold text with
+ * a soft plum glow, and a band of light that sweeps across every 7 seconds. It is one short line of
+ * text, so repainting it costs next to nothing; with reduced motion it stays still.
+ */
+.brand-shine {
+  color: var(--color-gold);
+  background-image: linear-gradient(105deg, var(--color-gold) 0%, var(--color-gold) 42%, #fff4d6 50%, var(--color-gold) 58%, var(--color-gold) 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* A filter, not text-shadow: with background-clip: text a text-shadow would paint over the gold. */
+  filter: drop-shadow(0 0 12px rgb(160 97 154 / 0.85)) drop-shadow(0 0 2px rgb(201 151 63 / 0.5));
+  width: fit-content;
+  animation: brand-shine 7s ease-in-out infinite;
+}
+@keyframes brand-shine {
+  0%, 55% { background-position: 100% 0; }
+  85%, 100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-shine { animation: none; }
+}
+
+/* Home hero: the active slide's dot fills over the 10 seconds it is shown (transform only). */
+.hero-progress {
+  transform: scaleX(0);
+  animation-name: hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hero-progress { to { transform: scaleX(1); } }
 
 /* Tabular numbers for times and dates in lists. */
 .tnum { font-variant-numeric: tabular-nums; }
