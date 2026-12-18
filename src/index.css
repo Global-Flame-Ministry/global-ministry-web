@@ -127,6 +127,26 @@
   }
 }
 
+/*
+ * Scroll reveal (components/ui/Reveal.tsx). Only opacity and transform change, so it runs on the
+ * compositor. data-reveal="hidden" is set by script only for content below the fold.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='hidden']:not([data-reveal-stagger]),
+  [data-reveal='hidden'][data-reveal-stagger] > * {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  [data-reveal='shown']:not([data-reveal-stagger]),
+  [data-reveal='shown'][data-reveal-stagger] > * {
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(2) { transition-delay: 80ms; }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(3) { transition-delay: 160ms; }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(4) { transition-delay: 240ms; }
+  [data-reveal='shown'][data-reveal-stagger] > :nth-child(n + 5) { transition-delay: 320ms; }
+}
+
 /* Tabular numbers for times and dates in lists. */
 .tnum { font-variant-numeric: tabular-nums; }
 

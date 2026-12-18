@@ -16,6 +16,7 @@ import {
   latestClipsQuery,
   latestPostsQuery,
   latestSermonsQuery,
+  ministriesQuery,
   upcomingEventsQuery,
 } from '../queries/public';
 import { Container, Eyebrow, Section, SectionHeading } from '../components/ui/Layout';
@@ -24,6 +25,8 @@ import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
 import { Photo } from '../components/ui/Photo';
+import { Reveal } from '../components/ui/Reveal';
+import { MinistryCard } from '../components/cards/MinistryCard';
 import { SermonCard, SermonCardSkeleton } from '../components/cards/SermonCard';
 import { EventRow, EventRowSkeleton, Flyer } from '../components/cards/EventCard';
 import { AnnouncementCard, BlogCard, BookCard, ClipCard, PreviewCardSkeleton } from '../components/cards/PreviewCards';
@@ -197,9 +200,9 @@ function HomePreview<T>({ id, title, lead, query, render, itemKey, seeAll, tone 
             {[0, 1, 2].map((i) => <PreviewCardSkeleton key={i} media={media} />)}
           </LoadingRegion>
         ) : (
-          <ul className={`grid gap-4 ${cols} lg:gap-6`}>
+          <Reveal as="ul" stagger className={`grid gap-4 ${cols} lg:gap-6`}>
             {data!.map((item) => <li key={itemKey(item)}>{render(item)}</li>)}
-          </ul>
+          </Reveal>
         )}
         <SeeAll to={seeAll.to}>{seeAll.label}</SeeAll>
       </Container>
@@ -214,7 +217,7 @@ function NextSteps() {
     <Section space="sm" aria-labelledby="steps-title">
       <Container>
         <h2 id="steps-title" className="sr-only">How can we help?</h2>
-        <ul className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+        <Reveal as="ul" stagger className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
           {NEXT_STEPS.map((s) => {
             const inner = (
               <>
@@ -233,7 +236,7 @@ function NextSteps() {
               </li>
             );
           })}
-        </ul>
+        </Reveal>
       </Container>
       <TestimonyModal isOpen={testimony} onClose={() => setTestimony(false)} />
     </Section>
@@ -263,7 +266,7 @@ function LatestMessages() {
             action={<LinkButton href={CHURCH.social[2]} variant="secondary">Open YouTube</LinkButton>}
           />
         ) : (
-          <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
+          <Reveal as="ul" stagger className="grid gap-4 md:grid-cols-3 lg:gap-6">
             {data.map((s, i) => (
               <li key={s.id} className={i > 0 ? 'md:block' : undefined}>
                 {/* Phones: the newest is large, the next two are compact rows. */}
@@ -271,7 +274,7 @@ function LatestMessages() {
                 {i > 0 && <div className="md:hidden"><SermonCard sermon={s} layout="row" /></div>}
               </li>
             ))}
-          </ul>
+          </Reveal>
         )}
         <SeeAll to="/sermons">See all messages</SeeAll>
       </Container>
@@ -322,7 +325,7 @@ function Beliefs() {
           <p className="mt-4 text-body">Nine core convictions shape how we worship, teach and live. Here are four.</p>
           <ArrowLink to="/core-beliefs" className="mt-6">See all nine</ArrowLink>
         </div>
-        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+        <Reveal as="ol" stagger className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
           {BELIEFS.map((b, i) => (
             <li key={b.title} className="border-t border-line pt-5">
               <p className="text-sm font-semibold text-muted tnum">0{i + 1}</p>
@@ -330,44 +333,38 @@ function Beliefs() {
               <p className="mt-1.5 text-body">{b.body}</p>
             </li>
           ))}
-        </ol>
+        </Reveal>
       </Container>
     </Section>
   );
 }
 
+/**
+ * Ministries (departments) as published in admin, in admin's display order: up to three, then
+ * "See all". Hidden until at least one is published, like the other Home previews.
+ */
 function Ministries() {
-  const items = [
-    {
-      title: 'Daughters of Honour',
-      body: `Home of the Royal Priesthood International Conference. Led by ${LEADERS.co.name}.`,
-      to: '/ministries/daughters-of-honour',
-      image: responsive('images/HOO.jpg'),
-      position: '50% 35%',
-    },
-    {
-      title: 'Global Flame Youth',
-      body: 'Discipling nations into the measure of the stature of the fullness of Christ.',
-      to: '/youth',
-      image: responsive('images/slider2.jpg'),
-      position: '50% 30%',
-    },
-  ];
+  const { data, isLoading } = useQuery(ministriesQuery());
+  const items = (data ?? []).slice(0, 3);
+  if (!isLoading && !items.length) return null;
+  const cols = items.length >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2';
   return (
     <Section tone="surface" aria-labelledby="ministries-title">
       <Container>
-        <SectionHeading id="ministries-title" title="Find your place to belong" />
-        <ul className="grid gap-6 md:grid-cols-2">
-          {items.map((m) => (
-            <li key={m.title}>
-              <Link to={m.to} className="group block">
-                <Photo image={m.image} alt="" sizes="(min-width: 768px) 620px, 100vw" ratio="aspect-[3/2]" position={m.position} />
-                <h3 className="mt-4 text-xl font-semibold group-hover:text-plum">{m.title}</h3>
-                <p className="mt-1 text-body">{m.body}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <SectionHeading
+          id="ministries-title"
+          title="Find your place to belong"
+          lead="Every arm of Global Flame is a vital part of our mission."
+        />
+        {isLoading ? (
+          <LoadingRegion label="Loading ministries" className="grid gap-6 md:grid-cols-2">
+            {[0, 1].map((i) => <PreviewCardSkeleton key={i} />)}
+          </LoadingRegion>
+        ) : (
+          <Reveal as="ul" stagger className={`grid gap-6 ${cols}`}>
+            {items.map((m) => <li key={m.id}><MinistryCard ministry={m} headingAs="h3" /></li>)}
+          </Reveal>
+        )}
         <SeeAll to="/ministries">See all ministries</SeeAll>
       </Container>
     </Section>

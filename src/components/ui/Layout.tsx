@@ -1,5 +1,6 @@
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { cn } from './cn';
+import { useRevealRef } from '../../hooks/useRevealRef';
 
 type ContainerProps = HTMLAttributes<HTMLDivElement> & {
   /** wide = 1280px content (default), narrow = 768px reading width. */
@@ -22,6 +23,8 @@ type SectionProps = HTMLAttributes<HTMLElement> & {
   tone?: 'canvas' | 'surface' | 'night';
   /** Vertical rhythm: sm 48/64px, md 72/96px, lg 96/128px (phone/desktop). */
   space?: 'sm' | 'md' | 'lg' | 'none';
+  /** Fade the content in on first scroll into view (default true). */
+  reveal?: boolean;
   children: ReactNode;
 };
 
@@ -38,8 +41,20 @@ const TONE = {
   night: 'on-night bg-night text-on-night [&_h1]:text-on-night [&_h2]:text-on-night [&_h3]:text-on-night',
 } as const;
 
-export function Section({ as: Tag = 'section', tone = 'canvas', space = 'md', className, ...rest }: SectionProps) {
-  return <Tag className={cn(TONE[tone], SPACE[space], className)} {...rest} />;
+/**
+ * A page band. Its content rises and fades in the first time it scrolls into view (see Reveal); the
+ * band's background stays put. `reveal={false}` turns that off.
+ */
+export function Section({ as: Tag = 'section', tone = 'canvas', space = 'md', reveal = true, className, ...rest }: SectionProps) {
+  const ref = useRevealRef<HTMLElement>(reveal);
+  return (
+    <Tag
+      ref={ref}
+      data-reveal-stagger={reveal ? '' : undefined}
+      className={cn(TONE[tone], SPACE[space], className)}
+      {...rest}
+    />
+  );
 }
 
 type HeadingProps = {
