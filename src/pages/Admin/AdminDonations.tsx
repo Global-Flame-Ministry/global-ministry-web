@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  RefreshCw, Search, Filter, Heart,
-  TrendingUp, DollarSign, Clock
-} from 'lucide-react';
+import { Heart, TrendingUp, Clock } from 'lucide-react';
 import { adminApi } from '../../api/adminApi';
 import type { DonationResponseDto } from '../../types';
 import toast from 'react-hot-toast';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Check } from 'lucide-react';
+import {
+  AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminNote, AdminPage, AdminPager, AdminToolbar,
+  FilterSelect, StatCard, StatGrid, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const STATUS_OPTIONS   = ['', 'Completed', 'Pending', 'Failed'];
 const METHOD_OPTIONS   = ['', 'Paystack', 'Flutterwave'];
@@ -20,17 +22,6 @@ const DONATION_TYPES = [
 
 const AdminDonations = () => {
 
-  const t = {
-    bg:        'bg-canvas text-ink',
-    border:    'border-line',
-    subtext:   'text-muted',
-    mutedtext: 'text-muted',
-    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
-    row:       'bg-surface hover:bg-canvas border-line',
-    btnGhost:  'bg-subtle hover:bg-line',
-    skeleton:  'bg-subtle',
-    card:      'bg-surface border-line',
-  };
 
   const [donations, setDonations]     = useState<DonationResponseDto[]>([]);
   const [totalCount, setTotalCount]   = useState(0);
@@ -101,207 +92,73 @@ const AdminDonations = () => {
       month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 
-  const statusBadge = (status: string) => {
-    switch (status) {
-      case 'Completed': return 'bg-success-tint text-success';
-      case 'Pending': return 'bg-warning-tint text-warning';
-      case 'Failed': return 'bg-danger-tint text-danger';
-      default:          return 'bg-subtle text-muted';
-    }
-  };
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
+  const TONE: Record<string, 'success' | 'warning' | 'danger'> = { Completed: 'success', Pending: 'warning', Failed: 'danger' };
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
+      <AdminHeader
+        title="Donations"
+        count={`${totalCount} ${totalCount === 1 ? 'record' : 'records'}`}
+        onRefresh={fetchDonations}
+        refreshing={isLoading}
+      />
 
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Donations</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchDonations} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-        </div>
-      </div>
+      <AdminNote tone="warning">
+        Past records only. Online giving through the website (Paystack and Flutterwave) has been retired. New online giving
+        will come through Squad once it is set up.
+      </AdminNote>
 
-      {/* Read-only history (giving safety fix) */}
-      <div className="mb-6">
-        <p role="note" className="rounded-lg border border-warning bg-warning-tint px-4 py-3 text-sm text-warning">
-          Historical records only. Online giving through the website (Paystack/Flutterwave) has been retired;
-          new online giving will come through Squad once it is set up.
-        </p>
-      </div>
+      <StatGrid className="lg:grid-cols-3">
+        <StatCard label="Total received" value={`₦${(summary.totalAmountReceived ?? 0).toLocaleString()}`} icon={TrendingUp} tone="success" />
+        <StatCard label="Completed" value={summary.completedDonations ?? 0} icon={Check} />
+        <StatCard label="Pending" value={summary.pendingDonations ?? 0} icon={Clock} tone="warning" />
+      </StatGrid>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className={`border rounded-lg p-5 ${t.card}`}>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-success-tint rounded-lg">
-              <TrendingUp className="w-4 h-4 text-success" />
-            </div>
-            <span className={`text-xs font-bold   ${t.subtext}`}>Total Received</span>
-          </div>
-          <p className="text-2xl font-semibold">₦{(summary.totalAmountReceived ?? 0).toLocaleString()}</p>
-        </div>
-        <div className={`border rounded-lg p-5 ${t.card}`}>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-plum-tint rounded-lg">
-              <DollarSign className="w-4 h-4 text-plum" />
-            </div>
-            <span className={`text-xs font-bold   ${t.subtext}`}>Completed</span>
-          </div>
-          <p className="text-2xl font-semibold">{summary.completedDonations ?? 0}</p>
-        </div>
-        <div className={`border rounded-lg p-5 ${t.card}`}>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-warning-tint rounded-lg">
-              <Clock className="w-4 h-4 text-warning" />
-            </div>
-            <span className={`text-xs font-bold   ${t.subtext}`}>Pending</span>
-          </div>
-          <p className="text-2xl font-semibold">{summary.pendingDonations ?? 0}</p>
-        </div>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search by donor name' }}>
+        <FilterSelect label="Status" value={filterStatus} onChange={setFilterStatus} options={STATUS_OPTIONS.map((x) => ({ value: x, label: x || 'All statuses' }))} />
+        <FilterSelect label="Payment method" value={filterMethod} onChange={setFilterMethod} options={METHOD_OPTIONS.map((m) => ({ value: m, label: m || 'All methods' }))} />
+        <FilterSelect label="Type" value={filterType} onChange={setFilterType} options={DONATION_TYPES.map((d) => ({ value: d, label: d || 'All types' }))} />
+        <FilterSelect label="Currency" value={filterCurrency} onChange={setFilterCurrency} options={CURRENCY_OPTIONS.map((c) => ({ value: c, label: c || 'All currencies' }))} />
+      </AdminToolbar>
 
-      {/* Filters */}
-      <div className="mb-6 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input
-            type="text"
-            placeholder="Search by donor name..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`}
-          />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <select
-            value={filterStatus}
-            onChange={e => setFilterStatus(e.target.value)}
-            className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}
-          >
-            {STATUS_OPTIONS.map(s => (
-              <option key={s} value={s}>{s || 'All Statuses'}</option>
-            ))}
-          </select>
-        </div>
-        <select
-          value={filterMethod}
-          onChange={e => setFilterMethod(e.target.value)}
-          className={`px-4 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}
-        >
-          {METHOD_OPTIONS.map(m => (
-            <option key={m} value={m}>{m || 'All Methods'}</option>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : donations.length === 0 ? (
+        <AdminEmpty icon={Heart} title="No donation records" hint={search || filterStatus || filterMethod || filterType || filterCurrency ? 'Try a different search or filter.' : undefined} />
+      ) : (
+        <AdminList>
+          {donations.map((d) => (
+            <AdminListItem
+              key={d.id}
+              media={<span className="flex size-12 items-center justify-center rounded-full bg-plum-tint text-base font-semibold text-plum">{d.donorName.charAt(0).toUpperCase()}</span>}
+              title={
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span>{d.donorName}</span>
+                  <span className="text-lg font-bold text-ink tnum">{d.currency} {(d.amount ?? 0).toLocaleString()}</span>
+                </span>
+              }
+              tags={
+                <>
+                  <StatusTag tone={TONE[d.status] ?? 'neutral'}>{d.status}</StatusTag>
+                  <StatusTag>{d.paymentMethod}</StatusTag>
+                  {!!d.donationType && <StatusTag tone="accent">{d.donationType}</StatusTag>}
+                </>
+              }
+              meta={[
+                <span className="break-all">{d.donorEmail}</span>,
+                formatDate(d.createdAt),
+                d.transactionReference ? <span className="break-all font-mono text-[0.8125rem]">Ref {d.transactionReference}</span> : null,
+              ]}
+            />
           ))}
-        </select>
-        <select
-          value={filterType}
-          onChange={e => setFilterType(e.target.value)}
-          className={`px-4 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}
-        >
-          {DONATION_TYPES.map(d => (
-            <option key={d} value={d}>{d || 'All Types'}</option>
-          ))}
-        </select>
-        <select
-          value={filterCurrency}
-          onChange={e => setFilterCurrency(e.target.value)}
-          className={`px-4 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}
-        >
-          {CURRENCY_OPTIONS.map(c => (
-            <option key={c} value={c}>{c || 'All Currencies'}</option>
-          ))}
-        </select>
-      </div>
+        </AdminList>
+      )}
 
-      {/* List */}
-      <div>
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />
-            ))}
-          </div>
-        ) : donations.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <Heart className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No donations found</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {donations.map(d => (
-              <div
-                key={d.id}
-                className={`p-3 sm:p-4 rounded-lg border transition-all ${t.row}`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-plum-tint text-plum flex items-center justify-center text-sm font-bold shrink-0">
-                    {d.donorName.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                          <p className="font-bold text-sm">{d.donorName}</p>
-                          <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${statusBadge(d.status)}`}>
-                            {d.status}
-                          </span>
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-subtle text-muted">
-                            {d.paymentMethod}
-                          </span>
-                        </div>
-                        <p className={`text-xs truncate ${t.subtext}`}>{d.donorEmail}</p>
-                      </div>
-                      <p className={`font-semibold text-base sm:text-lg shrink-0 text-ink`}>
-                        {d.currency} {(d.amount ?? 0).toLocaleString()}
-                      </p>
-                    </div>
-                    <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs mt-1.5 ${t.mutedtext}`}>
-                      <span>{d.donationType}</span>
-                      <span>·</span>
-                      <span>{formatDate(d.createdAt)}</span>
-                    </div>
-                    {!!d.transactionReference && (
-                      <p className={`text-xs mt-1 font-mono truncate ${t.mutedtext}`}>
-                        {d.transactionReference}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-                disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Prev
-              </button>
-              <button
-                onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))}
-                disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
+    </AdminPage>
   );
 };
 

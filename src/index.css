@@ -203,6 +203,18 @@
 }
 @keyframes hero-progress { to { transform: scaleX(1); } }
 
+/*
+ * Admin forms (AdminDialog): readable labels, help text never under 13px, and 16px fields so
+ * iPhones don't zoom in when a field is tapped. Overrides the small sizes the older forms used.
+ */
+.admin-form label,
+.admin-form .admin-label { font-size: 0.875rem; line-height: 1.35; }
+.admin-form p.text-xs,
+.admin-form span.text-xs { font-size: 0.8125rem; line-height: 1.45; }
+.admin-form input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.admin-form select,
+.admin-form textarea { font-size: 1rem; }
+
 /* Tabular numbers for times and dates in lists. */
 .tnum { font-variant-numeric: tabular-nums; }
 

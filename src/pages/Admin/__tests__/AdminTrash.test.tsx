@@ -32,19 +32,21 @@ describe('Recently deleted (ADM-004)', () => {
   it('lists deleted items and restores one', async () => {
     render(<AdminThemeProvider><AdminTrash /></AdminThemeProvider>);
     expect(await screen.findByText('Fire on the Altar', {}, SLOW)).toBeTruthy();
-    expect(screen.getByText(/deleted Dec 12, 2026/)).toBeTruthy(); // shown in Lagos time
+    expect(screen.getByText(/Deleted Dec 12, 2026/)).toBeTruthy(); // shown in Lagos time
 
-    fireEvent.click(screen.getAllByRole('button', { name: /Restore/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Restore Fire on the Altar' })[0]);
     await waitFor(() => expect(screen.queryByText('Fire on the Altar')).toBeNull(), SLOW);
     expect(restore).toHaveBeenCalledWith('sermons', 7);
   });
 
   it('asks before deleting forever and does nothing if cancelled', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<AdminThemeProvider><AdminTrash /></AdminThemeProvider>);
     await screen.findByText('Crossover Night', {}, SLOW);
-    fireEvent.click(screen.getAllByRole('button', { name: /Delete forever/ })[1]);
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('registrations'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete Crossover Night forever' })[0]);
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete forever?' });
+    expect(dialog.textContent).toMatch(/registrations/);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(deleteForever).not.toHaveBeenCalled();
   });
 });

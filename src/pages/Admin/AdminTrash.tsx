@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { trashApi, type TrashItemDto } from '../../api/trashApi';
 import { formatDateTime } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import {
+  AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminToolbar, ConfirmDialog, FilterSelect, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const TYPES: { value: string; label: string }[] = [
   { value: '', label: 'All types' },
@@ -25,16 +28,6 @@ const TYPES: { value: string; label: string }[] = [
  * Only "Delete forever" removes the record and its uploaded files.
  */
 export default function AdminTrash() {
-  const t = {
-    bg:        'bg-canvas text-ink',
-    border:    'border-line',
-    subtext:   'text-muted',
-    input:     'bg-surface border-control text-ink',
-    row:       'bg-surface hover:bg-canvas border-line',
-    btnGhost:  'bg-subtle hover:bg-line',
-    skeleton:  'bg-subtle',
-  };
-
   const [type, setType] = useState('');
   const [items, setItems] = useState<TrashItemDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -69,17 +62,16 @@ export default function AdminTrash() {
     }
   };
 
+  // The item waiting for "Delete forever" to be confirmed.
+  const [forever, setForever] = useState<TrashItemDto | null>(null);
+
   const deleteForever = async (item: TrashItemDto) => {
-    const ok = window.confirm(
-      `Delete "${item.title}" forever?\n\nThis cannot be undone. Its uploaded images and files will also be removed` +
-      (item.type === 'events' ? ', and so will its registrations.' : '.'),
-    );
-    if (!ok) return;
     setBusyKey(keyOf(item));
     try {
       await trashApi.deleteForever(item.type, item.id);
       toast.success('Deleted forever');
       setItems(prev => prev.filter(i => keyOf(i) !== keyOf(item)));
+      setForever(null);
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not delete'));
     } finally {
@@ -88,51 +80,53 @@ export default function AdminTrash() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Recently deleted</h1>
-          <p className={`text-sm mt-1 ${t.subtext}`}>Restore anything deleted by mistake. Delete forever also removes its files.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <select value={type} onChange={e => setType(e.target.value)} aria-label="Content type"
-            className={`px-3 py-2 border rounded-lg text-sm outline-none ${t.input}`}>
-            {TYPES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-          <button onClick={load} aria-label="Refresh" className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-        </div>
-      </div>
+    <AdminPage>
+      <AdminHeader
+        title="Recently deleted"
+        description="Restore anything deleted by mistake. Delete forever also removes its files."
+        onRefresh={load}
+        refreshing={isLoading}
+      />
 
-      <div className="space-y-2">
-        {isLoading ? (
-          [0, 1, 2].map(i => <div key={i} className={`h-16 rounded-lg animate-pulse ${t.skeleton}`} />)
-        ) : items.length === 0 ? (
-          <p className={`text-sm py-12 text-center ${t.subtext}`}>Nothing has been deleted.</p>
-        ) : (
-          items.map(item => (
-            <div key={keyOf(item)} className={`flex items-center justify-between gap-4 border rounded-lg px-4 py-3 ${t.row}`}>
-              <div className="min-w-0">
-                <p className="font-semibold truncate">{item.title}</p>
-                <p className={`text-xs ${t.subtext}`}>
-                  {item.typeLabel}{item.deletedOn ? ` · deleted ${formatDateTime(item.deletedOn)}` : ''}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button onClick={() => restore(item)} disabled={busyKey === keyOf(item)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50 ${t.btnGhost}`}>
-                  <RotateCcw className="w-3.5 h-3.5" /> Restore
-                </button>
-                <button onClick={() => deleteForever(item)} disabled={busyKey === keyOf(item)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-danger bg-danger-tint hover:bg-danger-tint disabled:opacity-50">
-                  <Trash2 className="w-3.5 h-3.5" /> Delete forever
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+      <AdminToolbar>
+        <FilterSelect label="Content type" value={type} onChange={setType} options={TYPES} className="col-span-2 sm:w-64" />
+      </AdminToolbar>
+
+      {isLoading ? (
+        <AdminListSkeleton rows={3} />
+      ) : items.length === 0 ? (
+        <AdminEmpty icon={Trash2} title="Nothing has been deleted" hint="Deleted items appear here, ready to restore." />
+      ) : (
+        <AdminList>
+          {items.map((item) => (
+            <AdminListItem
+              key={keyOf(item)}
+              title={item.title}
+              tags={<StatusTag tone="accent">{item.typeLabel}</StatusTag>}
+              meta={item.deletedOn ? [`Deleted ${formatDateTime(item.deletedOn)}`] : undefined}
+              actions={[
+                { label: 'Restore', icon: RotateCcw, onClick: () => restore(item), disabled: busyKey === keyOf(item), ariaLabel: `Restore ${item.title}` },
+                { label: 'Delete forever', icon: Trash2, onClick: () => setForever(item), tone: 'danger', disabled: busyKey === keyOf(item), ariaLabel: `Delete ${item.title} forever` },
+              ]}
+            />
+          ))}
+        </AdminList>
+      )}
+
+      <ConfirmDialog
+        open={!!forever}
+        title="Delete forever?"
+        message={
+          <>
+            “{forever?.title}” will be removed permanently. This cannot be undone. Its uploaded images and files will also be
+            removed{forever?.type === 'events' ? ', and so will its registrations' : ''}.
+          </>
+        }
+        confirmLabel="Delete forever"
+        busy={!!forever && busyKey === keyOf(forever)}
+        onConfirm={() => forever && deleteForever(forever)}
+        onCancel={() => setForever(null)}
+      />
+    </AdminPage>
   );
 }

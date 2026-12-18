@@ -1,14 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, RefreshCw, Search, Pencil, Eye, EyeOff } from 'lucide-react';
+import { Plus, Trash2, Pencil, Eye, EyeOff } from 'lucide-react';
 import { blogApi } from '../../api/blogApi';
 import type { BlogPostResponseDto } from '../../types';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../../utils/apiError';
 import { formatDate } from '../../utils/dates';
 import BlogPostEditor from '../../components/admin/blog/BlogPostEditor';
-import { AdminHeader, AdminPage, StatusTag } from '../../components/admin/AdminUI';
-import { Button } from '../../components/ui/Button';
-import { Modal } from '../../components/ui/Modal';
+import {
+  AdminButton, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminPager, AdminToolbar,
+  ConfirmDialog, RowThumb, StatusTag,
+} from '../../components/admin/AdminUI';
+import { FileText, Star } from 'lucide-react';
+import { cldUrl } from '../../utils/cloudinary';
+
+
 
 const AdminBlog: React.FC = () => {
   const [posts, setPosts] = useState<BlogPostResponseDto[]>([]);
@@ -88,99 +93,49 @@ const AdminBlog: React.FC = () => {
 
   return (
     <AdminPage>
-      <div>
-        <AdminHeader
-          title="Blog"
-          description="Articles, testimonies and conference write-ups."
-          actions={
-            <>
-              <Button variant="secondary" icon={<RefreshCw className="size-4" />} onClick={fetchPosts}>Refresh</Button>
-              <Button icon={<Plus className="size-4" />} onClick={() => setEditorPost(null)}>New post</Button>
-            </>
-          }
-        />
+      <AdminHeader
+        title="Blog"
+        count={`${totalCount} ${totalCount === 1 ? 'post' : 'posts'}`}
+        description="Articles, testimonies and conference write-ups."
+        onRefresh={fetchPosts}
+        refreshing={isLoading}
+        primary={{ label: 'New post', onClick: () => setEditorPost(null) }}
+      />
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 min-w-0">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search posts by title" aria-label="Search posts by title"
-              className="w-full rounded-lg border border-line bg-canvas py-3 pl-11 pr-4 text-sm text-ink outline-none transition focus:border-plum" />
-          </div>
-        </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search posts by title' }} />
 
-        <div className="mt-6 overflow-hidden rounded-lg border border-line bg-surface">
-          <div className="overflow-x-auto">
-            <table className="min-w-full border-separate border-spacing-0 text-sm">
-              <thead className="bg-canvas">
-                <tr>
-                  <th className="px-4 py-4 text-left font-semibold text-muted">Title</th>
-                  <th className="px-4 py-4 text-left font-semibold text-muted">Department</th>
-                  <th className="px-4 py-4 text-left font-semibold text-muted">Status</th>
-                  <th className="px-4 py-4 text-left font-semibold text-muted">Created</th>
-                  <th className="px-4 py-4 text-right font-semibold text-muted">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">Loading posts…</td></tr>
-                ) : posts.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">No posts yet. Use “New post” to write the first one.</td></tr>
-                ) : (
-                  posts.map(post => (
-                    <tr key={post.id} className="border-t border-line hover:bg-canvas">
-                      <td className="px-4 py-4 text-ink">
-                        <div className="flex items-center gap-2">
-                          <button type="button" onClick={() => setEditorPost(post)} className="text-left font-semibold text-ink hover:text-plum hover:underline">
-                            {post.title}
-                          </button>
-                          {!!post.isFeaturedOnHero && <StatusTag tone="accent">On home page</StatusTag>}
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-body">{post.department}</td>
-                      <td className="px-4 py-4">
-                        <StatusTag tone={post.isPublished ? 'success' : 'neutral'}>{post.isPublished ? 'Published' : 'Draft'}</StatusTag>
-                      </td>
-                      <td className="px-4 py-4 text-body">
-                        {formatDate(post.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </td>
-                      <td className="px-4 py-4 text-right space-x-2">
-                        <button type="button" onClick={() => setEditorPost(post)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-plum-tint hover:text-plum-hover" title="Edit" aria-label={`Edit ${post.title}`}>
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button type="button" onClick={() => togglePublish(post)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-plum-tint hover:text-plum-hover"
-                          title={post.isPublished ? 'Unpublish' : 'Publish'} aria-label={`${post.isPublished ? 'Unpublish' : 'Publish'} ${post.title}`}>
-                          {post.isPublished ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                        <button type="button" onClick={() => setDeleteTarget(post)}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-body transition hover:bg-danger-tint hover:text-danger" title="Delete" aria-label={`Delete ${post.title}`}>
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : posts.length === 0 ? (
+        <AdminEmpty icon={FileText} title={search ? 'No posts match your search' : 'No posts yet'}
+          action={<AdminButton onClick={() => setEditorPost(null)}><Plus className="size-4" aria-hidden="true" />Write a post</AdminButton>} />
+      ) : (
+        <AdminList>
+          {posts.map((post) => (
+            <AdminListItem
+              key={post.id}
+              media={<RowThumb src={post.coverImageUrl ? cldUrl(post.coverImageUrl, { width: 160, height: 160, crop: 'fill' }) : null} icon={FileText} />}
+              title={post.title}
+              onOpen={() => setEditorPost(post)}
+              tags={
+                <>
+                  <StatusTag tone={post.isPublished ? 'success' : 'neutral'}>{post.isPublished ? 'Published' : 'Draft'}</StatusTag>
+                  {!!post.isFeaturedOnHero && <StatusTag tone="accent"><Star className="size-3.5" aria-hidden="true" />On home page</StatusTag>}
+                  {!!post.department && <StatusTag>{post.department}</StatusTag>}
+                </>
+              }
+              meta={[formatDate(post.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })]}
+              actions={[
+                { label: post.isPublished ? 'Unpublish' : 'Publish', icon: post.isPublished ? EyeOff : Eye, onClick: () => togglePublish(post), ariaLabel: `${post.isPublished ? 'Unpublish' : 'Publish'} ${post.title}` },
+                { label: 'Edit', icon: Pencil, onClick: () => setEditorPost(post), ariaLabel: `Edit ${post.title}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(post), tone: 'danger', ariaLabel: `Delete ${post.title}` },
+              ]}
+            />
+          ))}
+        </AdminList>
+      )}
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-body">Showing {posts.length} of {totalCount} posts</div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={pageNumber <= 1} onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-              className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:border-plum hover:text-plum disabled:opacity-50 disabled:cursor-not-allowed">
-              Previous
-            </button>
-            <button type="button" disabled={pageNumber * pageSize >= totalCount} onClick={() => setPageNumber(p => p + 1)}
-              className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm font-semibold text-body transition hover:border-plum hover:text-plum disabled:opacity-50 disabled:cursor-not-allowed">
-              Next
-            </button>
-          </div>
-        </div>
-      </div>
+      <AdminPager page={pageNumber} totalPages={Math.ceil(totalCount / pageSize)} onChange={setPageNumber} />
 
       {editorPost !== undefined && (
         <BlogPostEditor
@@ -192,18 +147,13 @@ const AdminBlog: React.FC = () => {
         />
       )}
 
-      <Modal
+      <ConfirmDialog
         open={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
         title="Delete this post?"
-        description={deleteTarget ? `“${deleteTarget.title}” moves to Recently deleted, where you can restore it.` : undefined}
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" onClick={confirmDelete} loading={isDeleting}>Delete</Button>
-          </>
-        }
+        message={<>“{deleteTarget?.title}” moves to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </AdminPage>
   );

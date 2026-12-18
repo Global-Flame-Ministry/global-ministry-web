@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Mail, Trash2, RefreshCw, Search, Filter,
-  ChevronLeft, ChevronRight, X, Phone, Clock,
-  Tag, MessageSquare, ExternalLink, Inbox
-} from 'lucide-react';
+import { Mail, Trash2, ChevronRight, Clock, Inbox } from 'lucide-react';
 import { contactApi } from '../../api/contactApi';
 import type { ContactDto } from '../../types';
 import type { ContactMessageStatus, ContactMessageType } from '../../enums';
 import toast from 'react-hot-toast';
 import { formatDate as lagosFormatDate, formatTime as lagosFormatTime } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
+import { Archive } from 'lucide-react';
+import {
+  AdminButton, AdminDrawer, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminPager,
+  AdminToolbar, ConfirmDialog, DetailField, DetailText, FilterSelect, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const STATUS_OPTIONS = [
   { label: 'All Statuses', value: '' },
@@ -34,47 +35,12 @@ const NEXT_STATUS: Record<string, { label: string; value: ContactMessageStatus }
   Closed:    { label: 'Re-open',           value: 'New' },
 };
 
-const statusBadge = (status: string) => {
-  const map: Record<string, string> = {
-    New:       'bg-plum-tint text-plum border border-plum',
-    Read:      'bg-plum-tint text-plum border border-plum',
-    Responded: 'bg-success-tint text-success border border-success',
-    Closed:    'bg-subtle text-muted border border-control',
-  };
-  return map[status] ?? 'bg-subtle text-muted';
-};
-
-const typeBadge = (type: string) => {
-  const map: Record<string, string> = {
-    General:     'bg-plum-tint text-plum',
-    JoinRequest: 'bg-warning-tint text-warning',
-    Counselling: 'bg-plum-tint text-plum',
-    Feedback:    'bg-danger-tint text-danger',
-  };
-  return map[type] ?? 'bg-subtle text-muted';
-};
-
 const formatDate = (iso: string) =>
   lagosFormatDate(iso, 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 const formatTime = (iso: string) =>
   lagosFormatTime(iso, 'en-US', { hour: '2-digit', minute: '2-digit' });
 
 const AdminContacts: React.FC = () => {
-
-  const t = {
-    bg:         'bg-canvas text-ink',
-    border:     'border-line',
-    subtext:    'text-muted',
-    mutedtext:  'text-muted',
-    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
-    row:        'hover:bg-surface border-transparent',
-    rowActive:  'bg-plum-tint border-plum',
-    card:       'bg-surface border-line',
-    btnGhost:   'bg-subtle hover:bg-line',
-    modal:      'bg-surface border-line ',
-    skeleton:   'bg-subtle',
-    emptyIcon:  'bg-subtle border-line',
-  };
 
   const [contacts, setContacts]         = useState<ContactDto[]>([]);
   const [totalCount, setTotalCount]     = useState(0);
@@ -164,281 +130,126 @@ const AdminContacts: React.FC = () => {
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
+  const archive = filterStatus === '4';
+  const TYPE_LABEL: Record<string, string> = { General: 'General', JoinRequest: 'Wants to join', Counselling: 'Counselling', Feedback: 'Feedback' };
+  const STATUS_TONE: Record<string, 'accent' | 'success' | 'neutral'> = { New: 'accent', Read: 'neutral', Responded: 'success', Closed: 'neutral' };
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
+      <AdminHeader
+        title={archive ? 'Messages: archive' : 'Messages'}
+        count={`${totalCount} ${totalCount === 1 ? 'message' : 'messages'}`}
+        description={archive ? 'Closed messages.' : 'From the website’s contact form.'}
+        onRefresh={fetchContacts}
+        refreshing={isLoading}
+        actions={
+          archive
+            ? <AdminButton variant="secondary" onClick={() => setFilterStatus('')}><Inbox className="size-4" aria-hidden="true" />Back to inbox</AdminButton>
+            : <AdminButton variant="secondary" onClick={() => setFilterStatus('4')}><Archive className="size-4" aria-hidden="true" />View archive</AdminButton>
+        }
+      />
 
-      {/* Header */}
-      <div className="mb-6 border-b border-line pb-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-          <div>
-            <h1 className="text-2xl sm:text-[1.75rem]">Messages</h1>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className={`text-sm ${t.subtext}`}>
-              {totalCount} total message{totalCount !== 1 ? 's' : ''}
-            </span>
-            {filterStatus !== '4' && (
-              <button
-                onClick={() => setFilterStatus('4')}
-                className={`text-xs font-bold   px-3 py-1.5 rounded-lg transition-colors ${t.btnGhost}`}
-              >
-                View archive
-              </button>
-            )}
-            {filterStatus === '4' && (
-              <button
-                onClick={() => setFilterStatus('')}
-                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-plum-tint text-plum transition-colors"
-              >
-                ← Back to Inbox
-              </button>
-            )}
-            <button onClick={fetchContacts} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-              <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-            </button>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="mt-5 flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-            <input type="text" placeholder="Search by name or email..." value={search}
-              onChange={e => setSearch(e.target.value)}
-              className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`} />
-          </div>
-          <div className="relative">
-            <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-              className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-              {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-          </div>
-          <div className="relative">
-            <Tag className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-            <select value={filterType} onChange={e => setFilterType(e.target.value)}
-              className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-              {TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="flex h-[calc(100vh-180px)] relative">
-
-        {/* List — full width on mobile, 2/5 on sm+ when detail is open */}
-        <div className={`flex flex-col border-r ${t.border} transition-all duration-300 w-full
-          ${selected ? 'sm:w-2/5' : 'sm:w-full lg:w-2/5'}
-          ${selected ? 'hidden sm:flex' : 'flex'}`}>
-          <div className="flex-1 overflow-y-auto">
-            {isLoading ? (
-              <div className="flex flex-col gap-px p-4">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className={`animate-pulse p-4 rounded-lg ${t.skeleton}`}>
-                    <div className="flex justify-between mb-2">
-                      <div className={`h-3 ${t.skeleton} rounded w-32`} />
-                      <div className={`h-3 ${t.skeleton} rounded w-16`} />
-                    </div>
-                    <div className={`h-3 ${t.skeleton} rounded w-48 mb-2`} />
-                    <div className={`h-3 ${t.skeleton} rounded w-full`} />
-                  </div>
-                ))}
-              </div>
-            ) : contacts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center px-8">
-                <div className={`w-16 h-16 rounded-lg flex items-center justify-center mb-4 border ${t.emptyIcon}`}>
-                  <Inbox className={`w-8 h-8 ${t.mutedtext}`} />
-                </div>
-                <p className={`text-sm ${t.subtext}`}>No messages found</p>
-                <p className={`text-xs mt-1 ${t.mutedtext}`}>Try adjusting your filters</p>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-px p-2">
-                {contacts.map(contact => (
-                  <button key={contact.id} onClick={() => openDetail(contact)}
-                    className={`w-full text-left p-4 rounded-lg transition-all duration-150 relative border ${
-                      selected?.id === contact.id ? t.rowActive : t.row
-                    }`}>
-                    {contact.status === 'New' && (
-                      <span className="absolute top-4 right-4 w-2 h-2 rounded-full bg-plum" />
-                    )}
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <span className={`font-bold text-sm truncate ${contact.status === 'New' ? 'text-ink' : t.subtext}`}>
-                        {contact.fullName}
-                      </span>
-                      <span className={`text-xs shrink-0 ${t.mutedtext}`}>{formatDate(contact.createdAt)}</span>
-                    </div>
-                    <p className={`text-xs truncate mb-2 ${t.subtext}`}>{contact.email}</p>
-                    <p className={`text-xs truncate mb-3 ${t.mutedtext}`}>{contact.message}</p>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs font-bold   px-2 py-0.5 rounded-full ${statusBadge(contact.status)}`}>
-                        {contact.status}
-                      </span>
-                      <span className={`text-xs font-semibold  tracking-wider px-2 py-0.5 rounded-full ${typeBadge(contact.type)}`}>
-                        {contact.type}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {totalPages > 1 && (
-            <div className={`px-4 py-3 border-t ${t.border} flex items-center justify-between`}>
-              <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-              <div className="flex gap-2">
-                <button onClick={() => setPageNumber(p => Math.max(1, p - 1))} disabled={pageNumber === 1}
-                  className={`p-1.5 rounded transition-colors disabled:opacity-30 ${t.btnGhost}`}>
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))} disabled={pageNumber === totalPages}
-                  className={`p-1.5 rounded transition-colors disabled:opacity-30 ${t.btnGhost}`}>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Detail Panel — overlays full screen on mobile, side panel on sm+ */}
-        {!!selected && (
-          <div
-            className="flex-1 flex flex-col overflow-hidden absolute inset-0 sm:static z-10 bg-canvas"
-          >
-            <div className={`px-4 sm:px-8 py-5 border-b ${t.border} flex items-start justify-between gap-4`}>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-3 mb-1 flex-wrap">
-                  <h2 className="text-lg font-bold truncate">{selected.fullName}</h2>
-                  <span className={`text-xs font-bold   px-2 py-0.5 rounded-full ${statusBadge(selected.status)}`}>
-                    {selected.status}
-                  </span>
-                  <span className={`text-xs font-semibold  tracking-wider px-2 py-0.5 rounded-full ${typeBadge(selected.type)}`}>
-                    {selected.type}
-                  </span>
-                </div>
-                <div className={`flex items-center gap-4 text-xs ${t.subtext}`}>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {formatDate(selected.createdAt)} at {formatTime(selected.createdAt)}
-                  </span>
-                </div>
-              </div>
-              <button onClick={() => setSelected(null)} className={`p-2 rounded-lg transition-colors shrink-0 ${t.btnGhost}`}>
-                <X className={`w-4 h-4 ${t.subtext}`} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className={`rounded-lg p-4 border ${t.card}`}>
-                  <p className={`text-xs   mb-1 ${t.subtext}`}>Email</p>
-                  <a href={`mailto:${selected.email}`}
-                    className="text-sm text-plum hover:text-plum flex items-center gap-1.5 transition-colors">
-                    <Mail className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{selected.email}</span>
-                    <ExternalLink className="w-3 h-3 shrink-0 opacity-50" />
-                  </a>
-                </div>
-                <div className={`rounded-lg p-4 border ${t.card}`}>
-                  <p className={`text-xs   mb-1 ${t.subtext}`}>Phone</p>
-                  {selected.phoneNumber ? (
-                    <a href={`tel:${selected.phoneNumber}`}
-                      className="text-sm text-plum hover:text-plum flex items-center gap-1.5 transition-colors">
-                      <Phone className="w-3.5 h-3.5 shrink-0" />
-                      {selected.phoneNumber}
-                    </a>
-                  ) : (
-                    <p className={`text-sm ${t.mutedtext}`}>Not provided</p>
-                  )}
-                </div>
-              </div>
-
-              <div className={`rounded-lg p-5 border ${t.card}`}>
-                <div className="flex items-center gap-2 mb-3">
-                  <MessageSquare className={`w-4 h-4 ${t.subtext}`} />
-                  <p className={`text-xs   ${t.subtext}`}>Message</p>
-                </div>
-                <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.message}</p>
-              </div>
-
-              <div className={`rounded-lg p-5 border ${t.card}`}>
-                <p className={`text-xs   mb-3 ${t.subtext}`}>Status Workflow</p>
-                <div className="flex items-center gap-2 flex-wrap">
-                  {['New', 'Read', 'Responded', 'Closed'].map((s, i, arr) => (
-                    <React.Fragment key={s}>
-                      <span className={`text-xs font-bold px-3 py-1.5 rounded-full transition-all ${
-                        selected.status === s
-                          ? statusBadge(s) + ' scale-105'
-                          : 'text-muted bg-subtle'
-                      }`}>{s}</span>
-                      {i < arr.length - 1 && <ChevronRight className={`w-3 h-3 shrink-0 ${t.mutedtext}`} />}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className={`px-4 sm:px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
-              {!!NEXT_STATUS[selected.status] && (
-                <button onClick={advanceStatus} disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-hover disabled:opacity-50 rounded-lg text-sm font-bold transition-colors text-on-accent">
-                  {!!isUpdating && <RefreshCw className="w-4 h-4 animate-spin" />}
-                  {NEXT_STATUS[selected.status].label}
-                </button>
-              )}
-              <a href={`mailto:${selected.email}?subject=Re: Your message to Global Flame Ministries`}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors ${t.btnGhost}`}>
-                <Mail className="w-4 h-4" /> Reply via Email
-              </a>
-              <button onClick={() => setShowDeleteConfirm(true)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors ml-auto ${t.subtext} hover:bg-danger-tint hover:text-danger`}>
-                <Trash2 className="w-4 h-4" /> Delete
-              </button>
-            </div>
-          </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search by name or email' }}>
+        {!archive && (
+          <FilterSelect label="Status" value={filterStatus} onChange={setFilterStatus}
+            options={STATUS_OPTIONS.filter((o) => o.value !== 'Closed').map((o) => ({ value: o.value, label: o.value ? o.label : 'All statuses' }))} />
         )}
+        <FilterSelect label="Type" value={filterType} onChange={setFilterType}
+          options={TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.value ? TYPE_LABEL[o.value] ?? o.label : 'All types' }))} className={archive ? 'col-span-2' : undefined} />
+      </AdminToolbar>
 
-        {!selected && !isLoading && contacts.length > 0 && (
-          <div className="hidden lg:flex flex-1 items-center justify-center text-center px-8">
-            <div>
-              <div className={`w-16 h-16 rounded-lg flex items-center justify-center mx-auto mb-4 border ${t.emptyIcon}`}>
-                <Mail className={`w-8 h-8 ${t.mutedtext}`} />
-              </div>
-              <p className={`text-sm ${t.subtext}`}>Select a message to read it</p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Delete Confirm Modal */}
-      {!!showDeleteConfirm && !!selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setShowDeleteConfirm(false)} />
-          <div className={`relative rounded-lg p-8 w-full max-w-sm border ${t.modal}`}>
-            <div className="w-12 h-12 rounded-lg bg-danger-tint border border-danger flex items-center justify-center mx-auto mb-5">
-              <Trash2 className="w-6 h-6 text-danger" />
-            </div>
-            <h3 className="text-lg font-bold text-center mb-2">Delete this message?</h3>
-            <p className={`text-sm text-center mb-6 ${t.subtext}`}>
-              From <span className="font-bold">{selected.fullName}</span>. It will move to Recently deleted, where you can restore it.
-            </p>
-            <div className="flex gap-3">
-              <button onClick={() => setShowDeleteConfirm(false)}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-bold   transition-colors ${t.btnGhost}`}>
-                Cancel
-              </button>
-              <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold transition-colors text-on-accent flex items-center justify-center gap-2">
-                {!!isDeleting && <RefreshCw className="w-4 h-4 animate-spin" />}
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : contacts.length === 0 ? (
+        <AdminEmpty icon={Inbox} title={archive ? 'The archive is empty' : 'No messages'} hint={search || filterType || (filterStatus && !archive) ? 'Try a different search or filter.' : archive ? undefined : 'New messages from the contact form appear here.'} />
+      ) : (
+        <AdminList>
+          {contacts.map((contact) => (
+            <AdminListItem
+              key={contact.id}
+              onOpen={() => openDetail(contact)}
+              selected={selected?.id === contact.id}
+              className={contact.status === 'New' ? 'border-l-4 border-l-plum' : undefined}
+              title={<>{contact.fullName}{contact.status === 'New' && <span className="sr-only"> (new)</span>}</>}
+              tags={
+                <>
+                  <StatusTag tone={STATUS_TONE[contact.status] ?? 'neutral'}>{contact.status}</StatusTag>
+                  <StatusTag>{TYPE_LABEL[contact.type] ?? contact.type}</StatusTag>
+                </>
+              }
+              meta={[<span className="break-all">{contact.email}</span>, <><Clock aria-hidden="true" />{formatDate(contact.createdAt)}, {formatTime(contact.createdAt)}</>]}
+            >
+              <p className="mt-2 line-clamp-2 text-[0.9375rem] text-body">{contact.message}</p>
+            </AdminListItem>
+          ))}
+        </AdminList>
       )}
-    </div>
+
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
+
+      <AdminDrawer
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        title={selected?.fullName ?? ''}
+        subtitle={
+          !!selected && (
+            <>
+              <StatusTag tone={STATUS_TONE[selected.status] ?? 'neutral'}>{selected.status}</StatusTag>
+              <StatusTag>{TYPE_LABEL[selected.type] ?? selected.type}</StatusTag>
+              <span className="inline-flex items-center gap-1"><Clock className="size-4" aria-hidden="true" />{formatDate(selected.createdAt)}, {formatTime(selected.createdAt)}</span>
+            </>
+          )
+        }
+        footer={
+          !!selected && (
+            <>
+              {!!NEXT_STATUS[selected.status] && (
+                <AdminButton onClick={advanceStatus} loading={isUpdating}>{NEXT_STATUS[selected.status].label}</AdminButton>
+              )}
+              <a href={`mailto:${selected.email}?subject=Re: Your message to Global Flame Ministry`}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-[0.9375rem] font-semibold text-ink hover:border-plum hover:text-plum">
+                <Mail className="size-4" aria-hidden="true" /> Reply by email
+              </a>
+              <AdminButton variant="ghost" onClick={() => setShowDeleteConfirm(true)} className="text-danger hover:bg-danger-tint hover:text-danger sm:ml-auto">
+                <Trash2 className="size-4" aria-hidden="true" /> Delete
+              </AdminButton>
+            </>
+          )
+        }
+      >
+        {!!selected && (
+          <>
+            <DetailText label="Message">{selected.message}</DetailText>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <DetailField label="Email"><a href={`mailto:${selected.email}`} className="text-plum underline-offset-2 hover:underline">{selected.email}</a></DetailField>
+              <DetailField label="Phone">
+                {selected.phoneNumber ? <a href={`tel:${selected.phoneNumber}`} className="text-plum underline-offset-2 hover:underline">{selected.phoneNumber}</a> : <span className="text-muted">Not given</span>}
+              </DetailField>
+            </div>
+            <div className="rounded-lg border border-line bg-surface px-4 py-4">
+              <p className="text-sm font-semibold text-muted">Progress</p>
+              <ol className="mt-3 flex flex-wrap items-center gap-2">
+                {['New', 'Read', 'Responded', 'Closed'].map((s, i, arr) => (
+                  <li key={s} className="flex items-center gap-2">
+                    <span className={`rounded-full px-3 py-1.5 text-sm font-semibold ${selected.status === s ? 'bg-plum text-on-accent' : 'bg-subtle text-muted'}`} aria-current={selected.status === s ? 'step' : undefined}>{s}</span>
+                    {i < arr.length - 1 && <ChevronRight className="size-4 text-muted" aria-hidden="true" />}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </>
+        )}
+      </AdminDrawer>
+
+      <ConfirmDialog
+        open={!!(showDeleteConfirm && selected)}
+        title="Delete this message?"
+        message={<>From <strong>{selected?.fullName}</strong>. It will move to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
+    </AdminPage>
   );
 };
 

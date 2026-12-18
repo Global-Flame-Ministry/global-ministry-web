@@ -1,10 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { enumLabel, SERMON_CATEGORY_LABELS } from '../../enums';
-import {
-  Plus, Trash2, RefreshCw, Search, Pencil,
-  X, BookOpen, Filter, Eye, EyeOff,
-  Play, Music, Download, Star
-} from 'lucide-react';
+import { Plus, Trash2, Pencil, BookOpen, Eye, EyeOff, Play, Music, Download, Star } from 'lucide-react';
 import { sermonApi, type CreateSermonDto, type UpdateSermonDto } from '../../api/sermonApi';
 import type { SermonDto } from '../../types';
 import toast from 'react-hot-toast';
@@ -13,6 +9,11 @@ import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toDateInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 import { Switch } from '../../components/ui/Switch';
+import { Calendar, Layers, Mic } from 'lucide-react';
+import {
+  AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage,
+  AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, RowThumb, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const emptyForm = (): CreateSermonDto => ({
   title: '', speaker: '', series: '', theme: '', description: '',
@@ -181,252 +182,85 @@ const AdminSermons = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
+      <AdminHeader
+        title="Sermons"
+        count={`${totalCount} ${totalCount === 1 ? 'sermon' : 'sermons'}`}
+        onRefresh={fetchSermons}
+        refreshing={isLoading}
+        primary={{ label: 'New sermon', onClick: openCreate }}
+      />
 
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Sermons</h1>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className={`text-sm hidden sm:block ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchSermons} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button
-            onClick={openCreate}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold transition-colors text-on-accent whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">New Sermon</span>
-            <span className="sm:hidden">New</span>
-          </button>
-        </div>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search by title, speaker or series' }}>
+        <FilterSelect
+          label="Published or draft"
+          value={filterPublished}
+          onChange={setFilterPublished}
+          options={[{ value: '', label: 'All sermons' }, { value: 'true', label: 'Published' }, { value: 'false', label: 'Drafts' }]}
+        />
+        <FilterSelect
+          label="Category"
+          value={filterCategory}
+          onChange={setFilterCategory}
+          options={[{ value: '', label: 'All categories' }, { value: 'Conference', label: 'Conference' }, { value: 'PowerService', label: 'Power Service' }, { value: 'MorningGlory', label: 'Morning Glory' }]}
+        />
+      </AdminToolbar>
 
-      {/* Filters */}
-      <div className="mb-6 flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input
-            type="text"
-            placeholder="Search by title, speaker, series..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`}
-          />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext} pointer-events-none`} />
-          <select
-            value={filterPublished}
-            onChange={e => setFilterPublished(e.target.value)}
-            className={`w-full sm:w-auto pl-9 pr-8 py-2.5 border rounded-lg text-sm
-              outline-none appearance-none cursor-pointer ${t.input}`}
-          >
-            <option value="">All Sermons</option>
-            <option value="true">Published</option>
-            <option value="false">Drafts</option>
-          </select>
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext} pointer-events-none`} />
-          <select
-            value={filterCategory}
-            onChange={e => setFilterCategory(e.target.value)}
-            className={`w-full sm:w-auto pl-9 pr-8 py-2.5 border rounded-lg text-sm
-              outline-none appearance-none cursor-pointer ${t.input}`}
-          >
-            <option value="">All Categories</option>
-            <option value="Conference">Conference</option>
-            <option value="PowerService">Power Service</option>
-            <option value="MorningGlory">Morning Glory</option>
-          </select>
-        </div>
-      </div>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : sermons.length === 0 ? (
+        <AdminEmpty
+          icon={BookOpen}
+          title="No sermons found"
+          hint={search || filterPublished || filterCategory ? 'Try a different search or filter.' : undefined}
+          action={<AdminButton onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add a sermon</AdminButton>}
+        />
+      ) : (
+        <AdminList>
+          {sermons.map((sermon) => (
+            <AdminListItem
+              key={sermon.id}
+              media={<RowThumb src={sermon.imageUrl} icon={BookOpen} />}
+              title={sermon.title}
+              tags={
+                <>
+                  <StatusTag tone={sermon.isPublished ? 'success' : 'warning'}>{sermon.isPublished ? 'Published' : 'Draft'}</StatusTag>
+                  {!!sermon.isFeatured && <StatusTag tone="warning"><Star className="size-3.5" aria-hidden="true" />Featured</StatusTag>}
+                  <StatusTag tone="accent">{enumLabel(sermon.category, SERMON_CATEGORY_LABELS)}</StatusTag>
+                </>
+              }
+              meta={[
+                <><Mic aria-hidden="true" />{sermon.speaker}</>,
+                sermon.series ? <><Layers aria-hidden="true" />{sermon.series}</> : null,
+                <><Calendar aria-hidden="true" />{formatDate(sermon.sermonDate)}</>,
+                sermon.videoUrl ? <><Play aria-hidden="true" />Video</> : null,
+                sermon.audioUrl ? <><Music aria-hidden="true" />Audio</> : null,
+              ]}
+              actions={[
+                { label: sermon.isFeatured ? 'Unfeature' : 'Feature', icon: Star, onClick: () => toggleFeatured(sermon), tone: sermon.isFeatured ? 'active' : undefined, ariaLabel: sermon.isFeatured ? `Remove ${sermon.title} from the home page` : `Feature ${sermon.title} on the home page` },
+                { label: sermon.isPublished ? 'Unpublish' : 'Publish', icon: sermon.isPublished ? EyeOff : Eye, onClick: () => togglePublish(sermon), ariaLabel: `${sermon.isPublished ? 'Unpublish' : 'Publish'} ${sermon.title}` },
+                { label: 'Edit', icon: Pencil, onClick: () => openEdit(sermon), ariaLabel: `Edit ${sermon.title}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(sermon), tone: 'danger', ariaLabel: `Delete ${sermon.title}` },
+              ]}
+            />
+          ))}
+        </AdminList>
+      )}
 
-      {/* List */}
-      <div>
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-20 sm:h-24 rounded-lg ${t.skeleton}`} />
-            ))}
-          </div>
-        ) : sermons.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <BookOpen className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No sermons found</p>
-            <button
-              onClick={openCreate}
-              className="mt-4 text-plum text-sm font-bold"
-            >
-              Add your first sermon
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {sermons.map(sermon => (
-              <div key={sermon.id} className={`rounded-lg border transition-all p-3 sm:p-4 ${t.row}`}>
-                <div className="flex items-start gap-3">
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
-                  {/* Sermon thumbnail — object-top to show faces */}
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-subtle shrink-0">
-                    {sermon.imageUrl ? (
-                      <img
-                        src={sermon.imageUrl}
-                        alt={sermon.title}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <BookOpen className={`w-6 h-6 ${t.mutedtext}`} />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Speaker avatar */}
-                  {!!sermon.speakerImageUrl && (
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-plum shrink-0 hidden sm:block">
-                      <img
-                        src={sermon.speakerImageUrl}
-                        alt={sermon.speaker}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                  )}
-
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-bold text-sm truncate">{sermon.title}</p>
-                        <div className="flex flex-wrap gap-1.5 mt-1">
-                          <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${
-                            sermon.isPublished
-                              ? 'bg-success-tint text-success'
-                              : 'bg-warning-tint text-warning'
-                          }`}>
-                            {sermon.isPublished ? 'Published' : 'Draft'}
-                          </span>
-                          {!!sermon.isFeatured && (
-                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-tint text-warning">
-                              Featured
-                            </span>
-                          )}
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum">
-                            {enumLabel(sermon.category, SERMON_CATEGORY_LABELS)}
-                          </span>
-                        </div>
-                      </div>
-                      {/* Actions */}
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          onClick={() => toggleFeatured(sermon)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}
-                          title={sermon.isFeatured ? 'Remove from home page' : 'Feature on home page'}
-                        >
-                          <Star className={`w-4 h-4 ${sermon.isFeatured 
-                            ? 'text-warning fill-warning' 
-                            : t.subtext}`} 
-                          />
-                        </button>
-                        <button
-                          onClick={() => togglePublish(sermon)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}
-                        >
-                          {sermon.isPublished
-                            ? <EyeOff className={`w-4 h-4 ${t.subtext}`} />
-                            : <Eye className={`w-4 h-4 ${t.subtext}`} />
-                          }
-                        </button>
-                        <button
-                          onClick={() => openEdit(sermon)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}
-                        >
-                          <Pencil className={`w-4 h-4 ${t.subtext}`} />
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(sermon)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-danger-tint`}
-                        >
-                          <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Meta info — wraps properly on mobile */}
-                    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mt-1 ${t.subtext}`}>
-                      <span className="truncate max-w-[120px]">{sermon.speaker}</span>
-                      <span className={`hidden sm:inline ${t.mutedtext}`}>·</span>
-                      <span className="truncate max-w-[120px] hidden sm:inline">{sermon.series}</span>
-                      <span className={`hidden sm:inline ${t.mutedtext}`}>·</span>
-                      <span>{formatDate(sermon.sermonDate)}</span>
-                    </div>
-
-                    {/* Media indicators */}
-                    <div className="flex items-center gap-3 mt-1.5">
-                      {!!sermon.videoUrl && (
-                        <span className={`flex items-center gap-1 text-xs font-bold ${t.mutedtext}`}>
-                          <Play className="w-3 h-3" /> Video
-                        </span>
-                      )}
-                      {!!sermon.audioUrl && (
-                        <span className={`flex items-center gap-1 text-xs font-bold ${t.mutedtext}`}>
-                          <Music className="w-3 h-3" /> Audio
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>
-              Page {pageNumber} of {totalPages}
-            </span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-                disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Prev
-              </button>
-              <button
-                onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))}
-                disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ── CREATE / EDIT MODAL ── */}
-      {!!showForm && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-t-2xl sm:rounded-lg w-full sm:max-w-2xl 
-            max-h-[90vh] overflow-y-auto border ${t.modal}`}>
-
-            <div
-              className={`flex items-center justify-between px-5 sm:px-6 py-4 border-b
-                ${t.border} sticky top-0 z-10 bg-surface`}
-            >
-              <h3 className="font-bold text-lg">{editing ? 'Edit Sermon' : 'New Sermon'}</h3>
-              <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="px-5 sm:px-6 py-5 space-y-5">
+      <AdminDialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title={editing ? 'Edit sermon' : 'New sermon'}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setShowForm(false)}>Cancel</AdminButton>
+            <AdminButton onClick={handleSave} loading={isSaving}>{editing ? 'Save changes' : 'Create sermon'}</AdminButton>
+          </>
+        }
+      >
+            <div className="space-y-5">
               <div>
                 <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Title *</label>
                 <input
@@ -575,58 +409,17 @@ const AdminSermons = () => {
               )}
             </div>
 
-            <div
-              className={`px-5 sm:px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}
-            >
-              <button
-                onClick={() => setShowForm(false)}
-                className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2"
-              >
-                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {editing ? 'Update Sermon' : 'Create Sermon'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminDialog>
 
-      {/* Delete Confirm */}
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete sermon?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>
-              "{deleteTarget.title}" will move to Recently deleted, where you can restore it.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
-              >
-                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this sermon?"
+        message={<>“{deleteTarget?.title}” will move to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 

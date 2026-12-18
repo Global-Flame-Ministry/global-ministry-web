@@ -25,13 +25,15 @@ function Attention({ label, value, to, note, loading }: { label: string; value: 
     <Link
       to={to}
       className={cn(
-        'group flex flex-col rounded-lg border p-5 transition-colors',
+        'group grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-4 rounded-lg border p-4 transition-colors sm:flex sm:flex-col sm:items-start sm:p-5',
         waiting ? 'border-plum/40 bg-plum-tint hover:border-plum' : 'border-line bg-surface hover:border-line-strong',
       )}
     >
-      <span className="text-sm font-medium text-body">{label}</span>
-      {loading ? <Skeleton className="mt-2 h-9 w-14" /> : <span className="mt-1 text-[2rem] font-semibold leading-tight tnum">{value ?? 0}</span>}
-      <span className={cn('mt-1 text-sm', waiting ? 'text-plum' : 'text-muted')}>{waiting ? `${note} →` : 'All caught up'}</span>
+      <span className="min-w-0">
+        <span className="block text-[0.9375rem] font-semibold text-ink">{label}</span>
+        <span className={cn('mt-0.5 block text-sm', waiting ? 'text-plum' : 'text-muted')}>{waiting ? `${note} →` : 'All caught up'}</span>
+      </span>
+      {loading ? <Skeleton className="h-9 w-14 sm:order-first sm:mb-1" /> : <span className="text-[2rem] font-semibold leading-none tnum sm:order-first sm:mb-2">{value ?? 0}</span>}
     </Link>
   );
 }
@@ -39,8 +41,8 @@ function Attention({ label, value, to, note, loading }: { label: string; value: 
 /** One area's total with a short breakdown, e.g. Sermons 9 · 7 published · 2 drafts. */
 function Total({ label, value, parts, to, loading }: { label: string; value: Num; parts: [string, Num][]; to: string; loading: boolean }) {
   return (
-    <Link to={to} className="group rounded-lg border border-line bg-surface p-5 transition-colors hover:border-line-strong">
-      <span className="text-sm font-medium text-body group-hover:text-plum">{label}</span>
+    <Link to={to} className="group min-w-0 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong sm:p-5">
+      <span className="text-[0.9375rem] font-semibold text-ink group-hover:text-plum">{label}</span>
       {loading ? (
         <Skeleton className="mt-2 h-8 w-12" />
       ) : (
@@ -71,7 +73,7 @@ export default function AdminDashboard() {
 
   return (
     <AdminPage>
-      <AdminHeader title="Overview" description="What needs attention, and how much is on the website." />
+      <AdminHeader title="Overview" description="What needs attention, and how much is on the website." onRefresh={() => q.refetch()} refreshing={q.isFetching} />
 
       {q.isError ? (
         <ErrorState {...errorText(q.error)} action={<Button variant="secondary" onClick={() => q.refetch()}>Try again</Button>} />
@@ -79,7 +81,7 @@ export default function AdminDashboard() {
         <>
           <section aria-labelledby="attention">
             <h2 id="attention" className="text-lg font-semibold">Needs attention</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3 sm:gap-4">
               <Attention label="New messages" value={s?.newContacts} to="/admin/contacts" note="Reply to them" loading={loading} />
               <Attention label="Prayer requests waiting" value={s?.pendingPrayerRequests} to="/admin/prayer-requests" note="Mark them attended" loading={loading} />
               <Attention label="Testimonies to review" value={s?.pendingTestimonies} to="/admin/testimonies" note="Approve or reject" loading={loading} />
@@ -89,7 +91,7 @@ export default function AdminDashboard() {
           <section aria-labelledby="totals" className="mt-10">
             <h2 id="totals" className="text-lg font-semibold">On the website</h2>
             {/* ADM-002: real counts only; no made-up trends, growth badges or sample charts. */}
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
               <Total label="Sermons" value={s?.totalSermons} parts={[['published', s?.publishedSermons], ['drafts', s?.draftSermons]]} to="/admin/sermons" loading={loading} />
               <Total label="Events" value={s?.totalEvents} parts={[['upcoming', s?.upcomingEvents], ['registrations', s?.totalEventRegistrations]]} to="/admin/events" loading={loading} />
               <Total label="Announcements" value={s?.totalAnnouncements} parts={[['published', s?.publishedAnnouncements], ['drafts', s?.draftAnnouncements]]} to="/admin/announcements" loading={loading} />
@@ -99,7 +101,7 @@ export default function AdminDashboard() {
 
           <section aria-labelledby="people" className="mt-10">
             <h2 id="people" className="text-lg font-semibold">People</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
               <Total label="Accounts" value={s?.totalUsers} parts={[['members', s?.totalMembers], ['youth', s?.totalYouthMembers], ['admins', s?.totalAdmins]]} to="/admin/users" loading={loading} />
               <Total label="Messages" value={s?.totalContacts} parts={[['new', s?.newContacts], ['responded', s?.respondedContacts]]} to="/admin/contacts" loading={loading} />
               <Total label="Prayer requests" value={s?.totalPrayerRequests} parts={[['waiting', s?.pendingPrayerRequests], ['attended', s?.attendedPrayerRequests]]} to="/admin/prayer-requests" loading={loading} />

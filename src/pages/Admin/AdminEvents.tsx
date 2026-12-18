@@ -1,8 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  Plus, Trash2, RefreshCw, Search, Pencil,
-  X, Calendar, MapPin, Filter, Ban, Building2, Star, Users
-} from 'lucide-react';
+import { Trash2, Pencil, Calendar, MapPin, Ban, Building2, Star, Users } from 'lucide-react';
 import EventRegistrationsDrawer from '../../components/admin/EventRegistrationsDrawer';
 import { eventApi, type CreateEventDto, type UpdateEventDto } from '../../api/eventApi';
 import { ministryApi } from '../../api/ministryApi';
@@ -12,6 +9,10 @@ import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 import { Switch } from '../../components/ui/Switch';
+import {
+  AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage,
+  AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, RowThumb, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const MODULES = ['Ministry', 'Youth'];
 
@@ -194,129 +195,76 @@ const AdminEvents = () => {
     lagosFormatDate(d, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
+      <AdminHeader
+        title="Events"
+        count={`${totalCount} ${totalCount === 1 ? 'event' : 'events'}`}
+        onRefresh={fetchEvents}
+        refreshing={isLoading}
+        primary={{ label: 'New event', onClick: openCreate }}
+      />
 
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Events</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchEvents} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent">
-            <Plus className="w-4 h-4" /> New Event
-          </button>
-        </div>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search events by title' }}>
+        <FilterSelect
+          label="Website section"
+          value={filterModule}
+          onChange={setFilterModule}
+          options={[{ value: '', label: 'All sections' }, ...MODULES.map((m) => ({ value: m, label: m }))]}
+        />
+        <FilterSelect
+          label="Status"
+          value={filterCancelled}
+          onChange={setFilterCancelled}
+          options={[{ value: '', label: 'All events' }, { value: 'false', label: 'Active' }, { value: 'true', label: 'Cancelled' }]}
+        />
+      </AdminToolbar>
 
-      <div className="mb-6 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input type="text" placeholder="Search by title..." value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`} />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext} pointer-events-none`} />
-          <select value={filterModule} onChange={e => setFilterModule(e.target.value)}
-            className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-            <option value="">All Modules</option>
-            {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </div>
-        <select value={filterCancelled} onChange={e => setFilterCancelled(e.target.value)}
-          className={`px-4 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}>
-          <option value="">All Events</option>
-          <option value="false">Active</option>
-          <option value="true">Cancelled</option>
-        </select>
-      </div>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : events.length === 0 ? (
+        <AdminEmpty icon={Calendar} title="No events found" hint={search || filterModule || filterCancelled ? 'Try a different search or filter.' : 'Create the first event with “New event”.'} />
+      ) : (
+        <AdminList>
+          {events.map((e) => (
+            <AdminListItem
+              key={e.id}
+              media={<RowThumb src={e.imageUrl} icon={Calendar} />}
+              title={e.title}
+              tags={
+                <>
+                  {!!e.isCancelled && <StatusTag tone="danger">Cancelled</StatusTag>}
+                  {!!e.isFeaturedOnHome && <StatusTag tone="warning"><Star className="size-3.5" aria-hidden="true" />Featured</StatusTag>}
+                  <StatusTag tone="accent">{e.module}</StatusTag>
+                  {!!e.ministryName && <StatusTag><Building2 className="size-3.5" aria-hidden="true" />{e.ministryName}</StatusTag>}
+                </>
+              }
+              meta={[
+                <><Calendar aria-hidden="true" />{formatDate(e.startDate)}</>,
+                <><MapPin aria-hidden="true" />{e.location}</>,
+              ]}
+              actions={[
+                { label: 'Registrations', icon: Users, onClick: () => setRegistrationsFor(e), ariaLabel: `Registrations for ${e.title}` },
+                { label: 'Edit', icon: Pencil, onClick: () => openEdit(e), ariaLabel: `Edit ${e.title}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(e), tone: 'danger', ariaLabel: `Delete ${e.title}` },
+              ]}
+            />
+          ))}
+        </AdminList>
+      )}
 
-      <div>
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />)}
-          </div>
-        ) : events.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <Calendar className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No events found</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {events.map(e => (
-              <div key={e.id} className={`flex items-center gap-4 p-4 rounded-lg border transition-all ${t.row}`}>
-                {!!e.imageUrl && (
-                  <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0">
-                    <img src={e.imageUrl} alt={e.title} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <p className="font-bold text-sm truncate">{e.title}</p>
-                    {!!e.isCancelled && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-danger-tint text-danger">Cancelled</span>}
-                    {!!e.isFeaturedOnHome && (
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-tint text-warning flex items-center gap-1">
-                        <Star className="w-2.5 h-2.5" />Featured
-                      </span>
-                    )}
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum">{e.module}</span>
-                    {!!e.ministryName && (
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-plum-tint text-plum flex items-center gap-1">
-                        <Building2 className="w-2.5 h-2.5" />{e.ministryName}
-                      </span>
-                    )}
-                  </div>
-                  <div className={`flex items-center gap-4 text-xs ${t.subtext}`}>
-                    <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(e.startDate)}</span>
-                    <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{e.location}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button onClick={() => setRegistrationsFor(e)} aria-label={`Registrations for ${e.title}`} title="Registrations"
-                    className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    <Users className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                  <button onClick={() => openEdit(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                    <Pencil className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                  <button onClick={() => setDeleteTarget(e)} className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-danger-tint`}>
-                    <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button onClick={() => setPageNumber(p => Math.max(1, p - 1))} disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}>Prev</button>
-              <button onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))} disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}>Next</button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {!!showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto border ${t.modal}`}>
-            <div className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10 bg-surface`}>
-              <h3 className="font-bold text-lg">{editing ? 'Edit Event' : 'New Event'}</h3>
-              <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="px-6 py-5 space-y-5">
+      <AdminDialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title={editing ? 'Edit event' : 'New event'}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setShowForm(false)}>Cancel</AdminButton>
+            <AdminButton onClick={handleSave} loading={isSaving}>{editing ? 'Save changes' : 'Create event'}</AdminButton>
+          </>
+        }
+      >
               {TEXT_FIELDS.map(f => (
                 <div key={f.key}>
                   <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>{f.label}</label>
@@ -329,7 +277,7 @@ const AdminEvents = () => {
 
               <ImageUpload purpose="events" value={form.imageUrl || ''} onChange={url => setForm(p => ({ ...p, imageUrl: url ?? undefined }))} label="Event Image" />
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>Start Date</label>
                   <input type="datetime-local" value={form.startDate}
@@ -437,43 +385,21 @@ const AdminEvents = () => {
               {!!editing && (
                 <Switch checked={isCancelledForm} onToggle={() => setIsCancelledForm(v => !v)} tone="danger"><Ban className="w-4 h-4 text-danger" /> Mark as cancelled</Switch>
               )}
-            </div>
-
-            <div className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}>
-              <button onClick={() => setShowForm(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleSave} disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2">
-                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {editing ? 'Update Event' : 'Create Event'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminDialog>
 
       {!!registrationsFor && (
         <EventRegistrationsDrawer event={registrationsFor} onClose={() => setRegistrationsFor(null)} />
       )}
 
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete event?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>"{deleteTarget.title}" will move to Recently deleted, where you can restore it.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2">
-                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this event?"
+        message={<>“{deleteTarget?.title}” will move to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 

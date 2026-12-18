@@ -1,33 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, Search, Star, X, Check, Trash2, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { Star, Check, Trash2, Clock } from 'lucide-react';
 import { testimonyApi } from '../../api/testimonyApi';
 import type { TestimonyDto } from '../../types';
 import type { TestimonyStatus } from '../../enums';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
-
-const STATUS_COLORS: Record<string, string> = {
-  Pending:  'bg-warning-tint text-warning',
-  Approved: 'bg-success-tint text-success',
-  Rejected: 'bg-danger-tint text-danger',
-};
+import {
+  AdminButton, AdminDrawer, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminPager,
+  AdminToolbar, ConfirmDialog, DetailField, DetailText, FilterChips, StatusTag,
+} from '../../components/admin/AdminUI';
 
 const AdminTestimonies = () => {
-
-  const t = {
-    bg:       'bg-canvas text-ink',
-    border:   'border-line',
-    subtext:  'text-muted',
-    mutedtext:'text-muted',
-    input: 'bg-surface border-control text-ink placeholder:text-muted focus:border-plum',
-    rowActive:'bg-plum-tint border-plum',
-    rowIdle:  'border-transparent hover:bg-surface',
-    card:     'bg-surface border-line',
-    btnGhost: 'bg-subtle hover:bg-line',
-    modal:    'bg-surface border-line text-ink',
-    skeleton: 'bg-subtle',
-  };
 
   const [testimonies, setTestimonies]     = useState<TestimonyDto[]>([]);
   const [totalCount, setTotalCount]       = useState(0);
@@ -91,171 +75,108 @@ const AdminTestimonies = () => {
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
+  const who = (tt: TestimonyDto) => tt.fullName?.trim() || tt.name?.trim() || 'Anonymous';
+  const TONE: Record<string, 'success' | 'warning' | 'danger'> = { Approved: 'success', Pending: 'warning', Rejected: 'danger' };
+  const LABEL: Record<string, string> = { Approved: 'On the website', Pending: 'Waiting for review', Rejected: 'Not shown' };
+  const when = (iso: string) => formatDate(iso, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
+      <AdminHeader
+        title="Testimonies"
+        count={`${totalCount} ${totalCount === 1 ? 'testimony' : 'testimonies'}`}
+        description="Approve a testimony to show it on the website. The person is emailed when it goes live."
+        onRefresh={fetchTestimonies}
+        refreshing={isLoading}
+      />
 
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Testimonies</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchTestimonies} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-        </div>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search by name' }}>
+        <FilterChips
+          label="Show"
+          value={filterStatus}
+          onChange={setFilterStatus}
+          options={[{ value: 'all', label: 'All' }, { value: 'Pending', label: 'Waiting' }, { value: 'Approved', label: 'Approved' }, { value: 'Rejected', label: 'Rejected' }]}
+        />
+      </AdminToolbar>
 
-      {/* Filters */}
-      <div className="mb-6 flex gap-3 flex-wrap">
-        <div className="relative flex-1 max-w-sm">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input type="text" placeholder="Search by name..." value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`} />
-        </div>
-        <div className="flex gap-2">
-          {(['all', 'Pending', 'Approved', 'Rejected'] as const).map(f => (
-            <button key={f} onClick={() => setFilterStatus(f)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold   transition-colors ${
-                filterStatus === f ? 'bg-plum text-on-accent' : `${t.btnGhost} ${t.subtext}`
-              }`}>
-              {f}
-            </button>
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : testimonies.length === 0 ? (
+        <AdminEmpty icon={Star} title="No testimonies" hint={search || filterStatus !== 'all' ? 'Try a different search or filter.' : 'Testimonies shared on the website appear here.'} />
+      ) : (
+        <AdminList>
+          {testimonies.map((tt) => (
+            <AdminListItem
+              key={tt.id}
+              onOpen={() => setSelected(tt)}
+              selected={selected?.id === tt.id}
+              className={tt.status === 'Pending' ? 'border-l-4 border-l-warning' : undefined}
+              title={who(tt)}
+              tags={<StatusTag tone={TONE[tt.status] ?? 'neutral'}>{LABEL[tt.status] ?? tt.status}</StatusTag>}
+              meta={[<><Clock aria-hidden="true" />{when(tt.createdAt)}</>]}
+            >
+              <p className="mt-2 line-clamp-2 text-[0.9375rem] text-body">{tt.content}</p>
+            </AdminListItem>
           ))}
-        </div>
-      </div>
+        </AdminList>
+      )}
 
-      <div className="flex h-[calc(100vh-180px)]">
-        {/* List */}
-        <div className={`flex flex-col border-r ${t.border} transition-all duration-300 ${selected ? 'w-2/5' : 'w-full'}`}>
-          <div className="flex-1 overflow-y-auto p-4">
-            {isLoading ? (
-              <div className="space-y-2">
-                {[...Array(6)].map((_, i) => <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />)}
-              </div>
-            ) : testimonies.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center">
-                <Star className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-                <p className={`text-sm ${t.subtext}`}>No testimonies found</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {testimonies.map(tt => (
-                  <button key={tt.id} onClick={() => setSelected(tt)}
-                    className={`w-full text-left p-4 rounded-lg border transition-all duration-150 ${
-                      selected?.id === tt.id ? t.rowActive : t.rowIdle
-                    }`}>
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <span className="font-bold text-sm">{tt.name}</span>
-                      <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_COLORS[tt.status] ?? 'bg-subtle text-muted'}`}>
-                        {tt.status}
-                      </span>
-                    </div>
-                    <p className={`text-xs truncate mb-2 ${t.subtext}`}>{tt.content}</p>
-                    <span className={`text-xs flex items-center gap-1 ${t.mutedtext}`}>
-                      <Clock className="w-3 h-3" />
-                      {formatDate(tt.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
-          {totalPages > 1 && (
-            <div className={`px-4 py-3 border-t ${t.border} flex items-center justify-between`}>
-              <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-              <div className="flex gap-2">
-                <button onClick={() => setPageNumber(p => Math.max(1, p - 1))} disabled={pageNumber === 1}
-                  className={`p-1.5 rounded transition-colors disabled:opacity-30 ${t.btnGhost}`}>
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))} disabled={pageNumber === totalPages}
-                  className={`p-1.5 rounded transition-colors disabled:opacity-30 ${t.btnGhost}`}>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Detail */}
-        {!!selected && (
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <div className={`px-8 py-5 border-b ${t.border} flex items-center justify-between`}>
-              <div>
-                <h2 className="font-bold text-lg">{selected.name}</h2>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${STATUS_COLORS[selected.status]}`}>
-                    {selected.status}
-                  </span>
-                  <span className={`text-xs ${t.subtext}`}>
-                    {formatDate(selected.createdAt, 'en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                  </span>
-                </div>
-              </div>
-              <button onClick={() => setSelected(null)} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className={`w-4 h-4 ${t.subtext}`} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-8 py-6">
-              <div className={`rounded-lg p-5 border ${t.card}`}>
-                <p className={`text-xs   mb-3 ${t.subtext}`}>Testimony</p>
-                <p className="text-sm leading-relaxed whitespace-pre-wrap">{selected.content}</p>
-              </div>
-            </div>
-
-            <div className={`px-8 py-5 border-t ${t.border} flex flex-wrap items-center gap-3`}>
+      <AdminDrawer
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        title={selected ? who(selected) : ''}
+        subtitle={
+          !!selected && (
+            <>
+              <StatusTag tone={TONE[selected.status] ?? 'neutral'}>{LABEL[selected.status] ?? selected.status}</StatusTag>
+              <span>{when(selected.createdAt)}</span>
+            </>
+          )
+        }
+        footer={
+          !!selected && (
+            <>
               {selected.status !== 'Approved' && (
-                <button onClick={() => updateStatus(selected.id, 'Approved')} disabled={isUpdating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-success hover:bg-success rounded-lg text-sm font-bold transition-colors disabled:opacity-50 text-on-accent">
-                  {isUpdating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                  Approve
-                </button>
+                <AdminButton onClick={() => updateStatus(selected.id, 'Approved')} loading={isUpdating}>
+                  <Check className="size-4" aria-hidden="true" /> Approve and show
+                </AdminButton>
               )}
               {selected.status !== 'Rejected' && (
-                <button onClick={() => updateStatus(selected.id, 'Rejected')} disabled={isUpdating}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors disabled:opacity-50 hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
-                  Reject
-                </button>
+                <AdminButton variant="secondary" onClick={() => updateStatus(selected.id, 'Rejected')} disabled={isUpdating}>Don’t show</AdminButton>
               )}
               {selected.status !== 'Pending' && (
-                <button onClick={() => updateStatus(selected.id, 'Pending')} disabled={isUpdating}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors disabled:opacity-50 ${t.btnGhost} ${t.subtext}`}>
-                  Set Pending
-                </button>
+                <AdminButton variant="secondary" onClick={() => updateStatus(selected.id, 'Pending')} disabled={isUpdating}>Back to waiting</AdminButton>
               )}
-              <button onClick={() => setDeleteTarget(selected)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold   transition-colors ml-auto hover:bg-danger-tint hover:text-danger ${t.btnGhost} ${t.subtext}`}>
-                <Trash2 className="w-4 h-4" /> Delete
-              </button>
-            </div>
-          </div>
+              <AdminButton variant="ghost" onClick={() => setDeleteTarget(selected)} className="text-danger hover:bg-danger-tint hover:text-danger sm:ml-auto">
+                <Trash2 className="size-4" aria-hidden="true" /> Delete
+              </AdminButton>
+            </>
+          )
+        }
+      >
+        {!!selected && (
+          <>
+            <DetailText label="Testimony">{selected.content}</DetailText>
+            {!!selected.attachment && (
+              <DetailField label="Attachment">
+                <a href={selected.attachment} target="_blank" rel="noopener noreferrer" className="text-plum underline-offset-2 hover:underline">Open the attached file</a>
+              </DetailField>
+            )}
+          </>
         )}
-      </div>
+      </AdminDrawer>
 
-      {/* Delete confirm */}
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setDeleteTarget(null)} />
-          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete testimony?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>It will move to Recently deleted, where you can restore it.</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>Cancel</button>
-              <button onClick={handleDelete} disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent">
-                {isDeleting ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this testimony?"
+        message="It will move to Recently deleted, where you can restore it."
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 

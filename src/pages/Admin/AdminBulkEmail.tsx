@@ -1,9 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  Mail, Send, Clock, RefreshCw, Search, Filter,
-  Users, CheckCircle, XCircle, X,
-  Calendar, Trash2, AlertCircle, Image as ImageIcon
-} from 'lucide-react';
+import { Mail, Send, Clock, Users, CheckCircle, XCircle, X, Calendar, Trash2, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import { bulkEmailApi } from '../../api/bulkEmailApi';
 import type {
   BulkEmailResponseDto,
@@ -13,6 +9,11 @@ import type {
 import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
+import { Eye } from 'lucide-react';
+import {
+  AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminPager,
+  AdminToolbar, ConfirmDialog, FilterSelect, StatCard, StatGrid, StatusTag,
+} from '../../components/admin/AdminUI';
 import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';
 import { Switch } from '../../components/ui/Switch';
 
@@ -219,244 +220,90 @@ const AdminBulkEmail = () => {
       hour: '2-digit', minute: '2-digit'
     });
 
-  const statusBadge = (status: string) => {
-    switch (status) {
-      case 'Sent':      return 'bg-success-tint text-success';
-      case 'Scheduled': return 'bg-plum-tint text-plum';
-      case 'Sending':   return 'bg-warning-tint text-warning';
-      case 'PartiallySent': return 'bg-warning-tint text-warning';
-      case 'Failed':    return 'bg-danger-tint text-danger';
-      case 'Cancelled': return 'bg-line-strong text-muted';
-      default:          return 'bg-subtle text-muted';
-    }
+  const STATUS_TONE: Record<string, 'success' | 'warning' | 'danger' | 'accent' | 'neutral'> = {
+    Sent: 'success', PartiallySent: 'warning', Scheduled: 'accent', Sending: 'warning', Failed: 'danger', Cancelled: 'neutral',
   };
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
   // ── RENDER ─────────────────────────────────────────────────────────────────
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
+      <AdminHeader
+        title="Bulk email"
+        count={`${totalCount} ${totalCount === 1 ? 'email' : 'emails'} sent or scheduled`}
+        onRefresh={() => { fetchHistory(); fetchStats(); }}
+        refreshing={isLoadingHistory}
+        primary={{ label: 'Compose', icon: Mail, onClick: () => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); } }}
+      />
 
-      {/* ── HEADER ──────────────────────────────────────────────────────── */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Bulk email</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`text-sm ${t.subtext}`}>{totalCount} total</span>
-          <button
-            onClick={() => { fetchHistory(); fetchStats(); }}
-            className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}
-          >
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button
-            onClick={() => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); }}
-            className="flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-sm font-bold transition-colors text-on-accent"
-          >
-            <Mail className="w-4 h-4" /> Compose
-          </button>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard label="Emails sent" value={isLoadingStats ? '…' : stats?.totalEmailsSent ?? 0} icon={Send} />
+        <StatCard label="People reached" value={isLoadingStats ? '…' : stats?.totalRecipientsReached ?? 0} icon={Users} />
+        <StatCard label="Delivered" value={isLoadingStats ? '…' : `${stats?.successRate ?? 0}%`} icon={CheckCircle} tone="success" />
+        <StatCard label="Scheduled" value={isLoadingStats ? '…' : stats?.totalScheduled ?? 0} icon={Clock} tone="warning" />
+      </StatGrid>
 
-      {/* ── STATS CARDS ─────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {[
-          { icon: <Send className="w-4 h-4 text-plum" />,  bg: 'bg-plum-tint', label: 'Emails Sent',         value: isLoadingStats ? null : stats?.totalEmailsSent ?? 0 },
-          { icon: <Users className="w-4 h-4 text-plum" />,    bg: 'bg-plum-tint',    label: 'Recipients Sent To',   value: isLoadingStats ? null : stats?.totalRecipientsReached ?? 0 },
-          { icon: <CheckCircle className="w-4 h-4 text-success" />, bg: 'bg-success-tint', label: 'Success Rate', value: isLoadingStats ? null : `${stats?.successRate ?? 0}%` },
-          { icon: <Clock className="w-4 h-4 text-warning" />,   bg: 'bg-warning-tint',   label: 'Scheduled',            value: isLoadingStats ? null : stats?.totalScheduled ?? 0 },
-        ].map((card, i) => (
-          <div key={i} className={`border rounded-lg p-5 ${t.card}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={`p-2 rounded-lg ${card.bg}`}>{card.icon}</div>
-              <span className={`text-xs font-bold   ${t.subtext}`}>{card.label}</span>
-            </div>
-            {card.value === null
-              ? <div className={`h-7 w-20 rounded animate-pulse ${t.skeleton}`} />
-              : <p className="text-2xl font-semibold">{card.value}</p>
-            }
-          </div>
-        ))}
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search by subject' }}>
+        <FilterSelect label="Status" value={filterStatus} onChange={setFilterStatus} className="col-span-2 sm:w-56"
+          options={STATUS_FILTERS.map((s) => ({ value: s, label: s ? STATUS_LABELS[s] ?? s : 'All statuses' }))} />
+      </AdminToolbar>
 
-      {/* ── FILTERS ─────────────────────────────────────────────────────── */}
-      <div className="mb-6 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input
-            type="text"
-            placeholder="Search by subject..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`}
-          />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <select
-            value={filterStatus}
-            onChange={e => setFilterStatus(e.target.value)}
-            className={`pl-9 pr-8 py-2.5 border rounded-lg text-sm outline-none appearance-none cursor-pointer ${t.input}`}
-          >
-            {STATUS_FILTERS.map(s => (
-              <option key={s} value={s}>{s ? STATUS_LABELS[s] ?? s : 'All Statuses'}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* ── HISTORY LIST ────────────────────────────────────────────────── */}
-      <div>
-        {isLoadingHistory ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-20 rounded-lg ${t.skeleton}`} />
-            ))}
-          </div>
-        ) : history.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <Mail className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No emails sent yet</p>
-            <button
-              onClick={() => setShowCompose(true)}
-              className="mt-4 text-plum text-sm font-bold"
+      {isLoadingHistory ? (
+        <AdminListSkeleton />
+      ) : history.length === 0 ? (
+        <AdminEmpty icon={Mail} title="No emails sent yet"
+          action={<AdminButton onClick={() => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); }}><Mail className="size-4" aria-hidden="true" />Compose the first email</AdminButton>} />
+      ) : (
+        <AdminList>
+          {history.map((email) => (
+            <AdminListItem
+              key={email.id}
+              title={email.subject}
+              tags={
+                <>
+                  <StatusTag tone={STATUS_TONE[email.status] ?? 'neutral'}>{STATUS_LABELS[email.status] ?? email.status}</StatusTag>
+                  <StatusTag>To: {email.targetGroup}</StatusTag>
+                  {!!email.imageUrl && <StatusTag tone="accent"><ImageIcon className="size-3.5" aria-hidden="true" />Image</StatusTag>}
+                </>
+              }
+              meta={[
+                <><Users aria-hidden="true" />{email.totalRecipients} recipients</>,
+                email.successCount > 0 ? <span className="inline-flex items-center gap-1.5 text-success"><CheckCircle aria-hidden="true" />{email.successCount} delivered</span> : null,
+                email.failedCount > 0 ? <span className="inline-flex items-center gap-1.5 text-danger"><XCircle aria-hidden="true" />{email.failedCount} failed</span> : null,
+                email.status === 'Sending' ? <span className="inline-flex items-center gap-1.5 text-warning"><Clock aria-hidden="true" />{Math.max(0, email.totalRecipients - email.successCount - email.failedCount)} waiting</span> : null,
+                email.sentAt ? `Sent ${formatDate(email.sentAt)}` : email.scheduledAt ? `Scheduled for ${formatDate(email.scheduledAt)}` : formatDate(email.createdOn),
+                email.createdByName ? `By ${email.createdByName}` : null,
+              ]}
+              actions={email.status === 'Scheduled' ? [{ label: 'Cancel', icon: Trash2, onClick: () => setCancelTarget(email), tone: 'danger', ariaLabel: `Cancel the scheduled email ${email.subject}` }] : undefined}
             >
-              Compose your first email
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {history.map(email => (
-              <div
-                key={email.id}
-                className={`flex items-center gap-4 p-4 rounded-lg border transition-all ${t.row}`}
-              >
-                <div className={`p-2.5 rounded-lg shrink-0 bg-plum-tint`}>
-                  <Mail className="w-4 h-4 text-plum" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <p className="font-bold text-sm truncate">{email.subject}</p>
-                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full ${statusBadge(email.status)}`}>
-                      {STATUS_LABELS[email.status] ?? email.status}
-                    </span>
-                    <span className={`text-xs font-bold  px-2 py-0.5 rounded-full bg-subtle text-muted`}>
-                      {email.targetGroup}
-                    </span>
-                    {/* Image indicator */}
-                    {!!email.imageUrl && (
-                      <span className={`text-xs font-bold  px-2 py-0.5 rounded-full flex items-center gap-1 bg-plum-tint text-plum`}>
-                        <ImageIcon className="w-2.5 h-2.5" /> Image
-                      </span>
-                    )}
-                  </div>
-                  <div className={`flex items-center gap-4 text-xs ${t.subtext} flex-wrap`}>
-                    <span className="flex items-center gap-1">
-                      <Users className="w-3 h-3" /> {email.totalRecipients} recipients
-                    </span>
-                    {email.successCount > 0 && (
-                      <>
-                        <span className={t.mutedtext}>·</span>
-                        <span className="text-success flex items-center gap-1">
-                          <CheckCircle className="w-3 h-3" /> {email.successCount} sent
-                        </span>
-                      </>
-                    )}
-                    {email.failedCount > 0 && (
-                      <>
-                        <span className={t.mutedtext}>·</span>
-                        <span className="text-danger flex items-center gap-1">
-                          <XCircle className="w-3 h-3" /> {email.failedCount} failed
-                        </span>
-                      </>
-                    )}
-                    {email.status === 'Sending' && (
-                      <>
-                        <span className={t.mutedtext}>·</span>
-                        <span className="text-warning flex items-center gap-1">
-                          <Clock className="w-3 h-3" />{' '}
-                          {Math.max(0, email.totalRecipients - email.successCount - email.failedCount)} waiting
-                        </span>
-                      </>
-                    )}
-                    <span className={t.mutedtext}>·</span>
-                    <span>
-                      {email.sentAt
-                        ? `Sent ${formatDate(email.sentAt)}`
-                        : email.scheduledAt
-                          ? `Scheduled for ${formatDate(email.scheduledAt)}`
-                          : formatDate(email.createdOn)
-                      }
-                    </span>
-                    {!!email.createdByName && <>
-                        <span className={t.mutedtext}>·</span>
-                        <span>by {email.createdByName}</span>
-                      </>}
-                  </div>
-                  {!!email.errorMessage && (
-                    <p className="text-xs text-danger mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3" /> {email.errorMessage}
-                    </p>
-                  )}
-                </div>
-                {email.status === 'Scheduled' && (
-                  <button
-                    onClick={() => setCancelTarget(email)}
-                    className={`p-2 rounded-lg transition-colors shrink-0 ${t.btnGhost} hover:bg-danger-tint`}
-                    title="Cancel scheduled email"
-                  >
-                    <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+              {!!email.errorMessage && (
+                <p className="mt-2 flex items-start gap-1.5 text-sm text-danger"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{email.errorMessage}</p>
+              )}
+            </AdminListItem>
+          ))}
+        </AdminList>
+      )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>Page {pageNumber} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-                disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Prev
-              </button>
-              <button
-                onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))}
-                disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
       {/* ── COMPOSE MODAL ───────────────────────────────────────────────── */}
-      {!!showCompose && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setShowCompose(false)} />
-          <div className={`relative rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto border ${t.modal}`}>
-
-            {/* Modal header */}
-            <div
-              className={`flex items-center justify-between px-6 py-4 border-b ${t.border} sticky top-0 z-10 bg-surface`}
-            >
-              <h3 className="font-bold text-lg flex items-center gap-2">
-                <Mail className="w-5 h-5 text-plum" /> Compose Email
-              </h3>
-              <button onClick={() => setShowCompose(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="px-6 py-5 space-y-5">
+      <AdminDialog
+        open={showCompose}
+        onClose={() => setShowCompose(false)}
+        title="Compose an email"
+        size="lg"
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setShowCompose(false)}>Cancel</AdminButton>
+            <AdminButton variant="secondary" onClick={() => setPreviewOpen(true)}><Eye className="size-4" aria-hidden="true" />Preview</AdminButton>
+            <AdminButton onClick={handleSend} loading={isSending}>
+              {isScheduled ? <><Clock className="size-4" aria-hidden="true" />Schedule email</> : <><Send className="size-4" aria-hidden="true" />Send now</>}
+            </AdminButton>
+          </>
+        }
+      >
+            <div className="space-y-5">
 
               {/* Subject */}
               <div>
@@ -580,58 +427,18 @@ const AdminBulkEmail = () => {
               </div>
             </div>
 
-            {/* Modal footer */}
-            <div
-              className={`px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}
-            >
-              <button onClick={() => setShowCompose(false)} className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}>
-                Cancel
-              </button>
-              <button onClick={() => setPreviewOpen(true)} className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${t.btnGhost}`}>
-                Preview
-              </button>
-              <button
-                onClick={handleSend}
-                disabled={isSending}
-                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2"
-              >
-                {!!isSending && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {isScheduled
-                  ? <><Clock className="w-3.5 h-3.5" /> Schedule Email</>
-                  : <><Send className="w-3.5 h-3.5" /> Send Now</>
-                }
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminDialog>
 
       {/* ── CANCEL CONFIRM MODAL ────────────────────────────────────────── */}
-      {!!cancelTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setCancelTarget(null)} />
-          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Cancel scheduled email?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>
-              "{cancelTarget.subject}" will be cancelled and not sent.
-            </p>
-            <div className="flex gap-3">
-              <button onClick={() => setCancelTarget(null)} className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}>
-                Keep it
-              </button>
-              <button
-                onClick={handleCancel}
-                disabled={isCancelling}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
-              >
-                {!!isCancelling && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                Cancel Email
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={!!cancelTarget}
+        title="Cancel this scheduled email?"
+        message={<>“{cancelTarget?.subject}” will be cancelled and not sent.</>}
+        confirmLabel="Cancel the email"
+        busy={isCancelling}
+        onConfirm={handleCancel}
+        onCancel={() => setCancelTarget(null)}
+      />
 
       {/* ── PREVIEW MODAL ───────────────────────────────────────────────── */}
       {!!previewOpen && (
@@ -718,7 +525,7 @@ const AdminBulkEmail = () => {
           </div>
         </div>
       )}
-    </div>
+    </AdminPage>
   );
 };
 

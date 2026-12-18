@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  Plus, Trash2, RefreshCw, Search, Pencil,
-  X, Users, Filter, Eye, EyeOff, Star
-} from 'lucide-react';
+import { Plus, Trash2, Pencil, Users, Eye, EyeOff, Star } from 'lucide-react';
 import { ministryApi } from '../../api/ministryApi';
 import type { MinistryResponseDto, CreateMinistryDto, UpdateMinistryDto } from '../../types';
+import {
+  AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage,
+  AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, RowThumb, StatusTag,
+} from '../../components/admin/AdminUI';
 import toast from 'react-hot-toast';
 import ImageUpload from '../../components/ImageUpload';
 import { getErrorMessage } from '../../utils/apiError';
@@ -143,214 +144,71 @@ const AdminMinistries = () => {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <AdminPage>
 
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">Ministries</h1>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className={`text-sm hidden sm:block ${t.subtext}`}>{totalCount} total</span>
-          <button onClick={fetchMinistries} className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}>
-            <RefreshCw className={`w-4 h-4 ${t.subtext}`} />
-          </button>
-          <button
-            onClick={openCreate}
-            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-plum hover:bg-plum-hover rounded-lg text-xs sm:text-sm font-bold transition-colors text-on-accent whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">New Ministry</span>
-            <span className="sm:hidden">New</span>
-          </button>
-        </div>
-      </div>
+      <AdminHeader
+        title="Ministries"
+        count={`${totalCount} ${totalCount === 1 ? 'ministry' : 'ministries'}`}
+        description="Shown on the website in display order."
+        onRefresh={fetchMinistries}
+        refreshing={isLoading}
+        primary={{ label: 'New ministry', onClick: openCreate }}
+      />
 
-      {/* Filters */}
-      <div className="mb-6 flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext}`} />
-          <input
-            type="text"
-            placeholder="Search by name..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className={`w-full pl-9 pr-4 py-2.5 border rounded-lg text-sm outline-none transition-all ${t.input}`}
-          />
-        </div>
-        <div className="relative">
-          <Filter className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${t.subtext} pointer-events-none`} />
-          <select
-            value={filterPublished}
-            onChange={e => setFilterPublished(e.target.value)}
-            className={`w-full sm:w-auto pl-9 pr-8 py-2.5 border rounded-lg text-sm
-              outline-none appearance-none cursor-pointer ${t.input}`}
-          >
-            <option value="">All Ministries</option>
-            <option value="true">Published</option>
-            <option value="false">Drafts</option>
-          </select>
-        </div>
-      </div>
+      <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search ministries by name' }}>
+        <FilterSelect label="Published or draft" value={filterPublished} onChange={setFilterPublished}
+          options={[{ value: '', label: 'All ministries' }, { value: 'true', label: 'Published' }, { value: 'false', label: 'Drafts' }]} />
+      </AdminToolbar>
 
-      {/* List */}
-      <div>
-        {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className={`animate-pulse h-24 rounded-lg ${t.skeleton}`} />
-            ))}
-          </div>
-        ) : ministries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <Users className={`w-10 h-10 mb-4 ${t.mutedtext}`} />
-            <p className={t.subtext}>No ministries found</p>
-            <button
-              onClick={openCreate}
-              className="mt-4 text-plum text-sm font-bold"
+      {isLoading ? (
+        <AdminListSkeleton />
+      ) : ministries.length === 0 ? (
+        <AdminEmpty icon={Users} title="No ministries found"
+          hint={search || filterPublished ? 'Try a different search or filter.' : undefined}
+          action={<AdminButton onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add a ministry</AdminButton>} />
+      ) : (
+        <AdminList>
+          {ministries.map((ministry) => (
+            <AdminListItem
+              key={ministry.id}
+              media={<RowThumb src={ministry.coverImageUrl} icon={Users} />}
+              title={ministry.name}
+              tags={
+                <>
+                  <StatusTag tone={ministry.isPublished ? 'success' : 'warning'}>{ministry.isPublished ? 'Published' : 'Draft'}</StatusTag>
+                  <StatusTag>Position {ministry.displayOrder}</StatusTag>
+                </>
+              }
+              meta={[
+                ministry.leaderName ? `Led by ${ministry.leaderName}${ministry.leaderTitle ? `, ${ministry.leaderTitle}` : ''}` : null,
+                <span className="break-all">/ministries/{ministry.slug}</span>,
+              ]}
+              actions={[
+                { label: ministry.isPublished ? 'Unpublish' : 'Publish', icon: ministry.isPublished ? EyeOff : Eye, onClick: () => togglePublish(ministry), ariaLabel: `${ministry.isPublished ? 'Unpublish' : 'Publish'} ${ministry.name}` },
+                { label: 'Edit', icon: Pencil, onClick: () => openEdit(ministry), ariaLabel: `Edit ${ministry.name}` },
+                { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(ministry), tone: 'danger', ariaLabel: `Delete ${ministry.name}` },
+              ]}
             >
-              Add your first ministry
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {ministries.map(ministry => (
-              <div
-                key={ministry.id}
-                className={`rounded-lg border transition-all p-3 sm:p-4 ${t.row}`}
-              >
-                {/* Top row: image + info + actions */}
-                <div className="flex items-start gap-3">
-                  {/* Cover image */}
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-subtle shrink-0">
-                    {ministry.coverImageUrl ? (
-                      <img
-                        src={ministry.coverImageUrl}
-                        alt={ministry.name}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Users className={`w-6 h-6 ${t.mutedtext}`} />
-                      </div>
-                    )}
-                  </div>
+              {!!ministry.shortDescription && <p className="mt-2 line-clamp-2 text-[0.9375rem] text-body">{ministry.shortDescription}</p>}
+            </AdminListItem>
+          ))}
+        </AdminList>
+      )}
 
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-bold text-sm sm:text-base truncate">
-                          {ministry.name}
-                        </p>
-                        {/* Badges */}
-                        <div className="flex flex-wrap gap-1.5 mt-1 mb-1.5">
-                          <span className={`text-xs font-bold  px-2 py-0.5
-                            rounded-full ${ministry.isPublished
-                              ? 'bg-success-tint text-success'
-                              : 'bg-warning-tint text-warning'
-                            }`}>
-                            {ministry.isPublished ? 'Published' : 'Draft'}
-                          </span>
-                          <span className={`text-xs font-mono px-2 py-0.5 rounded-full
-                            bg-subtle text-muted`}>
-                            /{ministry.slug}
-                          </span>
-                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full
-                            bg-subtle text-muted`}>
-                            Order #{ministry.displayOrder}
-                          </span>
-                        </div>
-                      </div>
+      <AdminPager page={pageNumber} totalPages={totalPages} onChange={setPageNumber} />
 
-                      {/* Action buttons — always visible */}
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          onClick={() => togglePublish(ministry)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}
-                          title={ministry.isPublished ? 'Unpublish' : 'Publish'}
-                        >
-                          {ministry.isPublished
-                            ? <EyeOff className={`w-4 h-4 ${t.subtext}`} />
-                            : <Eye className={`w-4 h-4 ${t.subtext}`} />
-                          }
-                        </button>
-                        <button
-                          onClick={() => openEdit(ministry)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost}`}
-                          title="Edit"
-                        >
-                          <Pencil className={`w-4 h-4 ${t.subtext}`} />
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(ministry)}
-                          className={`p-2 rounded-lg transition-colors ${t.btnGhost} hover:bg-danger-tint`}
-                          title="Delete"
-                        >
-                          <Trash2 className={`w-4 h-4 ${t.subtext}`} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <p className={`text-xs ${t.subtext} line-clamp-2`}>
-                      {ministry.shortDescription}
-                    </p>
-                    {!!ministry.leaderName && (
-                      <p className={`text-xs mt-1 ${t.mutedtext}`}>
-                        Lead: {ministry.leaderName}
-                        {!!ministry.leaderTitle && ` · ${ministry.leaderTitle}`}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <span className={`text-xs ${t.mutedtext}`}>
-              Page {pageNumber} of {totalPages}
-            </span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-                disabled={pageNumber === 1}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Prev
-              </button>
-              <button
-                onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))}
-                disabled={pageNumber === totalPages}
-                className={`px-3 py-1.5 rounded disabled:opacity-30 text-xs transition-colors ${t.btnGhost}`}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ── CREATE / EDIT MODAL ── */}
-      {!!showForm && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-          <div className="absolute inset-0 bg-night/70" onClick={() => setShowForm(false)} />
-          <div className={`relative rounded-t-2xl sm:rounded-lg w-full sm:max-w-2xl 
-            max-h-[90vh] overflow-y-auto border ${t.modal}`}>
-            <div
-              className={`flex items-center justify-between px-5 sm:px-6 py-4 border-b
-                ${t.border} sticky top-0 z-10 bg-surface`}
-            >
-              <h3 className="font-bold text-lg">{editing ? 'Edit Ministry' : 'New Ministry'}</h3>
-              <button onClick={() => setShowForm(false)} className={`p-1.5 rounded-lg transition-colors ${t.btnGhost}`}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="px-5 sm:px-6 py-5 space-y-5">
+      <AdminDialog
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title={editing ? 'Edit ministry' : 'New ministry'}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setShowForm(false)}>Cancel</AdminButton>
+            <AdminButton onClick={handleSave} loading={isSaving}>{editing ? 'Save changes' : 'Create ministry'}</AdminButton>
+          </>
+        }
+      >
+            <div className="space-y-5">
               <div>
                 <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
                   Ministry Name *
@@ -456,62 +314,18 @@ const AdminMinistries = () => {
                   {form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}</Switch>
             </div>
 
-            <div
-              className={`px-5 sm:px-6 py-4 border-t ${t.border} flex gap-3 justify-end sticky bottom-0 z-10 bg-surface`}
-            >
-              <button
-                onClick={() => setShowForm(false)}
-                className={`px-4 py-2 rounded-lg text-sm transition-colors ${t.btnGhost}`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-plum hover:bg-plum-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center gap-2"
-              >
-                {!!isSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                {editing ? 'Update Ministry' : 'Create Ministry'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminDialog>
 
       {/* Delete Confirm */}
-      {!!deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div
-            className="absolute inset-0 bg-night/70"
-            onClick={() => setDeleteTarget(null)}
-          />
-          <div className={`relative rounded-lg p-8 w-full max-w-sm text-center border ${t.modal}`}>
-            <Trash2 className="w-8 h-8 text-danger mx-auto mb-4" />
-            <h3 className="font-bold text-lg mb-2">Delete ministry?</h3>
-            <p className={`text-sm mb-6 ${t.subtext}`}>
-              "{deleteTarget.name}" will move to Recently deleted, where you can restore it.
-              All events linked to it will be unlinked.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className={`flex-1 py-2.5 rounded-lg text-sm transition-colors ${t.btnGhost}`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-lg bg-danger hover:bg-danger-hover disabled:opacity-50 text-sm font-bold text-on-accent flex items-center justify-center gap-2"
-              >
-                {!!isDeleting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this ministry?"
+        message={<>“{deleteTarget?.name}” will move to Recently deleted, where you can restore it.</>}
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </AdminPage>
   );
 };
 
