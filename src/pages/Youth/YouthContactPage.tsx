@@ -5,6 +5,7 @@ import { Mail, MapPin, Phone, MessageSquare, Send, Instagram, Facebook, Twitter 
 import { contactApi } from '../../api/contactApi';
 import toast from 'react-hot-toast';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 const LOCATION_QUERY   = 'Zarmaganda Diye, Off Rayfield Road, Jos, Nigeria';
 const ENCODED_LOCATION = encodeURIComponent(LOCATION_QUERY);
@@ -27,6 +28,7 @@ const SOCIAL_LINKS = [
 ];
 
 const YouthContactPage: FC = () => {
+  const botReady = useTurnstileReady('contact');
   const [form, setForm]       = useState({ name: '', email: '', message: '' });
   const [loading, setLoading] = useState(false);
 
@@ -168,7 +170,7 @@ const YouthContactPage: FC = () => {
                            focus:border-fuchsia-500 resize-none bg-white" />
             </div>
             <TurnstileWidget action="contact" />
-            <button type="submit" disabled={loading}
+            <button type="submit" disabled={loading || !botReady}
               className="w-full flex items-center justify-center px-8 py-4
                          bg-fuchsia-600 text-white rounded-lg font-bold
                          text-lg hover:bg-purple-700 transition-colors

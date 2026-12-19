@@ -12,6 +12,7 @@ import AuthShell, { AuthNotice } from '../../components/auth/AuthShell';
 import { PasswordField, TextField } from '../../components/ui/Field';
 import { Button } from '../../components/ui/Button';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email'),
@@ -22,6 +23,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 const LoginPage = () => {
+  const botReady = useTurnstileReady('login');
   const [isLoading, setIsLoading] = useState(false);
   // Set when the password was right but the email isn't confirmed yet (403 email_not_confirmed).
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
@@ -113,7 +115,7 @@ const LoginPage = () => {
             <button
               type="button"
               onClick={resendConfirmation}
-              disabled={resendState === 'sending'}
+              disabled={resendState === 'sending' || !botReady}
               className="mt-2 font-semibold text-plum underline underline-offset-4 disabled:opacity-60"
             >
               {resendState === 'sending' ? 'Sending…' : 'Send a new confirmation link'}
@@ -133,10 +135,9 @@ const LoginPage = () => {
           <input {...register('remember')} type="checkbox" className="size-4 accent-plum" />
           Keep me signed in on this device
         </label>
-        <TurnstileWidget action="login" />
-        {/* The "resend the confirmation email" link below sends a protected request too. */}
-        <TurnstileWidget action="resend-confirmation" />
-        <Button type="submit" block loading={isLoading}>{isLoading ? 'Signing in…' : 'Sign in'}</Button>
+        {/* One check for both sign-in and the "resend the confirmation email" link. */}
+        <TurnstileWidget action={['login', 'resend-confirmation']} />
+        <Button type="submit" block loading={isLoading} disabled={!botReady}>{isLoading ? 'Signing in…' : 'Sign in'}</Button>
       </form>
     </AuthShell>
   );

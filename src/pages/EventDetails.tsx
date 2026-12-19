@@ -22,6 +22,7 @@ import { Flyer } from '../components/cards/EventCard';
 import { eventPath, eventWhen } from '../utils/eventFormat';
 import type { EventDto } from '../types';
 import TurnstileWidget from '../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../security/useTurnstileReady';
 
 
 type Status = 'cancelled' | 'past' | 'live' | 'upcoming';
@@ -33,6 +34,7 @@ const statusOf = (e: EventDto, now = Date.now()): Status => {
 };
 
 function RegisterCard({ event }: { event: EventDto }) {
+  const botReady = useTurnstileReady('event-registration');
   const [done, setDone] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting }, setError } = useForm<RegistrationForm>({
     resolver: zodResolver(registrationSchema),
@@ -80,7 +82,7 @@ function RegisterCard({ event }: { event: EventDto }) {
         <TextField label="Phone (WhatsApp)" hint="Optional. For reminders only." type="tel" autoComplete="tel" inputMode="tel" error={errors.phone?.message} {...register('phone')} />
         {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-3.5 py-2.5 text-sm font-medium text-danger">{errors.root.message}</p>}
         <TurnstileWidget action="event-registration" />
-        <Button type="submit" block size="lg" loading={isSubmitting}>Confirm registration</Button>
+        <Button type="submit" block size="lg" loading={isSubmitting} disabled={!botReady}>Confirm registration</Button>
         <p className="text-sm text-muted">We’ll email your confirmation.</p>
       </form>
     </Card>

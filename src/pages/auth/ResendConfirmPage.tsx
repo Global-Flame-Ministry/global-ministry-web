@@ -8,6 +8,7 @@ import AuthShell from '../../components/auth/AuthShell';
 import { Button, LinkButton } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email'),
@@ -16,6 +17,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const ResendConfirmPage = () => {
+  const botReady = useTurnstileReady('resend-confirmation');
   const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -51,7 +53,7 @@ const ResendConfirmPage = () => {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <TextField label="Email address" type="email" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
         <TurnstileWidget action="resend-confirmation" />
-        <Button type="submit" block loading={isLoading}>Send a new link</Button>
+        <Button type="submit" block loading={isLoading} disabled={!botReady}>Send a new link</Button>
       </form>
     </AuthShell>
   );

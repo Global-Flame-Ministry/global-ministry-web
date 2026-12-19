@@ -6,8 +6,10 @@ import { useAuth } from '../../context/useAuthContext';
 import toast from 'react-hot-toast';
 import SEO from '../../components/SEO';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 const JoinYouthPage = () => {
+  const botReady = useTurnstileReady('youth-join');
   const { state }    = useLocation();
   const navigate     = useNavigate();
   const { user, login } = useAuth();
@@ -185,7 +187,7 @@ const JoinYouthPage = () => {
           <TurnstileWidget action="youth-join" />
           <button
             onClick={handleSubmit}
-            disabled={loading || !form.firstName || !form.email}
+            disabled={loading || !botReady || !form.firstName || !form.email}
             className="w-full flex items-center justify-center px-8 py-4
                        bg-fuchsia-600 text-white rounded-lg font-bold text-lg
                        hover:bg-purple-700 transition-colors shadow-md

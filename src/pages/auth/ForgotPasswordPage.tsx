@@ -8,6 +8,7 @@ import AuthShell from '../../components/auth/AuthShell';
 import { Button, LinkButton } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -16,6 +17,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const ForgotPasswordPage = () => {
+  const botReady = useTurnstileReady('forgot-password');
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -52,7 +54,7 @@ const ForgotPasswordPage = () => {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <TextField label="Email address" type="email" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
         <TurnstileWidget action="forgot-password" />
-        <Button type="submit" block loading={isLoading}>Send reset link</Button>
+        <Button type="submit" block loading={isLoading} disabled={!botReady}>Send reset link</Button>
       </form>
     </AuthShell>
   );

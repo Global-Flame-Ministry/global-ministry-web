@@ -16,6 +16,7 @@ import { SuccessState } from '../components/ui/States';
 import { MapFacade } from '../components/ui/MapFacade';
 import { PageHeader } from '../components/ui/Page';
 import TurnstileWidget from '../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../security/useTurnstileReady';
 
 const TOPIC_OPTIONS = [
   { label: 'General enquiry', value: 'General' },
@@ -37,6 +38,7 @@ type FormData = z.infer<typeof schema>;
 const linkCls = 'text-ink underline decoration-line-strong underline-offset-4 hover:decoration-plum';
 
 export default function Contact() {
+  const botReady = useTurnstileReady('contact');
   const contact = readChurchContact(import.meta.env);
   const [submitted, setSubmitted] = useState(false);
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<FormData>({
@@ -97,7 +99,7 @@ export default function Contact() {
                   <TextArea label="Message" required rows={5} placeholder="How can we help you?" error={errors.message?.message} {...register('message')} />
                   {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
                   <TurnstileWidget action="contact" />
-                  <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Send message</Button>
+                  <Button type="submit" size="lg" loading={isSubmitting} disabled={!botReady} className="w-full sm:w-auto">Send message</Button>
                 </form>
               )}
             </Card>
