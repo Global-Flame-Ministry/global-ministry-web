@@ -14,6 +14,7 @@ import { Card } from '../components/ui/Card';
 import { ChoiceGroup, SelectField, TextArea, TextField } from '../components/ui/Field';
 import { notify } from '../components/ui/notify';
 import { PageHeader } from '../components/ui/Page';
+import TurnstileWidget from '../components/ui/TurnstileWidget';
 
 const TOPICS = [
   'Healing & Health',
@@ -211,6 +212,7 @@ export default function PrayerRequestPage() {
                   <TextArea label="Your prayer request" required rows={6} placeholder="Share what’s on your heart" error={errors.content?.message} {...register('content')} />
                   <Attachment signedIn={signedIn} url={attachment.url} name={attachment.name} onChange={(url, name) => setAttachment({ url, name })} />
                   {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
+                  <TurnstileWidget action="prayer" />
                   <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Send prayer request</Button>
                 </form>
               )}

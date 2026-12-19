@@ -21,6 +21,7 @@ import { notify } from '../components/ui/notify';
 import { Flyer } from '../components/cards/EventCard';
 import { eventPath, eventWhen } from '../utils/eventFormat';
 import type { EventDto } from '../types';
+import TurnstileWidget from '../components/ui/TurnstileWidget';
 
 
 type Status = 'cancelled' | 'past' | 'live' | 'upcoming';
@@ -78,6 +79,7 @@ function RegisterCard({ event }: { event: EventDto }) {
         <TextField label="Email" type="email" autoComplete="email" inputMode="email" required error={errors.email?.message} {...register('email')} />
         <TextField label="Phone (WhatsApp)" hint="Optional. For reminders only." type="tel" autoComplete="tel" inputMode="tel" error={errors.phone?.message} {...register('phone')} />
         {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-3.5 py-2.5 text-sm font-medium text-danger">{errors.root.message}</p>}
+        <TurnstileWidget action="event-registration" />
         <Button type="submit" block size="lg" loading={isSubmitting}>Confirm registration</Button>
         <p className="text-sm text-muted">We’ll email your confirmation.</p>
       </form>

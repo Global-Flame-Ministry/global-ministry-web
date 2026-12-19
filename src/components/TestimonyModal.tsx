@@ -3,6 +3,7 @@ import { X, Check, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { testimonyApi } from '../api/testimonyApi';
 import { useAuth } from '../context/useAuthContext';
+import TurnstileWidget from './ui/TurnstileWidget';
 
 interface Props {
   isOpen: boolean;
@@ -185,6 +186,7 @@ const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
               <div className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4">
                 Submissions are reviewed before publication to ensure quality and relevance.
               </div>
+              <TurnstileWidget action="testimony" />
               <button
                 type="submit"
                 disabled={isLoading}
