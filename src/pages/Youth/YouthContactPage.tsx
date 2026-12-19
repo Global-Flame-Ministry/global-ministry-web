@@ -85,12 +85,12 @@ const YouthContactPage: FC = () => {
             REACH US THROUGH ANY CHANNEL
           </h2>
         </div>
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {CONTACT_INFO.map((item, i) => (
             <a key={i} href={item.link}
               target={item.title === 'Main Location' ? '_blank' : '_self'}
               rel="noopener noreferrer"
-              className="block p-6 bg-white rounded-xl shadow-lg
+              className="block min-w-0 break-words p-6 bg-white rounded-xl shadow-lg
                          hover:shadow-2xl transition-all border-t-4
                          border-fuchsia-600 group">
               <item.icon className="w-8 h-8 text-fuchsia-600 mb-2
@@ -106,7 +106,7 @@ const YouthContactPage: FC = () => {
 
       {/* Form */}
       <section className="bg-white py-12 px-6 shadow-inner">
-        <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-12 items-start">
+        <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <div className="md:sticky md:top-8">
             <MessageSquare className="w-9 h-9 text-fuchsia-600 mb-4" />
             <h2 className="text-2xl font-bold mb-4 text-gray-900">
@@ -134,8 +134,8 @@ const YouthContactPage: FC = () => {
           </div>
 
           <form onSubmit={handleSubmit}
-            className="p-8 bg-gray-50 border border-fuchsia-100
-                       rounded-xl shadow-lg">
+            className="-mx-6 border-y border-fuchsia-100 bg-gray-50 px-6 py-8 min-w-0
+                       sm:mx-0 sm:rounded-xl sm:border sm:p-8 sm:shadow-lg">
             <div className="mb-5">
               <label htmlFor="name"
                 className="block text-sm font-medium text-gray-700 mb-2">

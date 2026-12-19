@@ -74,7 +74,7 @@ const JoinYouthPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center
-                    justify-center px-4 py-16">
+                    justify-center px-3 py-16 sm:px-4">
       <SEO title="Join Youth Community" description="Join the Global Flame Ministry Youth Community and connect with other passionate believers." />
       <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl
                       border-t-8 border-fuchsia-600 overflow-hidden">
@@ -100,7 +100,7 @@ const JoinYouthPage = () => {
         </div>
 
         {/* Form */}
-        <div className="p-8 space-y-5">
+        <div className="px-4 py-8 space-y-5 sm:p-8">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">

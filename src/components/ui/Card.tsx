@@ -8,6 +8,12 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
    */
   variant?: 'default' | 'interactive' | 'flat' | 'night';
   padding?: 'none' | 'sm' | 'md' | 'lg';
+  /**
+   * Forms: on phones the card runs to the screen edges (inside a Container) with 20 px padding,
+   * so the form is wide enough for full-width controls like the Turnstile bar. From sm up it is
+   * the normal card.
+   */
+  edgeOnPhone?: boolean;
 };
 
 const VARIANT = {
@@ -19,8 +25,15 @@ const VARIANT = {
 
 const PADDING = { none: '', sm: 'p-4', md: 'p-5 sm:p-6', lg: 'p-6 sm:p-8' } as const;
 
-export function Card({ variant = 'default', padding = 'md', className, ...rest }: CardProps) {
-  return <div className={cn('rounded-lg', VARIANT[variant], PADDING[padding], className)} {...rest} />;
+const EDGE_ON_PHONE = '-mx-5 border-x-0 px-5 py-6 sm:mx-0 sm:rounded-lg sm:border-x sm:p-8';
+
+export function Card({ variant = 'default', padding = 'md', edgeOnPhone, className, ...rest }: CardProps) {
+  return (
+    <div
+      className={cn(VARIANT[variant], edgeOnPhone ? EDGE_ON_PHONE : cn('rounded-lg', PADDING[padding]), className)}
+      {...rest}
+    />
+  );
 }
 
 type TagProps = {
