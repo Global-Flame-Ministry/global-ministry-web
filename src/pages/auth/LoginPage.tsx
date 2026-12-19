@@ -11,6 +11,7 @@ import { getErrorCode, getErrorMessage } from '../../utils/apiError';
 import AuthShell, { AuthNotice } from '../../components/auth/AuthShell';
 import { PasswordField, TextField } from '../../components/ui/Field';
 import { Button } from '../../components/ui/Button';
+import TurnstileWidget from '../../components/ui/TurnstileWidget';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email'),
@@ -132,6 +133,9 @@ const LoginPage = () => {
           <input {...register('remember')} type="checkbox" className="size-4 accent-plum" />
           Keep me signed in on this device
         </label>
+        <TurnstileWidget action="login" />
+        {/* The "resend the confirmation email" link below sends a protected request too. */}
+        <TurnstileWidget action="resend-confirmation" />
         <Button type="submit" block loading={isLoading}>{isLoading ? 'Signing in…' : 'Sign in'}</Button>
       </form>
     </AuthShell>

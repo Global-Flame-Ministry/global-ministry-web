@@ -5,6 +5,7 @@ import { youthApi } from '../../api/youthApi';
 import { useAuth } from '../../context/useAuthContext';
 import toast from 'react-hot-toast';
 import SEO from '../../components/SEO';
+import TurnstileWidget from '../../components/ui/TurnstileWidget';
 
 const JoinYouthPage = () => {
   const { state }    = useLocation();
@@ -181,6 +182,7 @@ const JoinYouthPage = () => {
                          focus:ring-2 focus:ring-fuchsia-500 bg-white" />
           </div>
 
+          <TurnstileWidget action="youth-join" />
           <button
             onClick={handleSubmit}
             disabled={loading || !form.firstName || !form.email}

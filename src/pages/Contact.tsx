@@ -15,6 +15,7 @@ import { SelectField, TextArea, TextField } from '../components/ui/Field';
 import { SuccessState } from '../components/ui/States';
 import { MapFacade } from '../components/ui/MapFacade';
 import { PageHeader } from '../components/ui/Page';
+import TurnstileWidget from '../components/ui/TurnstileWidget';
 
 const TOPIC_OPTIONS = [
   { label: 'General enquiry', value: 'General' },
@@ -95,6 +96,7 @@ export default function Contact() {
                   </SelectField>
                   <TextArea label="Message" required rows={5} placeholder="How can we help you?" error={errors.message?.message} {...register('message')} />
                   {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
+                  <TurnstileWidget action="contact" />
                   <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Send message</Button>
                 </form>
               )}

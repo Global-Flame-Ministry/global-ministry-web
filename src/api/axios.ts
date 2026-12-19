@@ -5,6 +5,7 @@ import axios, {
 } from 'axios';
 import { getAccessToken, pendingRefresh, refreshAccessToken, notifyAuthExpired } from './authSession';
 import { idempotencyKeyFor, needsIdempotencyKey } from './idempotency';
+import { TURNSTILE_HEADER, TURNSTILE_SITE_KEY, takeToken, turnstileActionFor } from '../security/turnstile';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -29,6 +30,12 @@ api.interceptors.request.use(async (config) => {
   // Same request twice (double tap, retry): same key, so the API creates it only once.
   if (needsIdempotencyKey(config.method, config.url, config.data) && !config.headers.has('Idempotency-Key')) {
     config.headers.set('Idempotency-Key', idempotencyKeyFor(config.url, config.data));
+  }
+  // Bot check on sign-in, sign-up and public forms: this form's Turnstile token, used once.
+  const check = TURNSTILE_SITE_KEY ? turnstileActionFor(config.method, config.url) : null;
+  if (check && !config.headers.has(TURNSTILE_HEADER)) {
+    const bot = await takeToken(check);
+    if (bot) config.headers.set(TURNSTILE_HEADER, bot);
   }
   const token = getAccessToken();
   if (token) {

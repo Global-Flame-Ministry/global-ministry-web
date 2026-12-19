@@ -7,6 +7,7 @@ import {
 import { testimonyApi } from '../../api/testimonyApi';
 import type { TestimonyDto } from '../../types';
 import SEO from '../../components/SEO';
+import TurnstileWidget from '../../components/ui/TurnstileWidget';
 
 // ── STAR DISPLAY ──────────────────────────────────────────────────────────────
 const Rating: FC<{ count: number }> = ({ count }) => (
@@ -180,6 +181,7 @@ const ReviewModal: FC<{ isOpen: boolean; onClose: () => void }> = ({
                                focus:ring-2 focus:ring-fuchsia-200" />
                 </div>
                 {!!error && <p className="text-red-500 text-sm">{error}</p>}
+                <TurnstileWidget action="testimony" />
                 <button type="submit" disabled={loading}
                   className="w-full py-3 bg-purple-700 text-white
                              font-extrabold rounded-xl shadow-lg

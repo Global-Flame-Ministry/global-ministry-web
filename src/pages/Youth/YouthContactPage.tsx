@@ -4,6 +4,7 @@ import type { FC, SyntheticEvent } from 'react';
 import { Mail, MapPin, Phone, MessageSquare, Send, Instagram, Facebook, Twitter } from 'lucide-react';
 import { contactApi } from '../../api/contactApi';
 import toast from 'react-hot-toast';
+import TurnstileWidget from '../../components/ui/TurnstileWidget';
 
 const LOCATION_QUERY   = 'Zarmaganda Diye, Off Rayfield Road, Jos, Nigeria';
 const ENCODED_LOCATION = encodeURIComponent(LOCATION_QUERY);
@@ -166,6 +167,7 @@ const YouthContactPage: FC = () => {
                            focus:ring-2 focus:ring-fuchsia-500
                            focus:border-fuchsia-500 resize-none bg-white" />
             </div>
+            <TurnstileWidget action="contact" />
             <button type="submit" disabled={loading}
               className="w-full flex items-center justify-center px-8 py-4
                          bg-fuchsia-600 text-white rounded-lg font-bold

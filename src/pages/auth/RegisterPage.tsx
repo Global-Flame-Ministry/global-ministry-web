@@ -10,6 +10,7 @@ import { getErrorMessage } from '../../utils/apiError';
 import AuthShell from '../../components/auth/AuthShell';
 import { PasswordField, TextField } from '../../components/ui/Field';
 import { Button } from '../../components/ui/Button';
+import TurnstileWidget from '../../components/ui/TurnstileWidget';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters').max(50),
@@ -93,6 +94,7 @@ const RegisterPage = () => {
           {...register('password')}
         />
         <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+        <TurnstileWidget action="register" />
         <Button type="submit" block loading={isLoading}>{isLoading ? 'Creating your account…' : 'Create account'}</Button>
       </form>
     </AuthShell>

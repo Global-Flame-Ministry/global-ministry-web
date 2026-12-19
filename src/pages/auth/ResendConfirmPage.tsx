@@ -7,6 +7,7 @@ import { authApi } from '../../api/authApi';
 import AuthShell from '../../components/auth/AuthShell';
 import { Button, LinkButton } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
+import TurnstileWidget from '../../components/ui/TurnstileWidget';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email'),
@@ -49,6 +50,7 @@ const ResendConfirmPage = () => {
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <TextField label="Email address" type="email" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
+        <TurnstileWidget action="resend-confirmation" />
         <Button type="submit" block loading={isLoading}>Send a new link</Button>
       </form>
     </AuthShell>
