@@ -37,16 +37,32 @@ export function turnstileActionFor(method: string | undefined, url: string | und
   return ROUTES.find(([re]) => re.test(path))?.[1] ?? null;
 }
 
-type Entry = { token: string | null; waiters: Array<(t: string | null) => void>; reset: () => void };
+type Entry = {
+  token: string | null;
+  waiters: Array<(t: string | null) => void>;
+  reset: () => void;
+  listeners: Set<() => void>;
+};
 const entries = new Map<TurnstileAction, Entry>();
+const orphanListeners = new Map<TurnstileAction, Set<() => void>>();
 
-/** Called by the widget. Returns an unregister function. */
-export function registerWidget(action: TurnstileAction, reset: () => void) {
-  const entry: Entry = { token: null, waiters: [], reset };
-  entries.set(action, entry);
+const notify = (entry: Entry) => entry.listeners.forEach((l) => l());
+
+/**
+ * Called by the widget. One widget can serve several actions (sign-in and its "resend the
+ * confirmation email" link share one check). Returns an unregister function.
+ */
+export function registerWidget(actions: TurnstileAction[], reset: () => void) {
+  const entry: Entry = { token: null, waiters: [], reset, listeners: new Set() };
+  for (const a of actions) {
+    entries.set(a, entry);
+    orphanListeners.get(a)?.forEach((l) => entry.listeners.add(l));
+  }
+  notify(entry);
   return () => {
-    if (entries.get(action) === entry) entries.delete(action);
+    for (const a of actions) if (entries.get(a) === entry) entries.delete(a);
     entry.waiters.splice(0).forEach((w) => w(null));
+    notify(entry);
   };
 }
 
@@ -59,18 +75,37 @@ export function setToken(action: TurnstileAction, token: string | null) {
     return;
   }
   entry.token = token;
+  notify(entry);
+}
+
+/** True once the form may be sent: the check passed (or Turnstile is off). */
+export function isTurnstileReady(action: TurnstileAction): boolean {
+  if (!TURNSTILE_SITE_KEY) return true;
+  return !!entries.get(action)?.token;
+}
+
+export function subscribeTurnstile(action: TurnstileAction, listener: () => void) {
+  const set = orphanListeners.get(action) ?? new Set();
+  set.add(listener);
+  orphanListeners.set(action, set);
+  entries.get(action)?.listeners.add(listener);
+  return () => {
+    set.delete(listener);
+    entries.get(action)?.listeners.delete(listener);
+  };
 }
 
 /**
  * The form's token, used once. Waits up to `timeoutMs` while the check finishes; null when the
  * page has no widget for this form or the check didn't finish (the API then explains).
  */
-export function takeToken(action: TurnstileAction, timeoutMs = 15_000): Promise<string | null> {
+export function takeToken(action: TurnstileAction, timeoutMs = 60_000): Promise<string | null> {
   const entry = entries.get(action);
   if (!entry) return Promise.resolve(null);
   if (entry.token) {
     const t = entry.token;
     entry.token = null;
+    notify(entry);
     entry.reset();
     return Promise.resolve(t);
   }
@@ -94,6 +129,11 @@ declare global {
 }
 
 let loading: Promise<TurnstileApi> | null = null;
+
+/** Start fetching Cloudflare's script early (e.g. when a form page's code loads). */
+export function preloadTurnstile() {
+  if (TURNSTILE_SITE_KEY && typeof document !== 'undefined') loadTurnstile().catch(() => {});
+}
 
 export function loadTurnstile(): Promise<TurnstileApi> {
   if (window.turnstile) return Promise.resolve(window.turnstile);

@@ -13,6 +13,7 @@ import { Card } from '../components/ui/Card';
 import { ChoiceGroup, SelectField, TextArea, TextField } from '../components/ui/Field';
 import { PageHeader } from '../components/ui/Page';
 import TurnstileWidget from '../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../security/useTurnstileReady';
 
 const TOPICS = [
   'Marriage & Relationships',
@@ -43,6 +44,7 @@ const PROMISES = [
 ];
 
 export default function CounsellingPage() {
+  const botReady = useTurnstileReady('counselling');
   const { user, isAuthenticated } = useAuth();
   const signedIn = !!(isAuthenticated && user);
   const [submitted, setSubmitted] = useState(false);
@@ -122,7 +124,7 @@ export default function CounsellingPage() {
                   <TextArea label="What would you like to talk about?" required rows={6} hint="A few sentences is enough. Only our pastoral team reads this." error={errors.message?.message} {...register('message')} />
                   {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
                   <TurnstileWidget action="counselling" />
-                  <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Request counselling</Button>
+                  <Button type="submit" size="lg" loading={isSubmitting} disabled={!botReady} className="w-full sm:w-auto">Request counselling</Button>
                 </form>
               )}
             </Card>

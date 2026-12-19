@@ -11,6 +11,7 @@ import AuthShell from '../../components/auth/AuthShell';
 import { PasswordField, TextField } from '../../components/ui/Field';
 import { Button } from '../../components/ui/Button';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters').max(50),
@@ -32,6 +33,7 @@ const registerSchema = z.object({
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 const RegisterPage = () => {
+  const botReady = useTurnstileReady('register');
   const [isLoading, setIsLoading]       = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -95,7 +97,7 @@ const RegisterPage = () => {
         />
         <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
         <TurnstileWidget action="register" />
-        <Button type="submit" block loading={isLoading}>{isLoading ? 'Creating your account…' : 'Create account'}</Button>
+        <Button type="submit" block loading={isLoading} disabled={!botReady}>{isLoading ? 'Creating your account…' : 'Create account'}</Button>
       </form>
     </AuthShell>
   );

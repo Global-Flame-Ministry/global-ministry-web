@@ -1,20 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
-import { TURNSTILE_SITE_KEY, loadTurnstile, registerWidget, setToken, type TurnstileAction } from '../../security/turnstile';
+import {
+  TURNSTILE_SITE_KEY, loadTurnstile, preloadTurnstile, registerWidget, setToken,
+  type TurnstileAction,
+} from '../../security/turnstile';
+
+// The script starts downloading as soon as a page with a form loads, not when the form appears.
+preloadTurnstile();
 
 /**
- * The bot check for one form. Usually invisible; shows Cloudflare's box only when it needs a tap.
+ * Cloudflare's "Verify you are human" box for one form. Shown straight away (most people see it
+ * tick by itself within a second or two); the form's submit button waits for it (see
+ * useTurnstileReady). `action` may list several requests sent from the same form.
  * Renders nothing until VITE_TURNSTILE_SITE_KEY is set.
  */
-export default function TurnstileWidget({ action, className }: { action: TurnstileAction; className?: string }) {
+export default function TurnstileWidget({ action, className }: { action: TurnstileAction | TurnstileAction[]; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const actions = Array.isArray(action) ? action : [action];
+  const key = actions.join(',');
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || !box.current) return;
+    const list = key.split(',') as TurnstileAction[];
     let widgetId: string | undefined;
     let cancelled = false;
     let api: Awaited<ReturnType<typeof loadTurnstile>> | undefined;
-    const unregister = registerWidget(action, () => { if (widgetId) api?.reset(widgetId); });
+    const unregister = registerWidget(list, () => { if (widgetId) api?.reset(widgetId); });
+    const set = (t: string | null) => list.forEach((a) => setToken(a, t));
 
     loadTurnstile()
       .then((t) => {
@@ -22,12 +34,12 @@ export default function TurnstileWidget({ action, className }: { action: Turnsti
         api = t;
         widgetId = t.render(box.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          action,
-          appearance: 'interaction-only',
+          action: list[0],
+          appearance: 'always',
           size: 'flexible',
-          callback: (token: string) => { setFailed(false); setToken(action, token); },
-          'expired-callback': () => setToken(action, null),
-          'error-callback': () => { setToken(action, null); setFailed(true); },
+          callback: (token: string) => { setFailed(false); set(token); },
+          'expired-callback': () => set(null),
+          'error-callback': () => { set(null); setFailed(true); },
         });
       })
       .catch(() => setFailed(true));
@@ -37,12 +49,13 @@ export default function TurnstileWidget({ action, className }: { action: Turnsti
       unregister();
       if (widgetId) api?.remove(widgetId);
     };
-  }, [action]);
+  }, [key]);
 
   if (!TURNSTILE_SITE_KEY) return null;
   return (
     <div className={className}>
-      <div ref={box} />
+      {/* Space kept for Cloudflare's box so the form doesn't jump when it appears. */}
+      <div ref={box} className="min-h-[65px]" />
       {!!failed && (
         <p role="alert" className="mt-2 text-sm text-danger">
           The security check didn’t load. Please check your connection and refresh the page.

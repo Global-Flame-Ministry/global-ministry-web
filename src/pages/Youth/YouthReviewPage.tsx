@@ -8,6 +8,7 @@ import { testimonyApi } from '../../api/testimonyApi';
 import type { TestimonyDto } from '../../types';
 import SEO from '../../components/SEO';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../../security/useTurnstileReady';
 
 // ── STAR DISPLAY ──────────────────────────────────────────────────────────────
 const Rating: FC<{ count: number }> = ({ count }) => (
@@ -47,6 +48,7 @@ const StarRatingInput: FC<{ value: number; onChange: (n: number) => void }> = ({
 const ReviewModal: FC<{ isOpen: boolean; onClose: () => void }> = ({
   isOpen, onClose,
 }) => {
+  const botReady = useTurnstileReady('testimony');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading]     = useState(false);
   const [rating, setRating]       = useState(5);
@@ -182,7 +184,7 @@ const ReviewModal: FC<{ isOpen: boolean; onClose: () => void }> = ({
                 </div>
                 {!!error && <p className="text-red-500 text-sm">{error}</p>}
                 <TurnstileWidget action="testimony" />
-                <button type="submit" disabled={loading}
+                <button type="submit" disabled={loading || !botReady}
                   className="w-full py-3 bg-purple-700 text-white
                              font-extrabold rounded-xl shadow-lg
                              hover:bg-purple-800 transition-colors uppercase

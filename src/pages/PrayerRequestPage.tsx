@@ -15,6 +15,7 @@ import { ChoiceGroup, SelectField, TextArea, TextField } from '../components/ui/
 import { notify } from '../components/ui/notify';
 import { PageHeader } from '../components/ui/Page';
 import TurnstileWidget from '../components/ui/TurnstileWidget';
+import { useTurnstileReady } from '../security/useTurnstileReady';
 
 const TOPICS = [
   'Healing & Health',
@@ -106,6 +107,7 @@ function Attachment({ signedIn, url, name, onChange }: { signedIn: boolean; url:
 }
 
 export default function PrayerRequestPage() {
+  const botReady = useTurnstileReady('prayer');
   const { isAuthenticated, user } = useAuth();
   const signedIn = !!(isAuthenticated && user);
   const [attachment, setAttachment] = useState({ url: '', name: '' });
@@ -213,7 +215,7 @@ export default function PrayerRequestPage() {
                   <Attachment signedIn={signedIn} url={attachment.url} name={attachment.name} onChange={(url, name) => setAttachment({ url, name })} />
                   {!!errors.root?.message && <p role="alert" className="rounded-md bg-danger-tint px-4 py-3 text-[0.9375rem] font-medium text-danger">{errors.root.message}</p>}
                   <TurnstileWidget action="prayer" />
-                  <Button type="submit" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Send prayer request</Button>
+                  <Button type="submit" size="lg" loading={isSubmitting} disabled={!botReady} className="w-full sm:w-auto">Send prayer request</Button>
                 </form>
               )}
             </Card>

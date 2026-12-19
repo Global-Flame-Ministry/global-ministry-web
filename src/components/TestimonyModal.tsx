@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { testimonyApi } from '../api/testimonyApi';
 import { useAuth } from '../context/useAuthContext';
 import TurnstileWidget from './ui/TurnstileWidget';
+import { useTurnstileReady } from '../security/useTurnstileReady';
 
 interface Props {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface Props {
 type Step = 'form' | 'success';
 
 const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
+  const botReady = useTurnstileReady('testimony');
   const { isAuthenticated, user } = useAuth();
 
   const [step, setStep] = useState<Step>('form');
@@ -189,7 +191,7 @@ const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
               <TurnstileWidget action="testimony" />
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || !botReady}
                 className="w-full bg-gray-900 text-white py-3 rounded-lg text-sm font-medium hover:bg-black transition flex items-center justify-center"
               >
                 {isLoading ? (
