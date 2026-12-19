@@ -51,6 +51,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
 const ResendConfirmPage = lazy(() => import('./pages/auth/ResendConfirmPage'));
 const ConfirmEmailPage = lazy(() => import('./pages/auth/ConfirmEmailPage'));
+const EmailPreferences = lazy(() => import('./pages/EmailPreferences'));
 
 // Member dashboard
 const UserDashboard = lazy(() => import('./pages/UserDashboard'));
@@ -221,6 +222,8 @@ const App: React.FC = () => {
               element={<ConfirmEmailPage />} />
             <Route path="/resend-confirmation"
               element={<ResendConfirmPage />} />
+            <Route path="/email-preferences"
+              element={<EmailPreferences />} />
 
             {/* PROTECTED ROUTES */}
             <Route element={<ProtectedRoute />}>

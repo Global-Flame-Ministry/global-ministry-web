@@ -4,6 +4,7 @@ import axios, {
   type AxiosError
 } from 'axios';
 import { getAccessToken, pendingRefresh, refreshAccessToken, notifyAuthExpired } from './authSession';
+import { idempotencyKeyFor, needsIdempotencyKey } from './idempotency';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -24,6 +25,10 @@ api.interceptors.request.use(async (config) => {
   // multipart/form-data with the correct boundary.
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     config.headers.setContentType(false);
+  }
+  // Same request twice (double tap, retry): same key, so the API creates it only once.
+  if (needsIdempotencyKey(config.method, config.url, config.data) && !config.headers.has('Idempotency-Key')) {
+    config.headers.set('Idempotency-Key', idempotencyKeyFor(config.url, config.data));
   }
   const token = getAccessToken();
   if (token) {

@@ -72,6 +72,10 @@
       "destination": "/spa.html"
     },
     {
+      "source": "/email-preferences",
+      "destination": "/spa.html"
+    },
+    {
       "source": "/resend-confirmation",
       "destination": "/spa.html"
     },

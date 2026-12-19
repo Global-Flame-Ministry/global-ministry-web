@@ -9,6 +9,7 @@ Disallow: /reset-password
 Disallow: /confirm-email
 Disallow: /resend-confirmation
 Disallow: /confirm-email-change
+Disallow: /email-preferences
 Disallow: /youth/join
 Disallow: /spa.html
 
