@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { cn } from './cn';
 import {
   TURNSTILE_SITE_KEY, loadTurnstile, preloadTurnstile, registerWidget, setToken,
   type TurnstileAction,
@@ -32,11 +33,14 @@ export default function TurnstileWidget({ action, className }: { action: Turnsti
       .then((t) => {
         if (cancelled || !box.current) return;
         api = t;
+        // Cloudflare's normal box is at least 300 px wide; on narrow phone forms that pokes out on
+        // the right, so narrow forms get its compact box (150 px) instead.
+        const narrow = box.current.clientWidth < 300;
         widgetId = t.render(box.current, {
           sitekey: TURNSTILE_SITE_KEY,
           action: list[0],
           appearance: 'always',
-          size: 'flexible',
+          size: narrow ? 'compact' : 'flexible',
           callback: (token: string) => { setFailed(false); set(token); },
           'expired-callback': () => set(null),
           'error-callback': () => { set(null); setFailed(true); },
@@ -53,9 +57,9 @@ export default function TurnstileWidget({ action, className }: { action: Turnsti
 
   if (!TURNSTILE_SITE_KEY) return null;
   return (
-    <div className={className}>
+    <div className={cn('w-full min-w-0', className)}>
       {/* Space kept for Cloudflare's box so the form doesn't jump when it appears. */}
-      <div ref={box} className="min-h-[65px]" />
+      <div ref={box} className="flex min-h-[65px] w-full max-w-full justify-center overflow-hidden" />
       {!!failed && (
         <p role="alert" className="mt-2 text-sm text-danger">
           The security check didn’t load. Please check your connection and refresh the page.
