@@ -316,9 +316,10 @@ const AdminHeroSlides = () => {
       />
 
       <AdminNote>
-        The home page hero rotates every {HERO_ROTATION_MS / 1000} seconds: the welcome, our pastors, the next featured
-        event, featured blog posts, then these photos in the order below. Video clips are listed on the Clips page; use
-        Write-up on a clip to add its story page.
+        The hero at the top of the home page rotates every {HERO_ROTATION_MS / 1000} seconds. It shows the welcome and our
+        pastors, then only what you switch on: an event with “Show in the home hero” on (Events page), up to 2 blog posts with
+        “Show in the home hero” on (Blog page), and the photos below with “Show in the home hero” on, in this order. Video
+        clips never appear in the hero; “Feature in Short Clips” puts them in the home page Short Clips section.
       </AdminNote>
 
       {isLoading ? (
@@ -525,13 +526,13 @@ const AdminHeroSlides = () => {
                 </div>
               )}
 
-              <Switch checked={form.isActive} onToggle={() => setForm(f => ({ ...f, isActive: !f.isActive }))}>Show on homepage</Switch>
+              <Switch checked={form.isActive} onToggle={() => setForm(f => ({ ...f, isActive: !f.isActive }))}>{form.mediaType === 'Image' ? 'Show in the home hero' : 'Show on the website'}</Switch>
 
               {form.mediaType === 'Video' && (
                 <div className="space-y-1">
                   <Switch checked={form.isFeatured} disabled={featureToggleDisabled}
                     onToggle={() => setForm(f => ({ ...f, isFeatured: !f.isFeatured }))} tone="warning">
-                    <Star className="w-4 h-4 text-warning" /> Feature on home page</Switch>
+                    <Star className="w-4 h-4 text-warning" /> Feature in Short Clips</Switch>
                   {featureToggleDisabled ? (
                     <div className={`text-xs pl-14 space-y-1 ${t.label}`}>
                       <p>Maximum of 3 featured clips. Unfeature one first.</p>

@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, Copy } from 'lucide-react';
 import SEO from '../components/SEO';
 import { readBankDetails, readChurchContact } from '../config/giving';
 import { Container, Section } from '../components/ui/Layout';
 import { Card } from '../components/ui/Card';
 import { notify } from '../components/ui/notify';
 import { PageHeader } from '../components/ui/Page';
-import { Button } from '../components/ui/Button';
 
 /**
- * Give. Online giving moves to Squad (FIX_PLAN Group 3); until then this page explains the other
- * ways to give. No sign-in, nothing here takes payments, and every block is optional so the page
- * looks complete whatever is configured.
+ * Give. Online giving moves to Squad (FIX_PLAN Group 3); until then the ministry's bank account
+ * leads the page, with a one-tap copy of the account number for transfers. No sign-in, and nothing
+ * here takes payments.
  *
  * Squad slots in by replacing the body of the "Give online" card with the payment button and
  * amount field: the card, its heading and its place on the page stay the same.
@@ -32,7 +32,6 @@ export default function GivePage() {
   const [copied, setCopied] = useState(false);
 
   const copyAccountNumber = async () => {
-    if (!bank) return;
     try {
       await navigator.clipboard.writeText(bank.accountNumber);
       setCopied(true);
@@ -60,40 +59,47 @@ export default function GivePage() {
       <Section>
         <Container className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-6 lg:col-span-7">
-            <Card padding="lg">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-plum">Give online</p>
-              <h2 id="online-giving-heading" className="mt-2 text-2xl">Online giving is coming soon</h2>
-              <p className="mt-3 text-body">
-                We’re setting up secure online giving by card, bank transfer and USSD. Until it’s ready, you can give in any of the ways
-                below. Thank you for your generosity.
-              </p>
+            <Card padding="lg" className="border-plum/30 ring-1 ring-plum/10">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-plum">Tithes, offerings and seeds</p>
+              <h2 id="bank-heading" className="mt-2 text-2xl">Give by bank transfer</h2>
+              <p className="mt-2 text-body">Tap the copy icon to copy the account number, then paste it in your banking app.</p>
+              <dl className="mt-5 divide-y divide-line border-y border-line">
+                <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:items-center">
+                  <dt className="text-sm text-muted">Account number</dt>
+                  <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-0 text-2xl font-semibold tracking-[0.08em] text-ink tnum sm:text-3xl">{bank.accountNumber}</span>
+                    <button
+                      type="button"
+                      onClick={copyAccountNumber}
+                      aria-label={copied ? 'Account number copied' : 'Copy account number'}
+                      title="Copy account number"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-colors hover:border-plum hover:text-plum focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+                    >
+                      {copied ? <Check className="size-5 text-success" aria-hidden="true" /> : <Copy className="size-5" aria-hidden="true" />}
+                    </button>
+                    <span aria-live="polite" className={copied ? 'text-sm font-medium text-success' : 'sr-only'}>{copied ? 'Copied' : ''}</span>
+                  </dd>
+                </div>
+                <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
+                  <dt className="text-sm text-muted">Account name</dt>
+                  <dd className="font-semibold text-ink">{bank.accountName}</dd>
+                </div>
+                <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
+                  <dt className="text-sm text-muted">Bank</dt>
+                  <dd className="font-semibold text-ink">{bank.bank}</dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-[0.9375rem] text-body">Please add what it’s for (for example “Tithe”, “Offering” or “Building”) in the transfer note.</p>
             </Card>
 
-            {!!bank && (
-              <Card padding="lg">
-                <h2 id="bank-heading" className="text-xl">Give by bank transfer</h2>
-                <dl className="mt-5 divide-y divide-line border-y border-line">
-                  <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-                    <dt className="text-sm text-muted">Account name</dt>
-                    <dd className="font-semibold text-ink">{bank.accountName}</dd>
-                  </div>
-                  <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:items-center">
-                    <dt className="text-sm text-muted">Account number</dt>
-                    <dd className="flex flex-wrap items-center gap-3">
-                      <span className="text-xl font-semibold tracking-[0.06em] text-ink tnum">{bank.accountNumber}</span>
-                      <Button size="sm" variant="secondary" onClick={copyAccountNumber} aria-label="Copy account number">
-                        {copied ? 'Copied' : 'Copy'}
-                      </Button>
-                    </dd>
-                  </div>
-                  <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-                    <dt className="text-sm text-muted">Bank</dt>
-                    <dd className="font-semibold text-ink">{bank.bank}</dd>
-                  </div>
-                </dl>
-                <p className="mt-4 text-[0.9375rem] text-body">Please add what it’s for (for example “Tithe” or “Building”) in the transfer note.</p>
-              </Card>
-            )}
+            <Card padding="lg">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-plum">Give online</p>
+              <h2 id="online-giving-heading" className="mt-2 text-xl">Card and USSD giving is coming soon</h2>
+              <p className="mt-3 text-body">
+                We’re setting up secure online giving by card and USSD. Until then, the bank transfer above or giving in person works
+                perfectly. Thank you for your generosity.
+              </p>
+            </Card>
 
             <Card padding="lg">
               <h2 id="in-person-heading" className="text-xl">Give in person</h2>

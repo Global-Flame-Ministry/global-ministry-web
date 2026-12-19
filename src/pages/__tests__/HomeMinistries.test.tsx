@@ -22,6 +22,7 @@ vi.mock('../../queries/public', () => {
     ministriesQuery: () => ({ queryKey: ['ministries', 'all'], queryFn: async () => ministries.list }),
     heroPhotoSlidesQuery: empty('hero'),
     heroPostsQuery: empty('hero-posts'),
+    heroEventQuery: () => ({ queryKey: ['hero-event'], queryFn: async () => null }),
   };
 });
 

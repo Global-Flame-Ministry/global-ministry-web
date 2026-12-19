@@ -233,7 +233,7 @@ const AdminEvents = () => {
               tags={
                 <>
                   {!!e.isCancelled && <StatusTag tone="danger">Cancelled</StatusTag>}
-                  {!!e.isFeaturedOnHome && <StatusTag tone="warning"><Star className="size-3.5" aria-hidden="true" />Featured</StatusTag>}
+                  {!!e.isFeaturedOnHome && <StatusTag tone="warning"><Star className="size-3.5" aria-hidden="true" />In home hero</StatusTag>}
                   <StatusTag tone="accent">{e.module}</StatusTag>
                   {!!e.ministryName && <StatusTag><Building2 className="size-3.5" aria-hidden="true" />{e.ministryName}</StatusTag>}
                 </>
@@ -332,7 +332,7 @@ const AdminEvents = () => {
               <div className={`rounded-lg border p-4 space-y-4 ${t.border}`}>
                 <div className={'bg-canvas -m-4 mb-0 p-4 rounded-t-xl'}>
                   <p className={`text-xs font-bold   ${t.label}`}>Conference Details</p>
-                  <p className={`text-xs mt-1 ${t.subtext}`}>Shown on the home hero when this event is featured.</p>
+                  <p className={`text-xs mt-1 ${t.subtext}`}>Shown in the home hero when “Show in the home hero” is on.</p>
                 </div>
 
                 <div>
@@ -378,8 +378,8 @@ const AdminEvents = () => {
               </div>
 
               <div className="space-y-1">
-                <Switch checked={!!form.isFeaturedOnHome} onToggle={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}><Star className="w-4 h-4 text-warning" /> Feature on home page</Switch>
-                <p className={`text-xs pl-14 ${t.label}`}>Appears in the home hero until the event ends</p>
+                <Switch checked={!!form.isFeaturedOnHome} onToggle={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}><Star className="w-4 h-4 text-warning" /> Show in the home hero</Switch>
+                <p className={`text-xs pl-14 ${t.label}`}>On: appears in the big hero at the top of the home page until the event ends. Off: stays out of the hero but still shows in the home page events list and on the Events page.</p>
               </div>
 
               {!!editing && (

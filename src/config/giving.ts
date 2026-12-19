@@ -25,12 +25,23 @@ const text = (env: Env, key: string) => {
   return typeof v === 'string' ? v.trim() : '';
 };
 
-/** The bank transfer block shows only when all three values are set. */
-export function readBankDetails(env: Env): BankDetails | null {
+/** The ministry's own account, shown on the Give page unless Vercel settings replace it. */
+export const CHURCH_BANK: BankDetails = {
+  accountName: 'Global Flame Ministry',
+  accountNumber: '0011627860',
+  bank: 'Access Bank',
+};
+
+/**
+ * The account shown on the Give page. All three Vercel values must be set (and the number must be
+ * digits) to replace the ministry's account; anything less keeps the ministry's account, so a
+ * half-filled setting can never show a wrong mix of details.
+ */
+export function readBankDetails(env: Env): BankDetails {
   const accountName = text(env, 'VITE_GIVE_ACCOUNT_NAME');
   const accountNumber = text(env, 'VITE_GIVE_ACCOUNT_NUMBER').replace(/\s+/g, '');
   const bank = text(env, 'VITE_GIVE_ACCOUNT_BANK');
-  if (!accountName || !bank || !/^\d{6,20}$/.test(accountNumber)) return null;
+  if (!accountName || !bank || !/^\d{6,20}$/.test(accountNumber)) return CHURCH_BANK;
   return { accountName, accountNumber, bank };
 }
 

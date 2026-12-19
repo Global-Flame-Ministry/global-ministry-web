@@ -123,17 +123,34 @@ export const latestPostsQuery = (count = 3) => ({
 });
 
 /**
- * Blog posts for the Home hero: the ones admin switched to "Feature on the home page" (up to 2),
- * or the newest 2 when none is featured.
+ * Blog posts for the Home hero: only the ones admin switched to "Show in the home hero" (up to 2).
+ * No fallback: when admin switches every post off, no post shows in the hero (they still appear in
+ * "From the blog" further down the home page).
  */
 export const heroPostsQuery = () => ({
   queryKey: ['blog', 'hero'] as const,
-  queryFn: async () => {
-    const featured = await blogApi.getFeaturedPosts({ pageNumber: 1, pageSize: 2 }).then((r) => r.data.data?.items ?? []);
-    if (featured.length) return featured.slice(0, 2);
-    return blogApi.getPublishedPosts({ pageNumber: 1, pageSize: 2 }).then((r) => r.data.data?.items ?? []);
+  queryFn: () => blogApi.getFeaturedPosts({ pageNumber: 1, pageSize: 2 }).then((r) => (r.data.data?.items ?? []).slice(0, 2)),
+  staleTime: 60 * 1000,
+});
+
+/**
+ * The event for the Home hero: only one admin switched to "Show in the home hero", until it ends.
+ * No fallback to the next upcoming event (that one still shows in the home page's events section).
+ */
+export const heroEventQuery = () => ({
+  queryKey: ['events', 'hero'] as const,
+  queryFn: async (): Promise<EventDto | null> => {
+    const pinned = await eventApi
+      .getAll({ isFeaturedOnHome: true, isCancelled: false, pageSize: 10 })
+      .then((r) => r.data.data?.items ?? []);
+    const now = Date.now();
+    return (
+      pinned
+        .filter((e) => !e.isCancelled && new Date(e.endDate).getTime() >= now)
+        .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())[0] ?? null
+    );
   },
-  staleTime: 5 * 60 * 1000,
+  staleTime: 60 * 1000,
 });
 
 /** Photo slides from admin (Hero slides), active ones in display order, for the Home hero. */
@@ -143,7 +160,7 @@ export const heroPhotoSlidesQuery = () => ({
     heroApi.getActiveSlides().then((r) =>
       (r.data.data ?? []).filter((h) => h.mediaType === 'Image' && h.isActive !== false).sort((a, b) => a.displayOrder - b.displayOrder),
     ),
-  staleTime: 5 * 60 * 1000,
+  staleTime: 60 * 1000,
 });
 
 export const latestBooksQuery = (count = 3) => ({

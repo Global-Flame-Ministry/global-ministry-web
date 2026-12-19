@@ -10,7 +10,7 @@ import { responsive } from '../../utils/responsiveImage';
 import { cldSrcSet, cldUrl } from '../../utils/cloudinary';
 import { eventPath, eventWhen } from '../../utils/eventFormat';
 import { LEADERS, MANDATE, TAGLINE } from '../../content/church';
-import { featuredEventQuery, heroPhotoSlidesQuery, heroPostsQuery } from '../../queries/public';
+import { heroEventQuery, heroPhotoSlidesQuery, heroPostsQuery } from '../../queries/public';
 import type { ResponsiveSource } from '../../assets/optimized/types';
 
 /** How long each Home hero slide stays before the next one slides in from the right. */
@@ -64,8 +64,8 @@ function SlideBackground({ bg, priority }: { bg: Background; priority: boolean }
 }
 
 /**
- * The Home hero: the vision statement first, then our pastors, the next event, the newest blog
- * articles and admin's hero photos. Every 10 seconds the next slide slides in from the right.
+ * The Home hero: the vision statement first, then our pastors, then only what admin switched on
+ * for the hero (an event, up to 2 blog posts, active hero photos). Every 10 seconds the next slide slides in from the right.
  *
  * Kept light: the first slide is the same photo as before (loaded with high priority, so LCP is
  * unchanged); other slides' photos load only after the page has loaded, one ahead at a time; the
@@ -75,7 +75,7 @@ function SlideBackground({ bg, priority }: { bg: Background; priority: boolean }
 export default function HomeHero() {
   const [film, setFilm] = useState(false);
   const posts = useQuery(heroPostsQuery());
-  const event = useQuery(featuredEventQuery());
+  const event = useQuery(heroEventQuery());
   const photos = useQuery(heroPhotoSlidesQuery());
 
   const slides = useMemo<Slide[]>(() => {
