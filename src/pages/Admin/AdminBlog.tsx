@@ -120,7 +120,7 @@ const AdminBlog: React.FC = () => {
               tags={
                 <>
                   <StatusTag tone={post.isPublished ? 'success' : 'neutral'}>{post.isPublished ? 'Published' : 'Draft'}</StatusTag>
-                  {!!post.isFeaturedOnHero && <StatusTag tone="accent"><Star className="size-3.5" aria-hidden="true" />On home page</StatusTag>}
+                  {!!post.isFeaturedOnHero && <StatusTag tone="accent"><Star className="size-3.5" aria-hidden="true" />In home hero</StatusTag>}
                   {!!post.department && <StatusTag>{post.department}</StatusTag>}
                 </>
               }

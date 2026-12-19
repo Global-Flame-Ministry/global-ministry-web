@@ -392,11 +392,12 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
               disabled={featureDisabled}
               onToggle={() => set('isFeaturedOnHero', !form.isFeaturedOnHero)}
             >
-              <span className="font-semibold text-ink">Feature on the home page</span>
+              <span className="font-semibold text-ink">Show in the home hero</span>
             </Switch>
             <p className="mt-2 text-sm text-muted">
-              Shows the cover, title and summary in the home hero. Up to {MAX_FEATURED} posts at a time
-              {isPublished ? '.' : ', from when this post is published.'}
+              On: the cover, title and summary rotate in the big hero at the top of the home page. Up to {MAX_FEATURED} posts at a time
+              {isPublished ? '.' : ', from when this post is published.'} Off: the post stays out of the hero but still shows in
+              “From the blog” on the home page and on the blog page.
             </p>
             {!!featureDisabled && !!featureBlock && <p className="mt-2 text-sm text-muted">{featureBlock}</p>}
           </div>

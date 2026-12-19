@@ -442,7 +442,7 @@ export function AdminDialog({ open, onClose, title, footer, children, size = 'md
 
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center sm:items-center sm:p-6">
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh items-stretch justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 hidden bg-night/60 sm:block" onClick={dismissible ? onClose : undefined} aria-hidden="true" />
       <div
         ref={panel}
@@ -450,7 +450,7 @@ export function AdminDialog({ open, onClose, title, footer, children, size = 'md
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative flex h-full w-full flex-col bg-surface text-ink sm:h-auto sm:max-h-[min(90vh,56rem)] sm:rounded-xl sm:border sm:border-line',
+          'relative flex h-full w-full flex-col bg-surface text-ink sm:h-auto sm:max-h-[min(90dvh,56rem)] sm:rounded-xl sm:border sm:border-line',
           size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-2xl',
         )}
       >
@@ -462,7 +462,7 @@ export function AdminDialog({ open, onClose, title, footer, children, size = 'md
         </div>
         <div className="admin-form min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">{children}</div>
         {!!footer && (
-          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-line bg-surface px-5 py-3 sm:flex-row sm:justify-end sm:px-6 sm:py-4 [&>*]:w-full sm:[&>*]:w-auto">
+          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-line bg-surface px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:flex-row sm:pb-4 sm:justify-end sm:px-6 sm:py-4 [&>*]:w-full sm:[&>*]:w-auto">
             {footer}
           </div>
         )}
@@ -544,7 +544,7 @@ export function AdminDrawer({
   }, [open]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh justify-end">
       <div className="absolute inset-0 hidden bg-night/50 sm:block" onClick={onClose} aria-hidden="true" />
       <aside role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Details'}
         className="relative flex h-full w-full flex-col bg-canvas text-ink sm:max-w-xl sm:border-l sm:border-line">

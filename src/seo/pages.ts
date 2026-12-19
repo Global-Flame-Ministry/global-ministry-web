@@ -20,7 +20,7 @@ export const STATIC_PAGES: Record<string, StaticPageSeo> = {
   '/core-beliefs': { title: 'Core Beliefs', description: 'Explore the foundational beliefs that guide Global Flame Ministry.' },
   '/counselling': { title: 'Counselling', description: 'Get pastoral care and counselling from Global Flame Ministry. We are here to support you with prayer and guidance.' },
   '/events': { title: 'Events & Gatherings', description: 'Upcoming events, conferences, and gatherings at Global Flame Ministry. Join us for worship and community.' },
-  '/give': { title: 'Give', description: 'Support the work of Global Flame Ministry. Online giving is coming soon; give by bank transfer or in person, or contact us about giving.' },
+  '/give': { title: 'Give', description: 'Support the work of Global Flame Ministry. Give by bank transfer to Global Flame Ministry, Access Bank, or in person at any service.' },
   '/': { title: 'Global Flame Ministry', description: 'Raising a people of power who will manifest the kingdom. Join us for worship, sermons, and community at Global Flame Ministry in Jos, Nigeria.' },
   '/ministries': { title: 'Our Ministries', description: 'Explore the ministries of Global Flame — Daughters of Honour, House of Opera, and more.' },
   '/our-mission': { title: 'Our Mission', description: 'Learn about Global Flame Ministry\'s mission and vision to empower believers and transform communities.' },

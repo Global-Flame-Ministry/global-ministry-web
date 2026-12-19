@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readBankDetails, readChurchContact } from '../giving';
+import { CHURCH_BANK, readBankDetails, readChurchContact } from '../giving';
 
 const bankEnv = {
   VITE_GIVE_ACCOUNT_NAME: 'Global Flame Ministry',
@@ -12,19 +12,19 @@ describe('readBankDetails', () => {
     expect(readBankDetails(bankEnv)).toEqual({ accountName: 'Global Flame Ministry', accountNumber: '0123456789', bank: 'GTBank' });
   });
 
-  it('hides the block when nothing is set', () => {
-    expect(readBankDetails({})).toBeNull();
+  it('shows the ministry account (Access Bank) when nothing is set', () => {
+    expect(readBankDetails({})).toEqual({ accountName: 'Global Flame Ministry', accountNumber: '0011627860', bank: 'Access Bank' });
   });
 
   it.each(['VITE_GIVE_ACCOUNT_NAME', 'VITE_GIVE_ACCOUNT_NUMBER', 'VITE_GIVE_ACCOUNT_BANK'])(
-    'hides the block when %s is missing',
+    'keeps the ministry account when %s is missing',
     (key) => {
-      expect(readBankDetails({ ...bankEnv, [key]: '' })).toBeNull();
+      expect(readBankDetails({ ...bankEnv, [key]: '' })).toEqual(CHURCH_BANK);
     },
   );
 
-  it('hides the block when the account number is not digits', () => {
-    expect(readBankDetails({ ...bankEnv, VITE_GIVE_ACCOUNT_NUMBER: 'TBC' })).toBeNull();
+  it('keeps the ministry account when the account number is not digits', () => {
+    expect(readBankDetails({ ...bankEnv, VITE_GIVE_ACCOUNT_NUMBER: 'TBC' })).toEqual(CHURCH_BANK);
   });
 });
 

@@ -11,6 +11,7 @@ import { useAdminTheme } from '../context/adminTheme';
 import ResponsiveImage from './ResponsiveImage';
 import { responsive } from '../utils/responsiveImage';
 import { cn } from './ui/cn';
+import { queryClient } from '../queryClient';
 
 type Item = { icon: ReactNode; label: string; route: string };
 const I = { size: 18, 'aria-hidden': true } as const;
@@ -74,6 +75,10 @@ const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
     setLastPath(pathname);
     setOpen(false);
   }
+  // Leaving admin: mark the website's cached data stale, so what was just switched on or off in
+  // admin shows on the website straight away instead of after the cache runs out.
+  useEffect(() => () => void queryClient.invalidateQueries(), []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -88,7 +93,9 @@ const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
   const themeLabel = isDark ? 'Use light theme' : 'Use dark theme';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-canvas text-ink">
+    // h-dvh, not h-screen: on phones 100vh is taller than the visible screen (the browser's address
+    // bar), which hid the last rows and their Edit/Delete buttons under the browser toolbar.
+    <div className="flex h-dvh overflow-hidden bg-canvas text-ink">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-ink">
         Skip to content
       </a>
@@ -98,7 +105,7 @@ const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
       <aside
         aria-label="Admin"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r transition-[transform,width] duration-200 lg:static lg:translate-x-0',
+          'fixed left-0 top-0 z-40 flex h-dvh shrink-0 flex-col border-r transition-[transform,width] duration-200 lg:static lg:translate-x-0',
           panel,
           collapsed ? 'w-64 lg:w-[72px]' : 'w-64',
           open ? 'translate-x-0' : '-translate-x-full',
@@ -173,7 +180,7 @@ const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
           </button>
         </header>
         <main id="admin-main" tabIndex={-1} className="flex-1 overflow-y-auto outline-none">
-          <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+          <div className="min-h-full px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pb-10">{children}</div>
         </main>
       </div>
     </div>
