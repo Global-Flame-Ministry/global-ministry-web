@@ -256,3 +256,7 @@ html.admin-dark {
   --color-danger-tint: #3f201d;
   --color-danger-hover: #f7b8b0;
 }
+
+/* Cloudflare Turnstile: the bar fills its form, edge to edge with the inputs. */
+.turnstile-box > div,
+.turnstile-box iframe { width: 100% !important; max-width: 100%; }

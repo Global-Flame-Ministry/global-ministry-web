@@ -47,7 +47,7 @@ const YouthHeader = () => {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex space-x-6 font-medium">
+        <nav className="hidden lg:flex space-x-6 font-medium">
           <Link to="/youth" className="text-gray-700 hover:text-fuchsia-700">Home</Link>
 
           {/* About dropdown */}
@@ -82,13 +82,13 @@ const YouthHeader = () => {
 
         {/* CTA */}
         <Link to="/youth/about"
-          className="hidden md:inline-block ml-6 bg-fuchsia-700 text-white
+          className="hidden lg:inline-block ml-6 bg-fuchsia-700 text-white
                      px-4 py-2 rounded hover:bg-purple-400 transition">
           Learn More
         </Link>
 
         {/* Hamburger */}
-        <button className="md:hidden text-2xl text-fuchsia-700"
+        <button className="lg:hidden text-2xl text-fuchsia-700"
           onClick={() => setIsOpen(true)}>
           <Menu className="size-[1em]" />
         </button>

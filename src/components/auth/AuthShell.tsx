@@ -25,7 +25,7 @@ export default function AuthShell({ title, description, children, footer, wide }
       </header>
       <main id="main" tabIndex={-1} className="flex flex-1 items-start justify-center px-5 pb-16 pt-4 outline-none sm:items-center sm:px-8">
         <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-md'}>
-          <div className="rounded-lg border border-line bg-surface p-6 sm:p-8">
+          <div className="-mx-5 border-y border-line bg-surface px-5 py-6 sm:mx-0 sm:rounded-lg sm:border sm:p-8">
             <h1 className="text-2xl sm:text-[1.75rem]">{title}</h1>
             {!!description && <p className="mt-2 text-body">{description}</p>}
             <div className="mt-7">{children}</div>

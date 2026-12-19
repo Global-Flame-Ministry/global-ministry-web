@@ -33,14 +33,15 @@ export default function TurnstileWidget({ action, className }: { action: Turnsti
       .then((t) => {
         if (cancelled || !box.current) return;
         api = t;
-        // Cloudflare's normal box is at least 300 px wide; on narrow phone forms that pokes out on
-        // the right, so narrow forms get its compact box (150 px) instead.
+        // Full-width bar, the same width as the inputs. Cloudflare's bar can't be narrower than
+        // 300 px, so only forms narrower than that (320 px phones) get its compact box instead.
         const narrow = box.current.clientWidth < 300;
         widgetId = t.render(box.current, {
           sitekey: TURNSTILE_SITE_KEY,
           action: list[0],
           appearance: 'always',
           size: narrow ? 'compact' : 'flexible',
+          theme: 'light',
           callback: (token: string) => { setFailed(false); set(token); },
           'expired-callback': () => set(null),
           'error-callback': () => { set(null); setFailed(true); },
@@ -57,9 +58,9 @@ export default function TurnstileWidget({ action, className }: { action: Turnsti
 
   if (!TURNSTILE_SITE_KEY) return null;
   return (
-    <div className={cn('w-full min-w-0', className)}>
+    <div className={cn('block w-full min-w-0', className)}>
       {/* Space kept for Cloudflare's box so the form doesn't jump when it appears. */}
-      <div ref={box} className="flex min-h-[65px] w-full max-w-full justify-center overflow-hidden" />
+      <div ref={box} className="turnstile-box block min-h-[65px] w-full" />
       {!!failed && (
         <p role="alert" className="mt-2 text-sm text-danger">
           The security check didn’t load. Please check your connection and refresh the page.

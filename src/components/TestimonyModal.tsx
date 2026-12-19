@@ -73,7 +73,7 @@ const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-2 sm:px-4">
 
       {/* Backdrop */}
       <div
@@ -85,7 +85,7 @@ const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
       <div className="relative w-full max-w-lg bg-white border border-gray-200 rounded-xl shadow-lg flex flex-col max-h-[90vh] overflow-hidden">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 flex-shrink-0 sm:px-6">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
               Share a Testimony
@@ -107,7 +107,7 @@ const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
         {step === 'form' && (
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden min-h-0">
             {/* Scrollable Body */}
-            <div className="px-6 py-6 space-y-5 overflow-y-auto flex-1">
+            <div className="px-4 py-6 space-y-5 overflow-y-auto flex-1 sm:px-6">
               {/* User */}
               {isAuthenticated && user ? (
                 <div className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
@@ -184,7 +184,7 @@ const TestimonyModal: React.FC<Props> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Sticky Footer */}
-            <div className="px-6 pb-6 pt-4 border-t border-gray-100 flex-shrink-0 space-y-4">
+            <div className="px-4 pb-6 pt-4 border-t border-gray-100 flex-shrink-0 space-y-4 sm:px-6">
               <div className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4">
                 Submissions are reviewed before publication to ensure quality and relevance.
               </div>

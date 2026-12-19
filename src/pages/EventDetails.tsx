@@ -65,7 +65,7 @@ function RegisterCard({ event }: { event: EventDto }) {
   const seatsLeft = event.maxRegistrations ? Math.max(0, event.maxRegistrations - (event.seatsTaken ?? 0)) : null;
   if (event.canRegister === false || seatsLeft === 0) {
     return (
-      <Card padding="lg">
+      <Card edgeOnPhone>
         <h2 className="text-xl font-semibold">Registration is full</h2>
         <p className="mt-2 text-body">Every seat has been taken. You’re still welcome at our weekly services.</p>
       </Card>
@@ -73,7 +73,7 @@ function RegisterCard({ event }: { event: EventDto }) {
   }
 
   return (
-    <Card padding="lg">
+    <Card edgeOnPhone>
       <h2 id="register-title" className="text-xl font-semibold">Register for free</h2>
       {seatsLeft !== null && seatsLeft <= 50 && <p className="mt-1 text-sm text-muted">{seatsLeft} seats left</p>}
       <form onSubmit={handleSubmit(onSubmit)} noValidate aria-labelledby="register-title" className="mt-5 space-y-4">

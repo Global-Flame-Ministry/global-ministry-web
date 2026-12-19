@@ -94,7 +94,7 @@ export default function CounsellingPage() {
       <Section>
         <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">
-            <Card padding="lg">
+            <Card edgeOnPhone>
               {submitted ? (
                 <div role="status">
                   <h2 className="text-2xl">Request received</h2>

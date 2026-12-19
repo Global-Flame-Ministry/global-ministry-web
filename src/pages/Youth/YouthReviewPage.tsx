@@ -84,7 +84,7 @@ const ReviewModal: FC<{ isOpen: boolean; onClose: () => void }> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center
-                    bg-gray-900/80 p-4" onClick={onClose}>
+                    bg-gray-900/80 p-2 sm:p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl
                       lg:max-w-3xl overflow-hidden relative"
         onClick={e => e.stopPropagation()}>
@@ -115,7 +115,7 @@ const ReviewModal: FC<{ isOpen: boolean; onClose: () => void }> = ({
                 Every word fuels our mission to empower youth globally.
               </p>
             </div>
-            <div className="p-8 md:p-10">
+            <div className="px-4 py-8 sm:p-8 md:p-10">
               <h3 className="text-3xl font-extrabold text-purple-900 mb-1">
                 Share Your Impact
               </h3>
