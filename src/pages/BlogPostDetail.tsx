@@ -11,6 +11,8 @@ import { LinkButton } from '../components/ui/Button';
 import { EmptyState, LoadingRegion, Skeleton } from '../components/ui/States';
 import { Breadcrumbs } from '../components/ui/Page';
 import { BlogCard } from '../components/cards/PreviewCards';
+import ArticleSidebar from '../components/blog/ArticleSidebar';
+import BackToTop from '../components/ui/BackToTop';
 
 export default function BlogPostDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -26,6 +28,7 @@ export default function BlogPostDetail() {
   const related = useQuery({
     queryKey: ['blog', 'related', slug],
     queryFn: () => blogApi.getRelated(slug!, 3).then((r) => r.data.data ?? []),
+    staleTime: 5 * 60 * 1000,
     enabled: !!slug,
   });
 
@@ -67,6 +70,7 @@ export default function BlogPostDetail() {
       <ArticleView
         article={{ ...p, date: p.createdOn }}
         crumbs={<Breadcrumbs items={[{ to: '/', label: 'Home' }, { to: '/blog', label: 'Blog' }]} current={p.title} />}
+        aside={<ArticleSidebar currentSlug={p.slug} />}
         footer={
           <div className="mt-12 border-t border-line pt-8">
             <ShareButtons url={canonicalUrl(`/blog/${p.slug}`)} title={p.title} />
@@ -85,6 +89,7 @@ export default function BlogPostDetail() {
           </Container>
         </Section>
       )}
+      <BackToTop />
     </>
   );
 }

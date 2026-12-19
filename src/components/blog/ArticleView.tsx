@@ -28,7 +28,7 @@ export type ArticleData = {
  * video, blocks). Used by the public post page and by the admin editor's Preview, so the preview
  * is exactly what will be published.
  */
-export default function ArticleView({ article: a, crumbs, footer }: { article: ArticleData; crumbs?: ReactNode; footer?: ReactNode }) {
+export default function ArticleView({ article: a, crumbs, footer, aside }: { article: ArticleData; crumbs?: ReactNode; footer?: ReactNode; aside?: ReactNode }) {
   const blocks = a.blocks.slice().sort((x, y) => x.displayOrder - y.displayOrder);
   const date = formatDate(a.date, 'en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   return (
@@ -52,13 +52,14 @@ export default function ArticleView({ article: a, crumbs, footer }: { article: A
       </header>
 
       <div className="py-[var(--section-y)]">
-        <Container>
-          <div className="mx-auto max-w-[68ch]">
+        <Container className={aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-14' : undefined}>
+          <div className="mx-auto min-w-0 max-w-[68ch]">
             {!!a.coverImageUrl && <SmartImage src={cldUrl(a.coverImageUrl, { width: 1600 })} alt="" variant="article" priority className="mt-0 mb-10" />}
             {!!a.videoUrl && <div className="mb-10"><ClipPlayer src={a.videoUrl} title={a.title} /></div>}
             <div>{blocks.map((b) => <ContentBlock key={b.id} block={b} />)}</div>
             {footer}
           </div>
+          {!!aside && <aside className="hidden lg:block"><div className="sticky top-24">{aside}</div></aside>}
         </Container>
       </div>
     </article>

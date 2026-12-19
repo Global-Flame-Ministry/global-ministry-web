@@ -144,6 +144,7 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
       isPublished: publish,
       // Only a published post can be in the hero; drafts keep the wish for when they are published.
       isFeaturedOnHero: publish ? !!form.isFeaturedOnHero : false,
+      pinnedOrder: form.pinnedOrder ?? null,
       blocks: buildBlockDtos(blocks),
       conferenceTheme: form.conferenceTheme?.trim() || undefined,
       themeScripture: form.conferenceTheme?.trim() ? form.themeScripture?.trim() || undefined : undefined,
@@ -400,6 +401,24 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
               “From the blog” on the home page and on the blog page.
             </p>
             {!!featureDisabled && !!featureBlock && <p className="mt-2 text-sm text-muted">{featureBlock}</p>}
+          </div>
+
+          <div className={section}>
+            <p className={sectionTitle}>Order on the blog</p>
+            <TextField
+              label="Pin position (optional)"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={99}
+              value={form.pinnedOrder ?? ''}
+              onChange={(e) => {
+                const n = Number.parseInt(e.target.value, 10);
+                set('pinnedOrder', Number.isFinite(n) ? Math.min(99, Math.max(1, n)) : null);
+              }}
+              placeholder="Not pinned"
+              hint="1 shows this post first on the blog, 2 second, and so on. Leave empty and posts show newest first, after any pinned ones."
+            />
           </div>
 
           <details className={cn(section, 'group')} open={!!(form.conferenceTheme || form.eventStartsAt || form.eventEndsAt) || undefined}>

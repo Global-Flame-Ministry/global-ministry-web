@@ -32,6 +32,7 @@ import { EventRow, EventRowSkeleton, Flyer } from '../components/cards/EventCard
 import { AnnouncementCard, BlogCard, BookCard, ClipCard, PreviewCardSkeleton } from '../components/cards/PreviewCards';
 import type { EventDto } from '../types';
 import { eventPath, eventWhen } from '../utils/eventFormat';
+import BackToTop from '../components/ui/BackToTop';
 
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Global+Flame+Ministry,+Zarmaganda,+Diye,+off+Rayfield+Road,+Jos';
 
@@ -438,6 +439,7 @@ const Home: React.FC = () => (
       cols="grid-cols-2 md:grid-cols-3 lg:max-w-4xl"
     />
     <GiveAndVisit />
+    <BackToTop />
   </>
 );
 

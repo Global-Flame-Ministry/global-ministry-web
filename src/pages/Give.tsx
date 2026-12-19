@@ -61,7 +61,10 @@ export default function GivePage() {
           <div className="space-y-6 lg:col-span-7">
             <Card padding="lg" className="border-plum/30 ring-1 ring-plum/10">
               <p className="text-xs font-semibold uppercase tracking-[0.1em] text-plum">Tithes, offerings and seeds</p>
-              <h2 id="bank-heading" className="mt-2 text-2xl">Give by bank transfer</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h2 id="bank-heading" className="text-2xl">Give by bank transfer</h2>
+                <span className="rounded-full bg-plum-tint px-2.5 py-1 text-xs font-semibold text-plum">₦ Naira account</span>
+              </div>
               <p className="mt-2 text-body">Tap the copy icon to copy the account number, then paste it in your banking app.</p>
               <dl className="mt-5 divide-y divide-line border-y border-line">
                 <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:items-center">
@@ -88,7 +91,15 @@ export default function GivePage() {
                   <dt className="text-sm text-muted">Bank</dt>
                   <dd className="font-semibold text-ink">{bank.bank}</dd>
                 </div>
+                <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
+                  <dt className="text-sm text-muted">Currency</dt>
+                  <dd className="font-semibold text-ink">Nigerian Naira (NGN, ₦)</dd>
+                </div>
               </dl>
+              <p className="mt-4 rounded-md bg-subtle px-4 py-3 text-[0.9375rem] text-body">
+                <span className="font-semibold text-ink">Giving from outside Nigeria?</span> This account receives Naira only.
+                Please <a href="#contact-heading" className={linkCls}>contact us</a> and we’ll share the best way to give from abroad.
+              </p>
               <p className="mt-4 text-[0.9375rem] text-body">Please add what it’s for (for example “Tithe”, “Offering” or “Building”) in the transfer note.</p>
             </Card>
 

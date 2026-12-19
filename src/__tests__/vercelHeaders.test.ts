@@ -34,7 +34,10 @@ describe('vercel.json security headers (SEC-007)', () => {
 
   it('has no catch-all rewrite, so unknown URLs get the 404 page with HTTP 404 (SEO-004)', () => {
     expect(config.rewrites.map((r) => r.source)).not.toContain('/(.*)');
-    expect(config.rewrites.every((r) => r.destination === '/spa.html')).toBe(true);
+    // Every rewrite serves the app shell: directly, or through api/share-page (which adds an
+    // article's or event's link-preview tags to the same shell), and only for /blog and /events.
+    expect(config.rewrites.every((r) => r.destination === '/spa.html'
+      || (r.destination.startsWith('/api/share-page?') && /^\/(blog|events)\/:slug$/.test(r.source)))).toBe(true);
     // The old rewrite pointed at a serverless function that doesn't exist; sitemap.xml is a built file now.
     expect(config.rewrites.map((r) => r.source)).not.toContain('/sitemap.xml');
   });
