@@ -361,6 +361,8 @@ export interface BlogPostResponseDto {
   authorName: string;
   isPublished: boolean;
   isFeaturedOnHero: boolean;
+  /** Pin position on the blog (1 = first); null = not pinned. */
+  pinnedOrder?: number | null;
   createdOn: string;
   updatedOn: string | null;
   department: string;
@@ -385,6 +387,7 @@ export interface CreateBlogPostDto {
   coverImageUrl?: string;
   isPublished: boolean;
   isFeaturedOnHero?: boolean;
+  pinnedOrder?: number | null;
   department: string;
   conferenceTheme?: string;
   themeScripture?: string;

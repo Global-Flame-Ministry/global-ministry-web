@@ -121,6 +121,7 @@ const AdminBlog: React.FC = () => {
                 <>
                   <StatusTag tone={post.isPublished ? 'success' : 'neutral'}>{post.isPublished ? 'Published' : 'Draft'}</StatusTag>
                   {!!post.isFeaturedOnHero && <StatusTag tone="accent"><Star className="size-3.5" aria-hidden="true" />In home hero</StatusTag>}
+                  {post.pinnedOrder != null && <StatusTag tone="neutral">Pinned #{post.pinnedOrder}</StatusTag>}
                   {!!post.department && <StatusTag>{post.department}</StatusTag>}
                 </>
               }

@@ -7,7 +7,8 @@ import { Container, Section } from '../components/ui/Layout';
 import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState, LoadingRegion } from '../components/ui/States';
 import { Pagination } from '../components/ui/Pagination';
-import { FilterChips, SearchBox } from '../components/ui/Filters';
+import { SearchBox } from '../components/ui/Filters';
+import { SelectField } from '../components/ui/Field';
 import { PageHeader } from '../components/ui/Page';
 import { BlogCard, PreviewCardSkeleton } from '../components/cards/PreviewCards';
 
@@ -17,12 +18,15 @@ export default function BlogPage() {
   const { get, page, update } = useUrlFilters();
   const q = get('q');
   const category = get('category');
+  const oldest = get('sort') === 'oldest';
   const [draft, setDraft] = useDraft(q);
 
   const list = useQuery({
-    queryKey: ['blog', 'list', page, category, q],
+    queryKey: ['blog', 'list', page, category, q, oldest],
     queryFn: async () => {
+      // Default order comes from the API: pinned posts first, then newest first.
       const query: BlogQueryObject = { pageNumber: page, pageSize: PAGE_SIZE };
+      if (oldest) { query.sortBy = 'createdon'; query.isDescending = false; }
       if (category) query.department = category;
       if (q) query.searchTerm = q;
       const res = await blogApi.getPublishedPosts(query);
@@ -54,13 +58,17 @@ export default function BlogPage() {
       </PageHeader>
       <Section>
         <Container>
-          <FilterChips
-            label="Ministry"
-            className="mb-8"
-            value={category}
-            onChange={(v) => update({ category: v || null })}
-            options={[{ value: '', label: 'All' }, ...(departments.data ?? []).map((d) => ({ value: d.name, label: d.name }))]}
-          />
+          <div className="mb-8 grid grid-cols-1 gap-3 xs:grid-cols-2 sm:flex sm:justify-end">
+            <SelectField label="Ministry" value={category} onChange={(e) => update({ category: e.target.value || null })} wrapperClassName="sm:w-72">
+              <option value="">All ministries</option>
+              {(departments.data ?? []).map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
+              {!!category && !(departments.data ?? []).some((d) => d.name === category) && <option value={category}>{category}</option>}
+            </SelectField>
+            <SelectField label="Sort" value={oldest ? 'oldest' : 'latest'} onChange={(e) => update({ sort: e.target.value === 'oldest' ? 'oldest' : null })} wrapperClassName="sm:w-48">
+              <option value="latest">Latest first</option>
+              <option value="oldest">Oldest first</option>
+            </SelectField>
+          </div>
           {list.isLoading ? (
             <LoadingRegion label="Loading posts" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => <PreviewCardSkeleton key={i} />)}
@@ -71,7 +79,7 @@ export default function BlogPage() {
             <EmptyState
               title={filtered ? 'No posts match that search.' : 'New posts are on their way.'}
               description={filtered ? 'Try another word, or clear the filters.' : 'Check back soon for conference reports and teachings.'}
-              action={filtered ? <Button variant="secondary" onClick={() => update({ q: null, category: null })}>Clear filters</Button> : undefined}
+              action={filtered ? <Button variant="secondary" onClick={() => update({ q: null, category: null, sort: null })}>Clear filters</Button> : undefined}
             />
           ) : (
             <>

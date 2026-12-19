@@ -93,11 +93,11 @@
     },
     {
       "source": "/events/:slug",
-      "destination": "/spa.html"
+      "destination": "/api/share-page?kind=events&slug=:slug"
     },
     {
       "source": "/blog/:slug",
-      "destination": "/spa.html"
+      "destination": "/api/share-page?kind=blog&slug=:slug"
     },
     {
       "source": "/ministries/:slug",
