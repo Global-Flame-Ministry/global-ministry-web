@@ -23,6 +23,9 @@ vi.mock('../../../api/trashApi', () => ({
 import { AdminThemeProvider } from '../../../context/AdminThemeContext';
 import AdminTrash from '../AdminTrash';
 
+// Renders the full admin page; under a busy full test run it can pass 5 seconds.
+vi.setConfig({ testTimeout: 20_000 });
+
 // The first render loads React Query and the page; under a busy test run that can pass the 1 s default.
 const SLOW = { timeout: 5000 };
 

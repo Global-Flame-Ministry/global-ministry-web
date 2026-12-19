@@ -66,8 +66,8 @@ export default function GivePage() {
               <dl className="mt-5 divide-y divide-line border-y border-line">
                 <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:items-center">
                   <dt className="text-sm text-muted">Account number</dt>
-                  <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 text-2xl font-semibold tracking-[0.08em] text-ink tnum sm:text-3xl">{bank.accountNumber}</span>
+                  <dd className="flex flex-nowrap items-center gap-2 sm:gap-3">
+                    <span className="whitespace-nowrap text-[clamp(1.25rem,6.4vw,1.875rem)] font-semibold tracking-[0.06em] text-ink tnum">{bank.accountNumber}</span>
                     <button
                       type="button"
                       onClick={copyAccountNumber}
@@ -77,7 +77,7 @@ export default function GivePage() {
                     >
                       {copied ? <Check className="size-5 text-success" aria-hidden="true" /> : <Copy className="size-5" aria-hidden="true" />}
                     </button>
-                    <span aria-live="polite" className={copied ? 'text-sm font-medium text-success' : 'sr-only'}>{copied ? 'Copied' : ''}</span>
+                    <span aria-live="polite" className="sr-only">{copied ? 'Account number copied' : ''}</span>
                   </dd>
                 </div>
                 <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
