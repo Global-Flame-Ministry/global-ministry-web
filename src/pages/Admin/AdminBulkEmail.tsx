@@ -80,6 +80,8 @@ const AdminBulkEmail = () => {
 
   const [cancelTarget, setCancelTarget] = useState<BulkEmailResponseDto | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<BulkEmailResponseDto | 'page' | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -226,6 +228,29 @@ const AdminBulkEmail = () => {
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
+  // Finished = can be removed from the history (scheduled ones are cancelled instead).
+  const FINISHED = ['Sent', 'PartiallySent', 'Failed', 'Cancelled'];
+  const finishedOnPage = history.filter(e => FINISHED.includes(e.status));
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    const ids = deleteTarget === 'page' ? finishedOnPage.map(e => e.id) : [deleteTarget.id];
+    if (!ids.length) { setDeleteTarget(null); return; }
+    setIsDeleting(true);
+    try {
+      if (ids.length === 1) await bulkEmailApi.deleteRecord(ids[0]);
+      else await bulkEmailApi.deleteMany(ids);
+      setDeleteTarget(null);
+      toast.success(ids.length === 1 ? 'Email deleted' : `${ids.length} emails deleted`);
+      fetchHistory();
+      fetchStats();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not delete. Please try again.'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // ── RENDER ─────────────────────────────────────────────────────────────────
   return (
     <AdminPage>
@@ -235,6 +260,11 @@ const AdminBulkEmail = () => {
         onRefresh={() => { fetchHistory(); fetchStats(); }}
         refreshing={isLoadingHistory}
         primary={{ label: 'Compose', icon: Mail, onClick: () => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); } }}
+        actions={finishedOnPage.length > 1 ? (
+          <AdminButton variant="secondary" onClick={() => setDeleteTarget('page')}>
+            <Trash2 className="size-4" aria-hidden="true" />Delete finished on this page ({finishedOnPage.length})
+          </AdminButton>
+        ) : undefined}
       />
 
       <StatGrid>
@@ -275,7 +305,11 @@ const AdminBulkEmail = () => {
                 email.sentAt ? `Sent ${formatDate(email.sentAt)}` : email.scheduledAt ? `Scheduled for ${formatDate(email.scheduledAt)}` : formatDate(email.createdOn),
                 email.createdByName ? `By ${email.createdByName}` : null,
               ]}
-              actions={email.status === 'Scheduled' ? [{ label: 'Cancel', icon: Trash2, onClick: () => setCancelTarget(email), tone: 'danger', ariaLabel: `Cancel the scheduled email ${email.subject}` }] : undefined}
+              actions={email.status === 'Scheduled'
+                ? [{ label: 'Cancel', icon: XCircle, onClick: () => setCancelTarget(email), tone: 'danger', ariaLabel: `Cancel the scheduled email ${email.subject}` }]
+                : FINISHED.includes(email.status)
+                  ? [{ label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(email), tone: 'danger', ariaLabel: `Delete the email ${email.subject} from the history` }]
+                  : undefined}
             >
               {!!email.errorMessage && (
                 <p className="mt-2 flex items-start gap-1.5 text-sm text-danger"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{email.errorMessage}</p>
@@ -404,6 +438,10 @@ const AdminBulkEmail = () => {
                 <p className={`text-xs mt-1 ${t.label}`}>
                   Uploaded image will appear above your message in the email.
                 </p>
+                <p className={`text-xs mt-2 ${t.label}`}>
+                  Tip: Gmail puts emails that look like adverts in the Promotions tab. A short personal letter,
+                  without a picture, is the most likely to reach people’s main inbox.
+                </p>
               </div>
 
               {/* Schedule toggle */}
@@ -431,6 +469,18 @@ const AdminBulkEmail = () => {
 
       {/* ── CANCEL CONFIRM MODAL ────────────────────────────────────────── */}
       <ConfirmDialog
+        open={!!deleteTarget}
+        title={deleteTarget === 'page' ? `Delete ${finishedOnPage.length} emails?` : 'Delete this email?'}
+        message={deleteTarget === 'page'
+          ? <>The {finishedOnPage.length} sent, failed or cancelled emails on this page will be removed from the history. This can’t be undone. Emails already delivered stay in people’s inboxes.</>
+          : <>“{deleteTarget?.subject}” will be removed from the history. This can’t be undone. If it was sent, it stays in people’s inboxes.</>}
+        confirmLabel="Delete"
+        busy={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
         open={!!cancelTarget}
         title="Cancel this scheduled email?"
         message={<>“{cancelTarget?.subject}” will be cancelled and not sent.</>}
@@ -457,60 +507,26 @@ const AdminBulkEmail = () => {
 
             <div className="p-6 max-h-[70vh] overflow-y-auto space-y-4">
 
-              {/* Simulated email: same layout and colours as BulkEmailService.BuildHtmlTemplate on the API.
-                  Fixed light colours on purpose, because that is how the email arrives. */}
-              <div style={{ background: EMAIL.page, padding: 16, borderRadius: 8, fontFamily: EMAIL.fonts }}>
-                <div style={{ background: EMAIL.card, border: `1px solid ${EMAIL.line}`, borderRadius: 12, overflow: 'hidden' }}>
-                  <div style={{ background: EMAIL.night, padding: '20px 28px', display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <img
-                      src="https://res.cloudinary.com/dveeb0yop/image/upload/v1777117674/flames_hmyf0q.jpg"
-                      alt=""
-                      style={{ width: 36, height: 36, borderRadius: 8, display: 'block' }}
-                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                    />
-                    <div>
-                      <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: EMAIL.onNight }}>Global Flame Ministry</p>
-                      <p style={{ margin: '2px 0 0', fontSize: 12, color: EMAIL.onNightMuted }}>Raising a people of power who will manifest the kingdom</p>
-                    </div>
-                  </div>
-                  <div style={{ height: 3, background: EMAIL.gold }} />
-
-                  <div style={{ padding: '28px 28px 16px' }}>
-                    <p style={{ margin: 0, fontSize: 22, lineHeight: 1.3, fontWeight: 600, color: EMAIL.ink }}>
-                      {form.subject || '(No subject yet)'}
-                    </p>
-                  </div>
-
-                  {!!form.imageUrl && (
-                    <div style={{ padding: '0 28px 8px' }}>
-                      <img
-                        src={form.imageUrl}
-                        alt=""
-                        style={{ width: '100%', display: 'block', borderRadius: 8 }}
-                        onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                      />
-                    </div>
-                  )}
-
-                  <div style={{ padding: '12px 28px 4px', fontSize: 15, lineHeight: 1.6, color: EMAIL.body }}>
-                    <p style={{ margin: '0 0 14px' }}>Dear [First name],</p>
-                    {(form.htmlBody.trim() ? form.htmlBody.trim().split(/\n[ \t]*\n+/) : ['(No message yet)']).map((para, i) => (
-                      <p key={i} style={{ margin: '0 0 14px', whiteSpace: 'pre-line' }}>{para.trim()}</p>
-                    ))}
-                    <p style={{ margin: '20px 0 0' }}>With love,<br /><span style={{ color: EMAIL.ink, fontWeight: 600 }}>Global Flame Ministry</span></p>
-                  </div>
-
-                  <div style={{ padding: '22px 28px 28px' }}>
-                    <span style={{ display: 'inline-block', background: EMAIL.plum, color: EMAIL.card, padding: '10px 18px', borderRadius: 8, fontSize: 14, fontWeight: 600 }}>
-                      Visit our website
-                    </span>
-                  </div>
-
-                  <div style={{ padding: '16px 28px 22px', borderTop: `1px solid ${EMAIL.line}`, fontSize: 12, lineHeight: 1.5, color: EMAIL.muted }}>
-                    <p style={{ margin: '0 0 4px' }}>You are receiving this email because you are a registered member of Global Flame Ministry.</p>
-                    <p style={{ margin: 0 }}>© {new Date().getFullYear()} Global Flame Ministry · globalflameministry.org</p>
-                  </div>
-                </div>
+              {/* Simulated email: the same plain letter as BulkEmailService.BuildHtmlTemplate on the API
+                  (EmailLayout.RenderLetter). Fixed light colours on purpose, because that is how it arrives. */}
+              <div style={{ background: EMAIL.card, border: `1px solid ${EMAIL.line}`, borderRadius: 8, padding: '24px 20px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: 16, lineHeight: 1.6, color: EMAIL.ink }}>
+                <p style={{ margin: '0 0 12px', fontSize: 13, color: EMAIL.muted }}>Subject: {form.subject || '(No subject yet)'}</p>
+                {!!form.imageUrl && (
+                  <img
+                    src={form.imageUrl}
+                    alt=""
+                    style={{ width: '100%', maxWidth: 520, display: 'block', borderRadius: 6, margin: '0 0 16px' }}
+                    onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                  />
+                )}
+                <p style={{ margin: '0 0 16px', color: EMAIL.body }}>Dear [First name],</p>
+                {(form.htmlBody.trim() ? form.htmlBody.trim().split(/\n[ \t]*\n+/) : ['(No message yet)']).map((para, i) => (
+                  <p key={i} style={{ margin: '0 0 16px', whiteSpace: 'pre-line', color: EMAIL.body }}>{para.trim()}</p>
+                ))}
+                <p style={{ margin: '0 0 16px', color: EMAIL.body }}>With love,<br />Global Flame Ministry</p>
+                <p style={{ margin: '28px 0 0', fontSize: 13, lineHeight: 1.5, color: EMAIL.muted }}>
+                  Global Flame Ministry · Zarmaganda, Diye, Off Rayfield Road, Jos, Plateau State, Nigeria · globalflameministry.org
+                </p>
               </div>
             </div>
 
