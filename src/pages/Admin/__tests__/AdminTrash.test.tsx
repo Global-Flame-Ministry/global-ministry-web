@@ -4,6 +4,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const restore = vi.fn(async () => ({ data: { isSuccess: true, data: null } }));
 const deleteForever = vi.fn(async () => ({ data: { isSuccess: true, data: null } }));
+// Recently deleted is for the main admin, who sees Restore and Delete forever.
+vi.mock('../../../context/useAuthContext', () => ({
+  useAuth: () => ({ isMainAdmin: true, isAdmin: true, isAuthenticated: true, authReady: true, user: null }),
+}));
+
 vi.mock('../../../api/trashApi', () => ({
   trashApi: {
     list: vi.fn(async () => ({

@@ -29,6 +29,14 @@ export const adminApi = {
   assignRole: (userId: string, role: string) =>
     api.post<ApiResponse<null>>('/api/admin/users/assign-role', { userId, role }),
 
+  // Main admin only: take admin rights away from another admin.
+  removeAdmin: (userId: string) =>
+    api.post<ApiResponse<null>>('/api/admin/users/remove-admin', { userId }),
+
+  // Main admin only: hand the main admin role to another account (needs the current password).
+  transferMainAdmin: (userId: string, currentPassword: string) =>
+    api.post<ApiResponse<null>>('/api/admin/users/transfer-main-admin', { userId, currentPassword }),
+
   // ── DASHBOARD ──────────────────────────────────────────────────────────────
   getDashboardStats: () =>
     api.get<ApiResponse<DashboardStatsDto>>('/api/admin/dashboard'),

@@ -13,7 +13,7 @@ import { responsive } from '../utils/responsiveImage';
 import { cn } from './ui/cn';
 import { queryClient } from '../queryClient';
 
-type Item = { icon: ReactNode; label: string; route: string };
+type Item = { icon: ReactNode; label: string; route: string; mainAdminOnly?: boolean };
 const I = { size: 18, 'aria-hidden': true } as const;
 
 const NAV: { heading: string; items: Item[] }[] = [
@@ -21,7 +21,7 @@ const NAV: { heading: string; items: Item[] }[] = [
   {
     heading: 'People',
     items: [
-      { icon: <Users {...I} />, label: 'Users', route: '/admin/users' },
+      { icon: <Users {...I} />, label: 'Users', route: '/admin/users', mainAdminOnly: true },
       { icon: <MessageSquare {...I} />, label: 'Messages', route: '/admin/contacts' },
       { icon: <HandHeart {...I} />, label: 'Prayer requests', route: '/admin/prayer-requests' },
       { icon: <HeartHandshake {...I} />, label: 'Counselling', route: '/admin/counselling' },
@@ -47,7 +47,7 @@ const NAV: { heading: string; items: Item[] }[] = [
       { icon: <Mail {...I} />, label: 'Bulk email', route: '/admin/bulk-email' },
     ],
   },
-  { heading: 'Housekeeping', items: [{ icon: <Trash2 {...I} />, label: 'Recently deleted', route: '/admin/trash' }] },
+  { heading: 'Housekeeping', items: [{ icon: <Trash2 {...I} />, label: 'Recently deleted', route: '/admin/trash', mainAdminOnly: true }] },
 ];
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
@@ -64,7 +64,10 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
 
 const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
-  const { logout } = useAuth();
+  const { logout, isMainAdmin } = useAuth();
+  const nav = NAV
+    .map((g) => ({ ...g, items: g.items.filter((i) => isMainAdmin || !i.mainAdminOnly) }))
+    .filter((g) => g.items.length > 0);
   const { isDark, toggleTheme } = useAdminTheme();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -119,7 +122,7 @@ const AdminLayoutInner = ({ children }: { children: ReactNode }) => {
         </div>
 
         <nav aria-label="Admin sections" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
-          {NAV.map((group) => (
+          {nav.map((group) => (
             <div key={group.heading} className="mb-5 last:mb-0">
               <p className={cn('mb-1.5 px-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted', collapsed && 'lg:sr-only')}>
                 {group.heading}

@@ -16,6 +16,7 @@ import {
 } from '../../components/admin/AdminUI';
 import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';
 import { Switch } from '../../components/ui/Switch';
+import { useAuth } from '../../context/useAuthContext';
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const TARGET_GROUPS = ['All', 'Ministry', 'Youth', 'Custom'] as const;
@@ -44,6 +45,7 @@ const EMAIL = {
 } as const;
 
 const AdminBulkEmail = () => {
+  const { isMainAdmin } = useAuth();
 
   // ── THEME ──────────────────────────────────────────────────────────────────
   const t = {
@@ -260,7 +262,7 @@ const AdminBulkEmail = () => {
         onRefresh={() => { fetchHistory(); fetchStats(); }}
         refreshing={isLoadingHistory}
         primary={{ label: 'Compose', icon: Mail, onClick: () => { setShowCompose(true); setForm(emptyForm()); setIsScheduled(false); } }}
-        actions={finishedOnPage.length > 1 ? (
+        actions={isMainAdmin && finishedOnPage.length > 1 ? (
           <AdminButton variant="secondary" onClick={() => setDeleteTarget('page')}>
             <Trash2 className="size-4" aria-hidden="true" />Delete finished on this page ({finishedOnPage.length})
           </AdminButton>

@@ -12,10 +12,14 @@ import {
 } from '../../components/admin/AdminUI';
 import { FileText, Star } from 'lucide-react';
 import { cldUrl } from '../../utils/cloudinary';
+import { useAuth } from '../../context/useAuthContext';
 
 
 
 const AdminBlog: React.FC = () => {
+  const { isMainAdmin, user: me } = useAuth();
+  // Other admins can only keep working on their own unpublished drafts.
+  const canChange = (p: BlogPostResponseDto) => isMainAdmin || (!p.isPublished && p.authorId === me?.id);
   const [posts, setPosts] = useState<BlogPostResponseDto[]>([]);
   const [pageNumber, setPageNumber] = useState(1);
   const pageSize = 10;
@@ -116,7 +120,7 @@ const AdminBlog: React.FC = () => {
               key={post.id}
               media={<RowThumb src={post.coverImageUrl ? cldUrl(post.coverImageUrl, { width: 160, height: 160, crop: 'fill' }) : null} icon={FileText} />}
               title={post.title}
-              onOpen={() => setEditorPost(post)}
+              onOpen={canChange(post) ? () => setEditorPost(post) : undefined}
               tags={
                 <>
                   <StatusTag tone={post.isPublished ? 'success' : 'neutral'}>{post.isPublished ? 'Published' : 'Draft'}</StatusTag>
@@ -127,8 +131,8 @@ const AdminBlog: React.FC = () => {
               }
               meta={[formatDate(post.createdOn, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })]}
               actions={[
-                { label: post.isPublished ? 'Unpublish' : 'Publish', icon: post.isPublished ? EyeOff : Eye, onClick: () => togglePublish(post), ariaLabel: `${post.isPublished ? 'Unpublish' : 'Publish'} ${post.title}` },
-                { label: 'Edit', icon: Pencil, onClick: () => setEditorPost(post), ariaLabel: `Edit ${post.title}` },
+                { label: post.isPublished ? 'Unpublish' : 'Publish', icon: post.isPublished ? EyeOff : Eye, onClick: () => togglePublish(post), ariaLabel: `${post.isPublished ? 'Unpublish' : 'Publish'} ${post.title}`, mainAdminOnly: !canChange(post) },
+                { label: 'Edit', icon: Pencil, onClick: () => setEditorPost(post), ariaLabel: `Edit ${post.title}`, mainAdminOnly: !canChange(post) },
                 { label: 'Delete', icon: Trash2, onClick: () => setDeleteTarget(post), tone: 'danger', ariaLabel: `Delete ${post.title}` },
               ]}
             />

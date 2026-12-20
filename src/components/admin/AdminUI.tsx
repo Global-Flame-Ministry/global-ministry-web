@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { cn } from '../ui/cn';
+import { useAuth } from '../../context/useAuthContext';
 
 /*
  * Shared building blocks for every admin page, so all of them read the same way on a phone and on
@@ -228,7 +229,16 @@ export type RowAction = {
   /** Longer name for screen readers, e.g. "Edit Youth Camp". */
   ariaLabel?: string;
   disabled?: boolean;
+  /**
+   * Only the main admin sees this action. When not set, edit-type actions (Edit, Delete, Restore,
+   * Publish/Unpublish, Hide/Show, Feature, Up/Down, Write-up, Cancel) count as main-admin only;
+   * status actions like "Mark as Read" or "Approve" are for every admin.
+   */
+  mainAdminOnly?: boolean;
 };
+
+const MAIN_ADMIN_ACTION = /^(edit|delete|remove|restore|publish|unpublish|hide|show|feature|unfeature|up|down|move|write-up|cancel|pin|unpin)\b/i;
+const isMainAdminAction = (a: RowAction) => a.mainAdminOnly ?? MAIN_ADMIN_ACTION.test(a.label);
 
 type ItemProps = {
   /** Picture on the left (thumbnail, avatar or icon). */
@@ -252,6 +262,9 @@ type ItemProps = {
  * buttons: along the bottom of the card on phones, on the right on computers.
  */
 export function AdminListItem({ media, title, tags, meta, children, actions, onOpen, selected, className }: ItemProps) {
+  const { isMainAdmin } = useAuth();
+  actions = actions?.filter((a) => isMainAdmin || !isMainAdminAction(a));
+  if (actions && actions.length === 0) actions = undefined;
   const body = (
     <>
       {!!media && <div className="shrink-0">{media}</div>}
