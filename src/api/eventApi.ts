@@ -34,6 +34,8 @@ export interface CreateEventDto {
   conferenceTheme?: string;
   anchorScripture?: string;
   anchorScriptureReference?: string;
+  /** Email members about this event (once). Off unless the admin ticks it. */
+  notifyMembers?: boolean;
 }
 
 export interface UpdateEventDto {
@@ -52,6 +54,8 @@ export interface UpdateEventDto {
   conferenceTheme?: string;
   anchorScripture?: string;
   anchorScriptureReference?: string;
+  /** Email members about this event (once). Off unless the admin ticks it. */
+  notifyMembers?: boolean;
 }
 
 export interface RegisterForEventDto {

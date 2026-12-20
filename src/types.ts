@@ -395,6 +395,8 @@ export interface CreateBlogPostDto {
   eventEndsAt?: string | null;
   videoUrl?: string;
   blocks: CreateBlogBlockDto[];
+  /** Email members about this when saved (published). Off unless the admin ticks it. */
+  notifyMembers?: boolean;
 }
 
 export type UpdateBlogPostDto = CreateBlogPostDto;
@@ -453,6 +455,8 @@ export interface CreateBookDto {
   currency: string;
   isFeatured: boolean;
   isPublished: boolean;
+  /** Email members about this when saved (published). Off unless the admin ticks it. */
+  notifyMembers?: boolean;
 }
 
 export interface UpdateBookDto {
@@ -466,6 +470,8 @@ export interface UpdateBookDto {
   currency: string;
   isFeatured: boolean;
   isPublished: boolean;
+  /** Email members about this when saved (published). Off unless the admin ticks it. */
+  notifyMembers?: boolean;
 }
 
 // TEAM MEMBER 
@@ -544,6 +550,13 @@ export interface DashboardStatsDto {
 }
 
 // BULK EMAIL 
+/** A registered member the admin can pick for a custom email. */
+export interface BulkEmailRecipientOption {
+  email: string;
+  name: string;
+  module?: string | null;
+}
+
 export interface SendBulkEmailDto {
   subject: string;
   imageUrl?: string;

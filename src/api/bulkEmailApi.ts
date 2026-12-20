@@ -5,6 +5,7 @@ import type {
   SendBulkEmailDto,
   BulkEmailResponseDto,
   BulkEmailStatsDto,
+  BulkEmailRecipientOption,
 } from '../types';
 
 export const bulkEmailApi = {
@@ -37,6 +38,10 @@ export const bulkEmailApi = {
   getStats: () =>
     api.get<ApiResponse<BulkEmailStatsDto>>(
       '/api/admin/bulk-email/stats'),
+
+  // GET /api/admin/bulk-email/recipients: registered members to pick for a custom email (main admin)
+  getRecipients: () =>
+    api.get<ApiResponse<BulkEmailRecipientOption[]>>('/api/admin/bulk-email/recipients'),
 
   // DELETE /api/admin/bulk-email/{id}/record: remove a finished email from the history
   deleteRecord: (id: number) =>

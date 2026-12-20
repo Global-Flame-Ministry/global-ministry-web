@@ -7,6 +7,7 @@ import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 import { Switch } from '../../components/ui/Switch';
+import { NotifyMembersSwitch } from '../../components/admin/NotifyMembersSwitch';
 import { AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, StatusTag } from '../../components/admin/AdminUI';
 
 const emptyForm = (): CreateBookDto => ({
@@ -253,6 +254,12 @@ const AdminBooks = () => {
               <Switch checked={form.isFeatured} onToggle={() => setForm(p => ({ ...p, isFeatured: !p.isFeatured }))}><Star className="w-4 h-4 text-plum" /> Featured book</Switch>
 
               <Switch checked={form.isPublished} onToggle={() => setForm(p => ({ ...p, isPublished: !p.isPublished }))}>{form.isPublished ? 'Published — visible on website' : 'Draft — hidden from website'}</Switch>
+
+              <NotifyMembersSwitch
+                checked={!!form.notifyMembers}
+                onToggle={() => setForm(p => ({ ...p, notifyMembers: !p.notifyMembers }))}
+                note="Only when the book is published."
+              />
             </div>
 
       </AdminDialog>

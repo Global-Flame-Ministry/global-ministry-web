@@ -17,6 +17,9 @@ import {
 import { formatDate as lagosFormatDate, fromLagosInputValue, lagosInputNow } from '../../utils/dates';
 import { Switch } from '../../components/ui/Switch';
 import { useAuth } from '../../context/useAuthContext';
+import { useQuery } from '@tanstack/react-query';
+import { RecipientPicker } from '../../components/admin/RecipientPicker';
+import { splitEmails } from '../../components/admin/recipientEmails';
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const TARGET_GROUPS = ['All', 'Ministry', 'Youth', 'Custom'] as const;
@@ -87,6 +90,15 @@ const AdminBulkEmail = () => {
 
   const [previewOpen, setPreviewOpen] = useState(false);
 
+  // Registered members for the custom-email picker: main admin only (it lists every address).
+  const pickingCustom = showCompose && form.targetGroup === 'Custom' && isMainAdmin;
+  const recipients = useQuery({
+    queryKey: ['admin', 'bulk-email', 'recipients'],
+    queryFn: async () => (await bulkEmailApi.getRecipients()).data.data ?? [],
+    enabled: pickingCustom,
+    staleTime: 5 * 60_000,
+  });
+
   // ── FETCH ──────────────────────────────────────────────────────────────────
   const fetchHistory = useCallback(async () => {
     setIsLoadingHistory(true);
@@ -144,7 +156,7 @@ const AdminBulkEmail = () => {
         toast.error('Please enter at least one email address');
         return;
       }
-      const rawEmails = form.customEmails.split(',').map(e => e.trim()).filter(Boolean);
+      const rawEmails = splitEmails(form.customEmails);
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       const invalid = rawEmails.filter(e => !emailRegex.test(e));
       if (invalid.length > 0) {
@@ -328,7 +340,7 @@ const AdminBulkEmail = () => {
         open={showCompose}
         onClose={() => setShowCompose(false)}
         title="Compose an email"
-        size="lg"
+        size="tall"
         footer={
           <>
             <AdminButton variant="secondary" onClick={() => setShowCompose(false)}>Cancel</AdminButton>
@@ -389,19 +401,14 @@ const AdminBulkEmail = () => {
 
               {/* Custom emails */}
               {form.targetGroup === 'Custom' && (
-                <div>
-                  <label className={`text-xs font-bold   mb-1.5 block ${t.label}`}>
-                    Email Addresses *
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.customEmails}
-                    onChange={e => setForm(p => ({ ...p, customEmails: e.target.value }))}
-                    placeholder="john@example.com, jane@example.com"
-                    className={`w-full px-4 py-3 border rounded-lg text-sm outline-none resize-none ${t.modalInput}`}
-                  />
-                  <p className={`text-xs mt-1 ${t.label}`}>Separate multiple emails with commas</p>
-                </div>
+                <RecipientPicker
+                  value={form.customEmails ?? ''}
+                  onChange={next => setForm(p => ({ ...p, customEmails: next }))}
+                  members={isMainAdmin ? recipients.data : undefined}
+                  loading={!!isMainAdmin && recipients.isLoading}
+                  error={!!isMainAdmin && recipients.isError}
+                  inputClassName={t.modalInput}
+                />
               )}
 
               {/* Message body */}
@@ -413,7 +420,7 @@ const AdminBulkEmail = () => {
                   </span>
                 </div>
                 <textarea
-                  rows={8}
+                  rows={10}
                   value={form.htmlBody}
                   onChange={e => {
                     setForm(p => ({ ...p, htmlBody: e.target.value }));
