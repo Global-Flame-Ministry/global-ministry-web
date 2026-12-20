@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Users, Trash2, ShieldCheck } from 'lucide-react';
+import { Users, Trash2, ShieldCheck, ShieldOff, Crown } from 'lucide-react';
+import { useAuth } from '../../context/useAuthContext';
 import { adminApi } from '../../api/adminApi';
 import type { UserDto } from '../../types';
 import toast from 'react-hot-toast';
@@ -7,8 +8,9 @@ import { formatDate } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 import {
   AdminButton, AdminDrawer, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage, AdminToolbar,
-  ConfirmDialog, DetailField, StatusTag,
+  AdminDialog, ConfirmDialog, DetailField, StatusTag,
 } from '../../components/admin/AdminUI';
+import { TextField } from '../../components/ui/Field';
 
 const ROLES = ['Admin', 'Member', 'YouthMember'];
 
@@ -21,6 +23,12 @@ const AdminUsers = () => {
   const [deleteTarget, setDeleteTarget] = useState<UserDto | null>(null);
   const [isDeleting, setIsDeleting]     = useState(false);
   const [assigningRole, setAssigningRole] = useState(false);
+  const { user: me, logout } = useAuth();
+  const [removeTarget, setRemoveTarget] = useState<UserDto | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [handOverTarget, setHandOverTarget] = useState<UserDto | null>(null);
+  const [handOverPassword, setHandOverPassword] = useState('');
+  const [isHandingOver, setIsHandingOver] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
@@ -48,6 +56,40 @@ const AdminUsers = () => {
     finally { setAssigningRole(false); }
   };
 
+  const refreshAndReselect = async (userId: string) => {
+    const res = await adminApi.getUsers({ pageSize: 100 });
+    if (res.data.isSuccess && res.data.data) {
+      setUsers(res.data.data);
+      setSelected(res.data.data.find(u => u.id === userId) ?? null);
+    }
+  };
+
+  const handleRemoveAdmin = async () => {
+    if (!removeTarget) return;
+    setIsRemoving(true);
+    try {
+      await adminApi.removeAdmin(removeTarget.id);
+      toast.success(`${removeTarget.fullName} is no longer an admin`);
+      const id = removeTarget.id;
+      setRemoveTarget(null);
+      await refreshAndReselect(id);
+    } catch (err) { toast.error(getErrorMessage(err, 'Could not remove admin rights')); }
+    finally { setIsRemoving(false); }
+  };
+
+  const handleHandOver = async () => {
+    if (!handOverTarget || !handOverPassword) return;
+    setIsHandingOver(true);
+    try {
+      await adminApi.transferMainAdmin(handOverTarget.id, handOverPassword);
+      toast.success(`${handOverTarget.fullName} is now the main admin. Please sign in again.`);
+      setHandOverTarget(null);
+      setHandOverPassword('');
+      logout();
+    } catch (err) { toast.error(getErrorMessage(err, 'Could not hand over the main admin role')); }
+    finally { setIsHandingOver(false); }
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
@@ -61,7 +103,9 @@ const AdminUsers = () => {
     finally { setIsDeleting(false); }
   };
 
-  const ROLE_LABEL: Record<string, string> = { Admin: 'Admin', Member: 'Member', YouthMember: 'Youth member' };
+  const ROLE_LABEL: Record<string, string> = { SuperAdmin: 'Main admin', Admin: 'Admin', Member: 'Member', YouthMember: 'Youth member' };
+  const isMain = (u: UserDto) => u.roles.includes('SuperAdmin');
+  const isAdminUser = (u: UserDto) => u.roles.includes('Admin');
   const initials = (u: UserDto) => `${u.firstName?.[0] ?? ''}${u.lastName?.[0] ?? ''}`.toUpperCase() || '?';
 
   return (
@@ -90,7 +134,7 @@ const AdminUsers = () => {
               title={u.fullName}
               tags={
                 <>
-                  {u.roles.map((r) => <StatusTag key={r} tone={r === 'Admin' ? 'accent' : r === 'YouthMember' ? 'warning' : 'neutral'}>{ROLE_LABEL[r] ?? r}</StatusTag>)}
+                  {u.roles.map((r) => <StatusTag key={r} tone={r === 'SuperAdmin' ? 'success' : r === 'Admin' ? 'accent' : r === 'YouthMember' ? 'warning' : 'neutral'}>{ROLE_LABEL[r] ?? r}</StatusTag>)}
                   <StatusTag tone={u.emailConfirmed ? 'success' : 'neutral'}>{u.emailConfirmed ? 'Email confirmed' : 'Email not confirmed'}</StatusTag>
                 </>
               }
@@ -104,12 +148,12 @@ const AdminUsers = () => {
         open={!!selected}
         onClose={() => setSelected(null)}
         title={selected?.fullName ?? ''}
-        subtitle={selected?.roles.map((r) => <StatusTag key={r} tone={r === 'Admin' ? 'accent' : 'neutral'}>{ROLE_LABEL[r] ?? r}</StatusTag>)}
-        footer={
-          <AdminButton variant="secondary" onClick={() => selected && setDeleteTarget(selected)} className="text-danger hover:border-danger hover:text-danger">
+        subtitle={selected?.roles.map((r) => <StatusTag key={r} tone={r === 'SuperAdmin' ? 'success' : r === 'Admin' ? 'accent' : 'neutral'}>{ROLE_LABEL[r] ?? r}</StatusTag>)}
+        footer={selected && !isMain(selected) && selected.id !== me?.id ? (
+          <AdminButton variant="secondary" onClick={() => setDeleteTarget(selected)} className="text-danger hover:border-danger hover:text-danger">
             <Trash2 className="size-4" aria-hidden="true" /> Delete user
           </AdminButton>
-        }
+        ) : undefined}
       >
         {!!selected && (
           <>
@@ -138,9 +182,72 @@ const AdminUsers = () => {
               </div>
               <p className="mt-3 text-sm text-muted">Choosing a role replaces the current one.</p>
             </div>
+
+            <div className="rounded-lg border border-line bg-surface px-4 py-4">
+              <p className="flex items-center gap-2 text-sm font-semibold text-muted"><Crown className="size-4" aria-hidden="true" />Admin rights</p>
+              {isMain(selected) ? (
+                <p className="mt-2 text-sm text-body">
+                  {selected.id === me?.id ? 'You are the main admin.' : 'This is the main admin.'} The main admin can edit and delete
+                  anything, manage users and admins, and use Recently deleted.
+                </p>
+              ) : isAdminUser(selected) ? (
+                <>
+                  <p className="mt-2 text-sm text-body">An admin can add new content and mark messages and requests, but can’t edit or delete.</p>
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <AdminButton variant="secondary" onClick={() => setRemoveTarget(selected)} className="text-danger hover:border-danger hover:text-danger">
+                      <ShieldOff className="size-4" aria-hidden="true" />Remove admin rights
+                    </AdminButton>
+                    {!!selected.emailConfirmed && (
+                      <AdminButton variant="secondary" onClick={() => { setHandOverPassword(''); setHandOverTarget(selected); }}>
+                        <Crown className="size-4" aria-hidden="true" />Make main admin
+                      </AdminButton>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-body">Not an admin. Choose “Admin” above to let them add content.</p>
+              )}
+            </div>
           </>
         )}
       </AdminDrawer>
+
+      <ConfirmDialog
+        open={!!removeTarget}
+        title="Remove admin rights?"
+        message={<><strong>{removeTarget?.fullName}</strong> will no longer be able to open the admin area. They are signed out of it straight away. Their account stays.</>}
+        confirmLabel="Remove admin rights"
+        busy={isRemoving}
+        onConfirm={handleRemoveAdmin}
+        onCancel={() => setRemoveTarget(null)}
+      />
+
+      <AdminDialog
+        open={!!handOverTarget}
+        onClose={() => { if (!isHandingOver) { setHandOverTarget(null); setHandOverPassword(''); } }}
+        title="Make main admin"
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => { setHandOverTarget(null); setHandOverPassword(''); }} disabled={isHandingOver}>Cancel</AdminButton>
+            <AdminButton onClick={handleHandOver} disabled={!handOverPassword || isHandingOver}>
+              <Crown className="size-4" aria-hidden="true" />{isHandingOver ? 'Handing over…' : 'Hand over the main admin role'}
+            </AdminButton>
+          </>
+        }
+      >
+        <p className="text-body">
+          <strong>{handOverTarget?.fullName}</strong> will become the main admin. You stay an admin, but you will no longer be able
+          to edit, delete, or manage users. Only the new main admin can hand the role back.
+        </p>
+        <p className="text-body">You will be signed out, so you can sign in again with your new rights.</p>
+        <TextField
+          label="Your password, to confirm"
+          type="password"
+          autoComplete="current-password"
+          value={handOverPassword}
+          onChange={(e) => setHandOverPassword(e.target.value)}
+        />
+      </AdminDialog>
 
       <ConfirmDialog
         open={!!deleteTarget}

@@ -70,6 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const isAdmin = user?.roles?.includes('Admin') ?? false;
+  const isMainAdmin = user?.roles?.includes('SuperAdmin') ?? false;
   const isYouthMember = user?.roles?.includes('YouthMember') ?? false;
 
   return (
@@ -78,6 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAuthenticated: !!user,
       authReady,
       isAdmin,
+      isMainAdmin,
       isYouthMember,
       login,
       logout

@@ -47,6 +47,7 @@ export function getErrorMessage(err: unknown, fallback = 'Something went wrong. 
     if (text) return text;
   }
   if (e?.response?.status === 429) return 'Too many attempts. Please wait a moment and try again.';
+  if (e?.response?.status === 403) return 'Only the main admin can do this.';
   if (e && !e.response && e.message === 'Network Error') return 'Cannot reach the server. Check your connection and try again.';
   return fallback;
 }

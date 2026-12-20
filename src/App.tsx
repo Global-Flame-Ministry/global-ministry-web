@@ -9,6 +9,7 @@ import Footer from './components/layout/Footer';
 import TopProgressBar from './components/TopProgressBar';
 import Home              from './pages/Home';
 import ErrorBoundary from './components/ErrorBoundary';
+import MainAdminOnly from './components/guards/MainAdminOnly';
 
 // CQ-001: every page except Home is its own chunk, loaded when first visited.
 
@@ -248,11 +249,11 @@ const App: React.FC = () => {
               <Route path="testimonies"
                 element={<AdminLayout><AdminTestimonies /></AdminLayout>} />
               <Route path="users"
-                element={<AdminLayout><AdminUsers /></AdminLayout>} />
+                element={<AdminLayout><MainAdminOnly><AdminUsers /></MainAdminOnly></AdminLayout>} />
               <Route path="donations"
                 element={<AdminLayout><AdminDonations /></AdminLayout>} />
               <Route path="trash"
-                element={<AdminLayout><AdminTrash /></AdminLayout>} />
+                element={<AdminLayout><MainAdminOnly><AdminTrash /></MainAdminOnly></AdminLayout>} />
               <Route path="books"
                 element={<AdminLayout><AdminBooks /></AdminLayout>} />
               <Route path="bulk-email"

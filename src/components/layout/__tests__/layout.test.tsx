@@ -11,7 +11,7 @@ import Footer from '../Footer';
 afterEach(cleanup);
 
 const auth = (over: Partial<AuthContextType> = {}): AuthContextType => ({
-  user: null, isAuthenticated: false, authReady: true, isAdmin: false, isYouthMember: false,
+  user: null, isAuthenticated: false, authReady: true, isAdmin: false, isMainAdmin: false, isYouthMember: false,
   login: vi.fn(), logout: vi.fn(), ...over,
 });
 

@@ -10,6 +10,8 @@ export interface AuthContextType {
   /** False while a stored session is still being restored on page load. */
   authReady: boolean;
   isAdmin: boolean;
+  /** The main admin (SuperAdmin): edit, delete, users, roles, Recently deleted. */
+  isMainAdmin: boolean;
   isYouthMember: boolean;
   login: (user: NewUserDto) => void;
   logout: () => void;
