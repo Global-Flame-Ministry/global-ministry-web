@@ -38,7 +38,15 @@ export const bulkEmailApi = {
     api.get<ApiResponse<BulkEmailStatsDto>>(
       '/api/admin/bulk-email/stats'),
 
-  // DELETE /api/admin/bulk-email/{id}
+  // DELETE /api/admin/bulk-email/{id}/record: remove a finished email from the history
+  deleteRecord: (id: number) =>
+    api.delete(`/api/admin/bulk-email/${id}/record`),
+
+  // POST /api/admin/bulk-email/history/delete: remove several finished emails
+  deleteMany: (ids: number[]) =>
+    api.post<ApiResponse<{ deleted: number; skipped: number[] }>>('/api/admin/bulk-email/history/delete', { ids }),
+
+  // DELETE /api/admin/bulk-email/{id}: cancels a scheduled email
   cancel: (id: number) =>
     api.delete<ApiResponse<null>>(
       `/api/admin/bulk-email/${id}`),
