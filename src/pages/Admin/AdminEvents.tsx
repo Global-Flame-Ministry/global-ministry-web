@@ -9,6 +9,7 @@ import ImageUpload from '../../components/ImageUpload';
 import { formatDate as lagosFormatDate, toLagosInputValue, fromLagosInputValue } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/apiError';
 import { Switch } from '../../components/ui/Switch';
+import { NotifyMembersSwitch } from '../../components/admin/NotifyMembersSwitch';
 import {
   AdminButton, AdminDialog, AdminEmpty, AdminHeader, AdminList, AdminListItem, AdminListSkeleton, AdminPage,
   AdminPager, AdminToolbar, ConfirmDialog, FilterSelect, RowThumb, StatusTag,
@@ -166,6 +167,7 @@ const AdminEvents = () => {
           conferenceTheme:          sanitized.conferenceTheme,
           anchorScripture:          sanitized.anchorScripture,
           anchorScriptureReference: sanitized.anchorScriptureReference,
+          notifyMembers:            !!form.notifyMembers,
         };
         const res = await eventApi.update(editing.id, updateDto);
         if (res.data.isSuccess) { toast.success('Event updated'); setShowForm(false); fetchEvents(); }
@@ -381,6 +383,12 @@ const AdminEvents = () => {
                 <Switch checked={!!form.isFeaturedOnHome} onToggle={() => setForm(p => ({ ...p, isFeaturedOnHome: !p.isFeaturedOnHome }))}><Star className="w-4 h-4 text-warning" /> Show in the home hero</Switch>
                 <p className={`text-xs pl-14 ${t.label}`}>On: appears in the big hero at the top of the home page until the event ends. Off: stays out of the hero but still shows in the home page events list and on the Events page.</p>
               </div>
+
+              <NotifyMembersSwitch
+                checked={!!form.notifyMembers}
+                onToggle={() => setForm(p => ({ ...p, notifyMembers: !p.notifyMembers }))}
+                note="Not for cancelled or past events."
+              />
 
               {!!editing && (
                 <Switch checked={isCancelledForm} onToggle={() => setIsCancelledForm(v => !v)} tone="danger"><Ban className="w-4 h-4 text-danger" /> Mark as cancelled</Switch>

@@ -422,7 +422,8 @@ type DialogProps = {
   /** Buttons along the bottom (Cancel, Save). Always visible. */
   footer?: ReactNode;
   children: ReactNode;
-  size?: 'md' | 'lg';
+  /** tall: a narrower, taller window for writing (the email composer). */
+  size?: 'md' | 'lg' | 'tall';
   /** false: a click outside does not close it (use while there are unsaved changes). */
   dismissible?: boolean;
 };
@@ -463,8 +464,10 @@ export function AdminDialog({ open, onClose, title, footer, children, size = 'md
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative flex h-full w-full flex-col bg-surface text-ink sm:h-auto sm:max-h-[min(90dvh,56rem)] sm:rounded-xl sm:border sm:border-line',
-          size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-2xl',
+          'relative flex h-full w-full flex-col bg-surface text-ink sm:h-auto sm:rounded-xl sm:border sm:border-line',
+          // One max-height per size: cn() does not merge conflicting classes.
+          size === 'tall' ? 'sm:max-w-xl sm:min-h-[min(85dvh,46rem)] sm:max-h-[min(94dvh,62rem)]'
+            : cn('sm:max-h-[min(90dvh,56rem)]', size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-2xl'),
         )}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6 sm:py-4">
