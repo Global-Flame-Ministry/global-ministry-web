@@ -53,6 +53,9 @@ const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
 const ResendConfirmPage = lazy(() => import('./pages/auth/ResendConfirmPage'));
 const ConfirmEmailPage = lazy(() => import('./pages/auth/ConfirmEmailPage'));
 const EmailPreferences = lazy(() => import('./pages/EmailPreferences'));
+const NewsletterConfirm = lazy(() => import('./pages/newsletter/NewsletterConfirm'));
+const NewsletterUnsubscribe = lazy(() => import('./pages/newsletter/NewsletterUnsubscribe'));
+const NewsletterPreferences = lazy(() => import('./pages/newsletter/NewsletterPreferences'));
 
 // Member dashboard
 const UserDashboard = lazy(() => import('./pages/UserDashboard'));
@@ -69,6 +72,7 @@ const AdminSermons = lazy(() => import('./pages/Admin/AdminSermons'));
 const AdminPrayerRequests = lazy(() => import('./pages/Admin/AdminPrayerRequests'));
 const AdminTestimonies = lazy(() => import('./pages/Admin/AdminTestimonies'));
 const AdminUsers = lazy(() => import('./pages/Admin/AdminUsers'));
+const AdminNewsletter = lazy(() => import('./pages/Admin/AdminNewsletter'));
 const AdminBooks = lazy(() => import('./pages/Admin/AdminBooks'));
 const AdminDonations = lazy(() => import('./pages/Admin/AdminDonations'));
 const AdminTrash = lazy(() => import('./pages/Admin/AdminTrash'));
@@ -225,6 +229,10 @@ const App: React.FC = () => {
               element={<ResendConfirmPage />} />
             <Route path="/email-preferences"
               element={<EmailPreferences />} />
+            {/* Newsletter links from emails: app-only, noindex (AuthShell), not in the sitemap. */}
+            <Route path="/newsletter/confirm" element={<NewsletterConfirm />} />
+            <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribe />} />
+            <Route path="/newsletter/preferences" element={<NewsletterPreferences />} />
 
             {/* PROTECTED ROUTES */}
             <Route element={<ProtectedRoute />}>
@@ -250,6 +258,8 @@ const App: React.FC = () => {
                 element={<AdminLayout><AdminTestimonies /></AdminLayout>} />
               <Route path="users"
                 element={<AdminLayout><MainAdminOnly><AdminUsers /></MainAdminOnly></AdminLayout>} />
+              <Route path="newsletter"
+                element={<AdminLayout><AdminNewsletter /></AdminLayout>} />
               <Route path="donations"
                 element={<AdminLayout><AdminDonations /></AdminLayout>} />
               <Route path="trash"

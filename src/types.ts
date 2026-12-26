@@ -395,8 +395,8 @@ export interface CreateBlogPostDto {
   eventEndsAt?: string | null;
   videoUrl?: string;
   blocks: CreateBlogBlockDto[];
-  /** Email members about this when saved (published). Off unless the admin ticks it. */
-  notifyMembers?: boolean;
+  /** Email the post to newsletter subscribers when saved (published). Off unless ticked; at most once per post. */
+  emailSubscribers?: boolean;
 }
 
 export type UpdateBlogPostDto = CreateBlogPostDto;

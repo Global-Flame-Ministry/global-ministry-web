@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, LoadingRegion, Skeleton } from '../components/u
 import { Pagination } from '../components/ui/Pagination';
 import { FilterChips, SearchBox } from '../components/ui/Filters';
 import { PageHeader } from '../components/ui/Page';
+import { NewsletterSignup } from '../components/newsletter/NewsletterSignup';
 
 const PAGE_SIZE = 10;
 const longDate = (d: string) => formatDate(d, 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -49,7 +50,8 @@ export default function AnnouncementsPage() {
         <SearchBox label="Search announcements" value={draft} onChange={setDraft} onSubmit={(v) => update({ q: v || null })} />
       </PageHeader>
       <Section>
-        <Container size="narrow">
+        <Container className="lg:grid lg:grid-cols-[minmax(0,48rem)_18rem] lg:justify-center lg:gap-10 xl:gap-14">
+          <div className="min-w-0">
           <FilterChips
             label="Category"
             className="mb-8"
@@ -93,6 +95,17 @@ export default function AnnouncementsPage() {
               <Pagination page={page} totalPages={totalPages} onChange={(p) => { update({ page: String(p) }); window.scrollTo({ top: 0 }); }} className="mt-10" label="Announcement pages" />
             </>
           )}
+          </div>
+          <aside className="mt-12 lg:mt-0">
+            <div className="lg:sticky lg:top-24">
+              <NewsletterSignup
+                layout="card"
+                source="page"
+                heading="News in your inbox"
+                text="Get new blog posts and church news by email. We’ll ask you to confirm first."
+              />
+            </div>
+          </aside>
         </Container>
       </Section>
       <Modal open={!!open} onClose={() => setOpen(null)} title={open?.title ?? ''} description={open ? `${open.category || 'General'} · ${longDate(open.createdOn)}` : undefined} size="lg">

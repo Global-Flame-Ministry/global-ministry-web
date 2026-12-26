@@ -6,7 +6,7 @@ import api from '../api/axios';
 import { getErrorMessage } from '../utils/apiError';
 
 /**
- * Opened from "Stop these emails" in a new-article / event / book email. The link carries the
+ * Opened from "Stop these emails" in a new event / book email. The link carries the
  * member's id and a signed token, so no sign-in is needed. Nothing changes until the person taps
  * the button (mail scanners that open links must not unsubscribe anyone).
  */
@@ -47,7 +47,7 @@ export default function EmailPreferences() {
       <div role="status" aria-live="polite" className="space-y-4">
         {subscribed === null && (
           <p className="text-body">
-            We email members when a new article, event or book goes up on our website. Would you like to stop these emails?
+            We email members when a new event or book goes up on our website. (New blog posts have their own newsletter, with an unsubscribe link in each email.) Would you like to stop these emails?
             You’ll still get emails about your own account and anything you send us.
           </p>
         )}

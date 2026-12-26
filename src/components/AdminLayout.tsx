@@ -3,8 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, MessageSquare, Megaphone, Calendar, HandHeart, Star, LogOut, Menu, X,
   Sun, Moon, BookOpen, Heart, Library, Mail, ChevronLeft, ChevronRight, HeartHandshake, LayoutGrid,
-  Building2, Trash2, Newspaper, ExternalLink,
-} from 'lucide-react';
+  Building2, Trash2, Newspaper, ExternalLink, MailPlus } from 'lucide-react';
 import { useAuth } from '../context/useAuthContext';
 import { AdminThemeProvider } from '../context/AdminThemeContext';
 import { useAdminTheme } from '../context/adminTheme';
@@ -45,6 +44,7 @@ const NAV: { heading: string; items: Item[] }[] = [
     items: [
       { icon: <Heart {...I} />, label: 'Donations', route: '/admin/donations' },
       { icon: <Mail {...I} />, label: 'Bulk email', route: '/admin/bulk-email' },
+      { icon: <MailPlus {...I} />, label: 'Newsletter', route: '/admin/newsletter' },
     ],
   },
   { heading: 'Housekeeping', items: [{ icon: <Trash2 {...I} />, label: 'Recently deleted', route: '/admin/trash', mainAdminOnly: true }] },

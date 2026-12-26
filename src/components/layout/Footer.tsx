@@ -3,6 +3,7 @@ import { CHURCH } from '../../seo/site';
 import { serviceTimes } from '../../utils/serviceTimes';
 import { Container } from '../ui/Layout';
 import { FacebookIcon, InstagramIcon, YouTubeIcon } from '../ui/BrandIcons';
+import { NewsletterSignup } from '../newsletter/NewsletterSignup';
 
 const EXPLORE = [
   { label: 'About us', to: '/about' },
@@ -29,6 +30,12 @@ const link = 'text-on-night/90 underline-offset-4 hover:text-white hover:underli
 export default function Footer() {
   return (
     <footer className="on-night bg-night text-on-night-muted">
+      <NewsletterSignup
+        layout="strip"
+        source="footer"
+        heading="Get new posts by email"
+        text="New blog posts from Global Flame Ministry, by email. Confirm once, unsubscribe any time."
+      />
       <Container className="py-14 lg:py-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">

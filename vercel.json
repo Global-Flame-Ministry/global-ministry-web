@@ -76,6 +76,10 @@
       "destination": "/spa.html"
     },
     {
+      "source": "/newsletter/:path*",
+      "destination": "/spa.html"
+    },
+    {
       "source": "/resend-confirmation",
       "destination": "/spa.html"
     },

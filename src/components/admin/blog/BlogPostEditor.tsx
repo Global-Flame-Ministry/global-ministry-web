@@ -13,7 +13,7 @@ import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/Field';
 import { Modal } from '../../ui/Modal';
 import { Switch } from '../../ui/Switch';
-import { NotifyMembersSwitch } from '../NotifyMembersSwitch';
+import { SubscriberEmailSwitch } from './SubscriberEmailSwitch';
 import { notify } from '../../ui/notify';
 import { cn } from '../../ui/cn';
 import { getErrorMessage } from '../../../utils/apiError';
@@ -62,7 +62,7 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
   const [confirmClose, setConfirmClose] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   // Not part of the post: a one-off choice for this save, so it never marks the form unsaved.
-  const [notifyMembers, setNotifyMembers] = useState(false);
+  const [emailSubscribers, setEmailSubscribers] = useState(false);
   const [backup, setBackup] = useState<Backup | null>(() => {
     const b = readBackup(initialPost?.id);
     return b && snapshot(b.form, b.blocks) !== snapshot(initial.form, initial.blocks) ? b : null;
@@ -153,7 +153,7 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
       themeScripture: form.conferenceTheme?.trim() ? form.themeScripture?.trim() || undefined : undefined,
       eventStartsAt: fromLagosInputValue(form.eventStartsAt),
       eventEndsAt: fromLagosInputValue(form.eventEndsAt),
-      notifyMembers: publish && notifyMembers,
+      emailSubscribers: publish && emailSubscribers,
     };
 
     setSaving(publish ? 'publish' : 'draft');
@@ -180,7 +180,7 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
     } finally {
       setSaving(null);
     }
-  }, [form, blocks, post, isPublished, notifyMembers, onSaved, onClose]);
+  }, [form, blocks, post, isPublished, emailSubscribers, onSaved, onClose]);
 
   // Escape closes (asking first if needed); Ctrl/Cmd+S saves without changing the published state.
   useEffect(() => {
@@ -408,10 +408,12 @@ export default function BlogPostEditor({ post: initialPost, featuredPosts, onClo
           </div>
 
           <div className={section}>
-            <NotifyMembersSwitch
-              checked={notifyMembers}
-              onToggle={() => setNotifyMembers((v) => !v)}
-              note={isPublished ? 'Sent when you press Update.' : 'Sent when you press Publish, not for drafts.'}
+            <SubscriberEmailSwitch
+              checked={emailSubscribers}
+              onToggle={() => setEmailSubscribers((v) => !v)}
+              postId={post?.id}
+              isPublished={isPublished}
+              content={{ title: form.title, excerpt: form.excerpt, coverImageUrl: form.coverImageUrl || undefined, slug: post?.slug }}
             />
           </div>
 

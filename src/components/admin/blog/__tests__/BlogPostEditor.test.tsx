@@ -13,6 +13,16 @@ vi.mock('../../../../api/blogApi', () => ({
   },
 }));
 
+const campaignForPost = vi.fn(async () => null);
+const preview = vi.fn();
+vi.mock('../../../../api/newsletterApi', () => ({
+  newsletterApi: {
+    campaignForPost: (...a: unknown[]) => campaignForPost(...(a as [])),
+    preview: (...a: unknown[]) => preview(...a),
+    sendTest: vi.fn(),
+  },
+}));
+
 import BlogPostEditor from '../BlogPostEditor';
 import { installMemoryStorage } from './memoryStorage';
 
@@ -60,6 +70,49 @@ describe('BlogPostEditor', () => {
     expect(dto).toMatchObject({ title: 'Rivers of living water', isPublished: true });
     expect(dto.blocks).toEqual([expect.objectContaining({ blockType: 'Paragraph', content: 'Body text', displayOrder: 1 })]);
     expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('emails subscribers only when the box is ticked and the post is published', async () => {
+    createBlogPost.mockResolvedValue({ data: { isSuccess: true, data: { id: 1 } } });
+    const { onClose } = renderEditor();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Newsletter post' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(createBlogPost.mock.calls[0][0].emailSubscribers).toBe(false);
+    expect(createBlogPost.mock.calls[0][0]).not.toHaveProperty('notifyMembers');
+
+    cleanup();
+    createBlogPost.mockClear();
+    const second = renderEditor();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Newsletter post' } });
+    const box = screen.getByRole('switch', { name: /Email this to subscribers/ });
+    fireEvent.click(box);
+    expect(box.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(createBlogPost).toHaveBeenCalled());
+    expect(createBlogPost.mock.calls[0][0].emailSubscribers).toBe(false); // drafts never go out
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(createBlogPost.mock.calls.length + updateBlogPost.mock.calls.length).toBe(2));
+    const last = updateBlogPost.mock.calls[0]?.[1] ?? createBlogPost.mock.calls[1][0];
+    expect(last.emailSubscribers).toBe(true);
+    void second;
+  });
+
+  it('previews the email from what is in the editor, saved or not', async () => {
+    preview.mockResolvedValue({ subject: 'Unsaved title', html: '<p>Email body</p>' });
+    renderEditor();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Unsaved title' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Preview email' }));
+    expect(await screen.findByTitle('Email preview')).toBeTruthy();
+    expect(preview).toHaveBeenCalledWith(expect.objectContaining({ title: 'Unsaved title' }));
+    expect(screen.getByTitle('Email preview').getAttribute('sandbox')).toBe('');
+  });
+
+  it('says when a post was already emailed instead of offering the box again', async () => {
+    campaignForPost.mockResolvedValueOnce({ id: 3, blogPostId: 9, subject: 'Old', postSlug: null, status: 'Sent', totalRecipients: 4, sentCount: 4, failedCount: 0, skippedCount: 0, createdByName: 'Admin', createdAt: '2026-12-20T10:00:00Z', completedAt: null } as never);
+    renderEditor({ post: { id: 9, title: 'Old', slug: 'old', department: 'Ministry', isPublished: true, isFeaturedOnHero: false, blocks: [], createdOn: '2026-12-20T10:00:00Z' } as never });
+    expect(await screen.findByText('Emailed to subscribers')).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: /Email this to subscribers/ })).toBeNull();
   });
 
   it('saving a draft never features it in the hero, and keeps the editor open', async () => {
