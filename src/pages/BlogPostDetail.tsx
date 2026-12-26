@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import { blogApi } from '../api/blogApi';
 import ShareButtons from '../components/blog/ShareButtons';
 import ArticleView from '../components/blog/ArticleView';
+import { NewsletterSignup } from '../components/newsletter/NewsletterSignup';
 import { blogMeta } from '../seo/meta';
 import { canonicalUrl } from '../seo/site';
 import { Container, Section } from '../components/ui/Layout';
@@ -77,6 +78,8 @@ export default function BlogPostDetail() {
           </div>
         }
       />
+
+      <NewsletterSignup layout="band" source="post" heading="Enjoyed this? Get the next one by email" />
 
       {(related.data?.length ?? 0) > 0 && (
         <Section tone="surface" className="border-t border-line" aria-labelledby="related-title">

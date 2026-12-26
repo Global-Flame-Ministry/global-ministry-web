@@ -11,6 +11,7 @@ import { SearchBox } from '../components/ui/Filters';
 import { SelectField } from '../components/ui/Field';
 import { PageHeader } from '../components/ui/Page';
 import { BlogCard, PreviewCardSkeleton } from '../components/cards/PreviewCards';
+import { NewsletterSignup } from '../components/newsletter/NewsletterSignup';
 
 const PAGE_SIZE = 9;
 
@@ -91,6 +92,7 @@ export default function BlogPage() {
           )}
         </Container>
       </Section>
+      <NewsletterSignup layout="band" source="blog" flushTop />
     </>
   );
 }

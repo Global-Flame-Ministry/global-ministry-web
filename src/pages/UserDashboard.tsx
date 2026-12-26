@@ -7,6 +7,7 @@ import { accountApi } from '../api/accountApi';
 import { mediaApi } from '../api/mediaApi';
 import { getErrorMessage } from '../utils/apiError';
 import ChangePasswordForm from '../components/account/ChangePasswordForm';
+import NewsletterToggle from '../components/account/NewsletterToggle';
 import { useMyProfile, MY_PROFILE_KEY } from '../hooks/useMyProfile';
 import { formatDate as lagosFormatDate } from '../utils/dates';
 import { cldUrl } from '../utils/cloudinary';
@@ -392,6 +393,7 @@ export default function UserDashboard() {
               {tab === 'profile' && (
                 <div className="space-y-6">
                   <ProfileDetails profile={profile} />
+                  <NewsletterToggle />
                   <ChangePasswordForm />
                 </div>
               )}

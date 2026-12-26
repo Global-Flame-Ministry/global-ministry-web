@@ -33,6 +33,7 @@ import { AnnouncementCard, BlogCard, BookCard, ClipCard, PreviewCardSkeleton } f
 import type { EventDto } from '../types';
 import { eventPath, eventWhen } from '../utils/eventFormat';
 import BackToTop from '../components/ui/BackToTop';
+import { NewsletterSignup } from '../components/newsletter/NewsletterSignup';
 
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Global+Flame+Ministry,+Zarmaganda,+Diye,+off+Rayfield+Road,+Jos';
 
@@ -397,6 +398,7 @@ const Home: React.FC = () => (
     <ComingUp />
     <NextSteps />
     <LatestMessages />
+    <NewsletterSignup layout="band" source="home" />
     <HomePreview
       id="clips-title"
       title="Short clips"
