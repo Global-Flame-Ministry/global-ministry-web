@@ -18,8 +18,12 @@ import { NewsletterSignup } from '../NewsletterSignup';
 const show = (props: Partial<Parameters<typeof NewsletterSignup>[0]> = {}) =>
   render(<MemoryRouter><NewsletterSignup source="home" {...props} /></MemoryRouter>);
 
-beforeEach(() => { subscribe.mockReset(); net.down = false; });
-afterEach(cleanup);
+beforeEach(() => {
+  subscribe.mockReset();
+  net.down = false;
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('NewsletterSignup', () => {
   it('has a labelled email field and sends the address, topics and source', async () => {
