@@ -34,13 +34,26 @@ function ProviderMark({ id, className = 'size-9' }: { id: MailProviderId; classN
   }
 }
 
-type Props = { open: boolean; email: string; onClose: () => void };
+/** The address, kept whole on one line where it fits. */
+export function Address({ email }: { email: string }) {
+  return <strong className="text-ink [overflow-wrap:anywhere]">{email}</strong>;
+}
+
+type Props = {
+  open: boolean;
+  email: string;
+  onClose: () => void;
+  title?: ReactNode;
+  /** Replaces the default "We've sent a confirmation link to …" line. */
+  description?: ReactNode;
+  closeLabel?: string;
+};
 
 /**
  * Shown after a sign-up: tells people where the confirmation email went and gives them a button
  * straight to their mail, with their own service first when we can tell it from the address.
  */
-export function CheckEmailModal({ open, email, onClose }: Props) {
+export function CheckEmailModal({ open, email, onClose, title, description, closeLabel = 'I’ll do it later' }: Props) {
   const mine = providerFor(email);
   const others = MAIL_PROVIDERS.filter((p) => p.id !== mine?.id);
 
@@ -49,9 +62,9 @@ export function CheckEmailModal({ open, email, onClose }: Props) {
       open={open}
       onClose={onClose}
       size="sm"
-      title="You’re almost in! 🎉"
-      description={<>We’ve sent a confirmation link to <strong className="text-ink [overflow-wrap:anywhere]">{email}</strong>. Tap the button in that email to finish.</>}
-      footer={<Button variant="secondary" onClick={onClose}>I’ll do it later</Button>}
+      title={title ?? 'You’re almost in! 🎉'}
+      description={description ?? <>We’ve sent a confirmation link to <Address email={email} />. Tap the button in that email to finish.</>}
+      footer={<Button variant="secondary" onClick={onClose}>{closeLabel}</Button>}
     >
       <div className="space-y-5">
         {!!mine && (

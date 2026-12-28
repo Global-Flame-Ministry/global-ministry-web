@@ -141,6 +141,8 @@ export interface RegisterDto {
   userName: string;
   email: string;
   password: string;
+  /** Ticked "email me new posts"; starts when the account email is confirmed. */
+  newsletter?: boolean;
 }
 
 export interface LoginDto {

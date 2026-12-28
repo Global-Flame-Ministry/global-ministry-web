@@ -12,6 +12,8 @@ import { PasswordField, TextField } from '../../components/ui/Field';
 import { Button } from '../../components/ui/Button';
 import TurnstileWidget from '../../components/ui/TurnstileWidget';
 import { useTurnstileReady } from '../../security/useTurnstileReady';
+import { Address, CheckEmailModal } from '../../components/newsletter/CheckEmailModal';
+import { Confetti } from '../../components/newsletter/Confetti';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters').max(50),
@@ -25,6 +27,7 @@ const registerSchema = z.object({
     .regex(/[0-9]/, 'Must contain at least one number')
     .regex(/[^a-zA-Z0-9]/, 'Must contain at least one special character'),
   confirmPassword: z.string().min(1, 'Please confirm your password'),
+  newsletter: z.boolean().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Passwords do not match',
   path: ['confirmPassword'],
@@ -36,6 +39,7 @@ const RegisterPage = () => {
   const botReady = useTurnstileReady('register');
   const [isLoading, setIsLoading]       = useState(false);
   const navigate = useNavigate();
+  const [created, setCreated] = useState<{ email: string; newsletter: boolean } | null>(null);
   const [searchParams] = useSearchParams();
 
   const {
@@ -60,10 +64,10 @@ const RegisterPage = () => {
         userName:  data.userName,
         email:     data.email,
         password:  data.password,
+        newsletter: !!data.newsletter,
       });
       if (response.data.isSuccess) {
-        toast.success('Account created! Please check your email to confirm.');
-        navigate('/login');
+        setCreated({ email: data.email.trim(), newsletter: !!data.newsletter });
       } else {
         toast.error(response.data.message || 'Registration failed');
       }
@@ -96,9 +100,36 @@ const RegisterPage = () => {
           {...register('password')}
         />
         <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-plum-tint p-4">
+          <input
+            type="checkbox"
+            {...register('newsletter')}
+            className="mt-0.5 size-5 shrink-0 rounded border-control accent-[var(--color-plum)]"
+          />
+          <span>
+            <span className="block font-semibold text-ink">Yes, email me new posts from Global Flame Ministry</span>
+            <span className="mt-1 block text-sm text-body">
+              Teachings and stories, straight to your inbox. No spam. Unsubscribe any time with one click.
+            </span>
+          </span>
+        </label>
         <TurnstileWidget action="register" />
         <Button type="submit" block loading={isLoading} disabled={!botReady}>{isLoading ? 'Creating your account…' : 'Create account'}</Button>
       </form>
+      {!!created && <Confetti />}
+      <CheckEmailModal
+        open={!!created}
+        email={created?.email ?? ''}
+        onClose={() => navigate('/login')}
+        title="Account created! 🎉"
+        description={
+          <>
+            One last step: we’ve sent a link to <Address email={created?.email ?? ''} />. Tap it to activate your account
+            {created?.newsletter ? ' and start getting new posts by email' : ''}.
+          </>
+        }
+        closeLabel="Go to sign in"
+      />
     </AuthShell>
   );
 };
