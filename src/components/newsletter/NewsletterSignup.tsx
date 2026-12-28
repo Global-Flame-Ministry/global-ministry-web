@@ -6,6 +6,8 @@ import { getErrorMessage } from '../../utils/apiError';
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Layout';
 import { cn } from '../ui/cn';
+import { CheckEmailModal } from './CheckEmailModal';
+import { Confetti } from './Confetti';
 
 type Layout = 'band' | 'card' | 'strip';
 
@@ -37,6 +39,9 @@ export function NewsletterSignup({ layout = 'band', source, heading = DEFAULT_HE
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [celebrate, setCelebrate] = useState(false);
+  const [showMail, setShowMail] = useState(false);
   const night = layout === 'strip';
   const withTopics = layout === 'band';
 
@@ -52,6 +57,9 @@ export function NewsletterSignup({ layout = 'band', source, heading = DEFAULT_HE
     try {
       const res = await newsletterApi.subscribe({ email: email.trim(), topics, source, website: website || undefined });
       setDone(res?.message || 'Thanks! Please check your inbox and tap the link to confirm.');
+      setSentTo(email.trim());
+      setCelebrate(true);
+      setShowMail(true);
     } catch (err) {
       setError(getErrorMessage(err, 'We couldn’t sign you up just now. Please try again.'));
     } finally {
@@ -77,13 +85,22 @@ export function NewsletterSignup({ layout = 'band', source, heading = DEFAULT_HE
       <div>
         <p className="font-semibold">Almost done</p>
         <p className={cn('mt-1 text-[0.9375rem]', night ? 'text-on-night-muted' : 'text-body')}>{done}</p>
-        <button
-          type="button"
-          onClick={() => { setDone(''); setEmail(''); }}
-          className={cn('mt-2 text-sm font-semibold underline underline-offset-4', night ? 'text-on-night' : 'text-plum')}
-        >
-          Use a different address
-        </button>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+          <button
+            type="button"
+            onClick={() => setShowMail(true)}
+            className={cn('text-sm font-semibold underline underline-offset-4', night ? 'text-gold' : 'text-plum')}
+          >
+            Open my email
+          </button>
+          <button
+            type="button"
+            onClick={() => { setDone(''); setEmail(''); }}
+            className={cn('text-sm font-semibold underline underline-offset-4', night ? 'text-on-night' : 'text-plum')}
+          >
+            Use a different address
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -151,7 +168,13 @@ export function NewsletterSignup({ layout = 'band', source, heading = DEFAULT_HE
     </form>
   );
 
-  const body = done ? success : form;
+  const body = (
+    <>
+      {done ? success : form}
+      {!!celebrate && <Confetti onDone={() => setCelebrate(false)} />}
+      <CheckEmailModal open={showMail} email={sentTo} onClose={() => setShowMail(false)} />
+    </>
+  );
 
   if (layout === 'strip') {
     return (
