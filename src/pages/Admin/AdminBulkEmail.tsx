@@ -399,6 +399,14 @@ const AdminBulkEmail = () => {
                 </div>
               </div>
 
+              <p className="-mt-2 text-xs text-muted">
+                {form.targetGroup === 'All'
+                  ? 'Everyone with an account, plus newsletter subscribers who chose announcements. Each person gets it once; anyone who unsubscribed is left out.'
+                  : form.targetGroup === 'Ministry' || form.targetGroup === 'Youth'
+                    ? `Members of the ${form.targetGroup} group only. Anyone who unsubscribed is left out.`
+                    : null}
+              </p>
+
               {/* Custom emails */}
               {form.targetGroup === 'Custom' && (
                 <RecipientPicker

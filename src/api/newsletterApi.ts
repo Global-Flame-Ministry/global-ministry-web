@@ -5,7 +5,7 @@ import type { ApiResponse, PagedResult } from '../types';
 export const NEWSLETTER_TOPICS = [
   { value: 'Blog', label: 'New blog posts' },
   { value: 'Events', label: 'Events' },
-  { value: 'Announcements', label: 'Announcements' },
+  { value: 'Announcements', label: 'Announcements and church news' },
 ] as const;
 export type NewsletterTopic = (typeof NEWSLETTER_TOPICS)[number]['value'];
 
@@ -40,7 +40,11 @@ export interface NewsletterSubscriberRow {
   consentedAt: string | null;
   consentVersion: string | null;
   unsubscribedAt: string | null;
+  /** When the confirmation email (or a reminder) last went out. */
+  lastEmailedAt: string | null;
 }
+
+export interface NewsletterReminderResult { sent: number; skipped: number }
 
 export interface NewsletterCampaignRow {
   id: number;
@@ -94,6 +98,12 @@ export const newsletterApi = {
   exportCsv: (params: { search?: string; status?: string }) =>
     api.get<Blob>('/api/admin/newsletter/subscribers/export', { params, responseType: 'blob' }).then((r) => r.data),
   removeSubscriber: (id: number) => api.delete(`/api/admin/newsletter/subscribers/${id}`),
+  /** Sends one not-confirmed person the confirmation email again. */
+  remind: (id: number) =>
+    api.post<ApiResponse<NewsletterReminderResult>>(`/api/admin/newsletter/subscribers/${id}/remind`).then(data),
+  /** Reminds everyone not confirmed; anyone emailed in the last 24 hours is skipped. */
+  remindAll: () =>
+    api.post<ApiResponse<NewsletterReminderResult>>('/api/admin/newsletter/subscribers/remind-pending').then(data),
   campaigns: (params: { pageNumber?: number; pageSize?: number } = {}) =>
     api.get<ApiResponse<PagedResult<NewsletterCampaignRow>>>('/api/admin/newsletter/campaigns', { params }).then(data),
   campaignForPost: (postId: number) =>
