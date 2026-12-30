@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Download, MailCheck, MailX, Send, Trash2, Users } from 'lucide-react';
+import { BellRing, Clock, Download, MailCheck, MailX, Send, Trash2, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { newsletterApi, type NewsletterCampaignRow, type NewsletterSubscriberRow } from '../../api/newsletterApi';
@@ -49,6 +49,8 @@ function Subscribers() {
   const [exporting, setExporting] = useState(false);
   const [removing, setRemoving] = useState<NewsletterSubscriberRow | null>(null);
   const [busy, setBusy] = useState(false);
+  const [remindingAll, setRemindingAll] = useState(false);
+  const [reminding, setReminding] = useState<number | null>(null);
   const q = useDebounced(search.trim());
   useEffect(() => setPage(1), [q, status]);
 
@@ -92,6 +94,39 @@ function Subscribers() {
     }
   };
 
+  const reminded = (r: { sent: number; skipped: number }) =>
+    r.sent === 0
+      ? 'Nobody needed a reminder: everyone not confirmed was emailed in the last 24 hours.'
+      : `Reminder sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}` +
+        (r.skipped ? `. ${r.skipped} skipped (emailed in the last 24 hours).` : '.');
+
+  const remindOne = async (row: NewsletterSubscriberRow) => {
+    setReminding(row.id);
+    try {
+      await newsletterApi.remind(row.id);
+      toast.success(`Reminder sent to ${row.email}`);
+      await qc.invalidateQueries({ queryKey: ['admin', 'newsletter'] });
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not send the reminder'));
+    } finally {
+      setReminding(null);
+    }
+  };
+
+  const remindAll = async () => {
+    setBusy(true);
+    try {
+      const r = await newsletterApi.remindAll();
+      toast.success(reminded(r ?? { sent: 0, skipped: 0 }));
+      setRemindingAll(false);
+      await qc.invalidateQueries({ queryKey: ['admin', 'newsletter'] });
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not send reminders'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const s = stats.data;
   return (
     <section aria-labelledby="subs-title" className="mb-12">
@@ -104,9 +139,16 @@ function Subscribers() {
 
       <div className="mb-4 flex items-end justify-between gap-3">
         <h2 id="subs-title" className="text-xl font-semibold">Subscribers</h2>
-        <AdminButton variant="secondary" onClick={exportCsv} loading={exporting}>
-          <Download className="size-4" aria-hidden="true" /> Export CSV
-        </AdminButton>
+        <div className="flex flex-wrap justify-end gap-2">
+          {!!s?.pending && (
+            <AdminButton onClick={() => setRemindingAll(true)}>
+              <BellRing className="size-4" aria-hidden="true" /> Remind all not confirmed ({s.pending})
+            </AdminButton>
+          )}
+          <AdminButton variant="secondary" onClick={exportCsv} loading={exporting}>
+            <Download className="size-4" aria-hidden="true" /> Export CSV
+          </AdminButton>
+        </div>
       </div>
       <AdminToolbar search={{ value: search, onChange: setSearch, placeholder: 'Search by email or name' }}>
         <FilterSelect label="Status" value={status} onChange={setStatus} options={STATUSES} className="col-span-2 sm:w-56" />
@@ -132,14 +174,43 @@ function Subscribers() {
                   `From: ${r.source}`,
                   r.consentedAt ? `Confirmed ${formatDateTime(r.consentedAt)}` : `Signed up ${formatDateTime(r.requestedAt)}`,
                   r.unsubscribedAt ? `Unsubscribed ${formatDateTime(r.unsubscribedAt)}` : null,
+                  r.status === 'Pending' ? (r.lastEmailedAt ? `Last emailed ${formatDateTime(r.lastEmailedAt)}` : 'Not emailed yet') : null,
                 ].filter(Boolean)}
-                actions={[{ label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => setRemoving(r), ariaLabel: `Remove ${r.email}` }]}
+                actions={[
+                  ...(r.status === 'Pending'
+                    ? [{
+                      label: reminding === r.id ? 'Sending…' : 'Send reminder',
+                      icon: BellRing,
+                      onClick: () => remindOne(r),
+                      disabled: reminding !== null,
+                      ariaLabel: `Send ${r.email} a reminder to confirm`,
+                    }]
+                    : []),
+                  { label: 'Remove', icon: Trash2, tone: 'danger' as const, onClick: () => setRemoving(r), ariaLabel: `Remove ${r.email}` },
+                ]}
               />
             ))}
           </AdminList>
           <AdminPager page={page} totalPages={totalPages} onChange={setPage} />
         </>
       )}
+
+      <ConfirmDialog
+        open={remindingAll}
+        title="Remind everyone who hasn’t confirmed?"
+        message={
+          <>
+            {s?.pending ?? 0} {s?.pending === 1 ? 'person has' : 'people have'} not confirmed yet. Each gets the confirmation email
+            again with a fresh “Yes, subscribe me” button. Anyone already emailed in the last 24 hours is skipped, so
+            nobody gets more than one a day.
+          </>
+        }
+        confirmLabel="Send reminders"
+        tone="primary"
+        busy={busy}
+        onConfirm={remindAll}
+        onCancel={() => setRemindingAll(false)}
+      />
 
       <ConfirmDialog
         open={!!removing}

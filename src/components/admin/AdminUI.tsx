@@ -497,12 +497,15 @@ export function ConfirmDialog({
   busy,
   onConfirm,
   onCancel,
+  tone = 'danger',
 }: {
   open: boolean;
   title: string;
   message: ReactNode;
   confirmLabel?: string;
   busy?: boolean;
+  /** danger (default) for deleting; primary for a safe action such as sending a reminder. */
+  tone?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -521,7 +524,7 @@ export function ConfirmDialog({
         <div className="mt-2 text-[0.9375rem] text-body">{message}</div>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <AdminButton variant="secondary" onClick={onCancel}>Cancel</AdminButton>
-          <AdminButton variant="danger" onClick={onConfirm} loading={busy}>{confirmLabel}</AdminButton>
+          <AdminButton variant={tone} onClick={onConfirm} loading={busy}>{confirmLabel}</AdminButton>
         </div>
       </div>
     </div>,

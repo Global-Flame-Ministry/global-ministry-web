@@ -23,8 +23,10 @@ type Props = {
   className?: string;
 };
 
-const DEFAULT_HEADING = 'Get new posts by email';
-const DEFAULT_TEXT = 'Teachings, conference reports and stories from Global Flame Ministry, straight to your inbox. No spam, ever.';
+const DEFAULT_HEADING = 'Get new posts and announcements by email';
+const DEFAULT_TEXT = 'New posts and church announcements from Global Flame Ministry, straight to your inbox. No spam, ever.';
+/** What a new sign-up gets unless they untick it (the band shows the boxes; the others say it in words). */
+const DEFAULT_TOPICS: NewsletterTopic[] = ['Blog', 'Announcements'];
 
 /**
  * The newsletter sign-up. Works without signing in: we email a confirmation link and nothing is sent
@@ -35,7 +37,7 @@ export function NewsletterSignup({ layout = 'band', source, heading = DEFAULT_HE
   const id = useId();
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
-  const [topics, setTopics] = useState<NewsletterTopic[]>(['Blog']);
+  const [topics, setTopics] = useState<NewsletterTopic[]>(DEFAULT_TOPICS);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -73,7 +75,7 @@ export function NewsletterSignup({ layout = 'band', source, heading = DEFAULT_HE
 
   const consent = (
     <p className={cn('text-xs leading-relaxed', night ? 'text-on-night-muted' : 'text-muted')}>
-      By subscribing you agree that Global Flame Ministry may email you about what you chose. We’ll send a link to confirm
+      By subscribing you agree that Global Flame Ministry may email you new posts and announcements (or what you chose). We’ll send a link to confirm
       first. Unsubscribe any time with one click. See our <Link to="/contact" className="underline underline-offset-2">contact page</Link> for
       questions about your data.
     </p>

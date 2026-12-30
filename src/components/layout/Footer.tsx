@@ -33,8 +33,8 @@ export default function Footer() {
       <NewsletterSignup
         layout="strip"
         source="footer"
-        heading="Get new posts by email"
-        text="New blog posts from Global Flame Ministry, by email. Confirm once, unsubscribe any time."
+        heading="Get new posts and announcements by email"
+        text="New blog posts and church announcements from Global Flame Ministry. Confirm once, unsubscribe any time."
       />
       <Container className="py-14 lg:py-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
